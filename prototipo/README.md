@@ -17,7 +17,7 @@ Prototipo **ejecutable** del flujo principal del proceso P-01 diseñado en APF1�
 
 ```bash
 cd prototipo
-npm start                 # modo único (igual que en Render) → http://localhost:3000
+npm start                 # modo único (igual que en Render) → http://localhost:3000 (con datos de demostración)
 npm run start:separado    # cada componente en su propio proceso del sistema operativo (funciona en Windows, macOS y Linux)
 npm test                  # 11 pruebas de extremo a extremo (≈ 25 s)
 ```
@@ -70,14 +70,24 @@ Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 
 ## 5. Guion de demostración (≈ 8 min)
 
-1. **docente01 → Carga académica →** *Llenar con datos de ejemplo* (genera datos inventados con al menos un riesgo alto, uno medio y uno bajo) → *Enviar datos del periodo*. Aparece el código de seguimiento de la carga.
-2. **director01 → Instancias P-01:** ver cada estudiante: ALTO/MEDIO con caso y BAJO sin caso. En 3.° C, el estudiante sin tutor asignado no se evalúa (RN-01).
-3. **tutor014 → Bandeja** (aviso de caso) **→ Mis casos →** abrir el caso → *Guardar* intervención (presionar dos veces: no se duplica). El caso pasa a EN_ATENCION.
-4. **admin01 → Trazabilidad:** clic en el `correlationId` del caso → línea de tiempo con gateway, ORQ, SRV‑01…06, BUS y bitácora.
-5. **Escenario de error:** admin activa “E‑01 Fuente académica no responde” → docente elige 3.° C, *Llenar con datos de ejemplo* y *Enviar* → la instancia queda EN_ESPERA_DATOS con los reintentos 2‑4‑8 s visibles en la traza → desactivar → se reanuda sola.
-6. **Validación:** docente → *Subir archivo de Excel (CSV)* → elegir `prototipo/datos/lote_con_errores_E-02.csv` → *Enviar*. El servidor rechaza la carga y explica cada fila en lenguaje simple (E‑02). En la tabla, el navegador ya marca los datos imposibles antes de enviar.
-7. **Plazos:** admin adelanta +4 días → recordatorio RN‑10; +1 día más → escalamiento automático; orientación ve el caso.
-8. **Monitoreo:** salud de servicios, métricas, colas y DLQ, circuitos y correos.
+El sistema arranca con **datos de demostración** generados por el flujo real (el botón **↺ Reiniciar datos**, abajo a la derecha, vuelve a este estado en unos segundos): 3.° B y 3.° C cargados, 5 casos, uno ya atendido por su tutor y otro derivado a orientación. **Ver como** (cabecera) cambia de perfil sin cerrar sesión; **Vista técnica** muestra los identificadores (servicios, contratos, Correlation ID) cuando el profesor los pida.
+
+| Rol | Pantallas |
+|---|---|
+| Docente | Datos del periodo (registro y sus envíos anteriores) |
+| Tutor | Mi sección (casos por atender, fichas de colores de todos sus estudiantes) y Avisos |
+| Orientación | Casos derivados y Avisos |
+| Equipo directivo | Panel (embudo del proceso, casos por sección y situación, casos que requieren atención, últimos avisos), Casos y Avisos |
+| Administración | Centro de control (diagrama en vivo, indicadores técnicos, fallas simuladas, reloj), Trazabilidad y Auditoría |
+
+1. **Administración → Centro de control**, en una segunda pestaña o ventana que quede visible.
+2. **Docente → Datos del periodo →** *Llenar con datos de ejemplo* → *Enviar datos del periodo*. El resultado aparece solo (riesgo alto, medio o bajo, con nombres) y en el Centro de control se iluminan Gateway → SRV-02 → SRV-01, BUS → ORQ → SRV-01…04 y BUS → SRV-06/07/08.
+3. **Tutor de 3.° B → Mi sección**: tarjetas de colores, casos por atender con su plazo y avisos con contador. Abrir un caso → *¿Por qué se abrió este caso?* → *Guardar atención*. El caso pasa a **En atención**; presionar dos veces no duplica (Idempotency-Key).
+4. **Equipo directivo → Panel**: el embudo “del dato a la atención” (evaluados → con alerta → con caso → atendidos → derivados) muestra el proceso P-01 completo.
+5. **Orientación → Casos derivados**: el caso que la dirección derivó, con la atención especializada registrada.
+6. **Falla E-01**: Centro de control → *Fuente académica caída*. Docente, 3.° C → *Llenar con datos de ejemplo* → *Enviar*. La línea ORQ → SRV-02 se pone roja y el Panel avisa que hay estudiantes esperando datos. Desactivar la falla → *Reintentar ahora* → el proceso continúa.
+7. **Validación E-02**: Docente → *Subir archivo de Excel (CSV)* → `prototipo/datos/lote_con_errores_E-02.csv` → *Enviar*. El servidor rechaza la carga y explica cada fila.
+8. **Plazos E-05 y trazabilidad**: Centro de control → *+4 días* → avisos de “Plazo de primera atención vencido”; *+1 día* → los casos sin atender se derivan solos. Con *Vista técnica* activa, clic en un Correlation ID → reconstrucción completa en *Trazabilidad*.
 
 ## 6. Pruebas automáticas (`npm test`)
 

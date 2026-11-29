@@ -6,6 +6,7 @@
 process.env.ESCALA_TIEMPO = '0.05';
 process.env.INTERNAL_PORT_BASE = '5100';
 process.env.LOG_STDOUT = '0';
+process.env.SEMILLA = '0'; // las pruebas parten de cero
 process.env.RATE_LIMIT_POR_MIN = '100000'; // las pruebas consultan el estado cada 100 ms
 process.env.DATA_DIR = require('node:path').join(require('node:os').tmpdir(), `soa-g6-test-${process.pid}`);
 
@@ -197,7 +198,7 @@ test('PRUEBA 3e · E-04 SRV-06 caído: reintentos del BUS → DLQ → reenvío m
   const re = await api('POST', '/bus/dlq/reintentar', { como: 'admin01' });
   assert.ok(re.body.reencolados >= 1);
   // El aviso llega a la bandeja interna aunque el correo falle
-  await esperar(async () => (await api('GET', '/notificaciones', { como: 'tutor014' })).body.some((n) => /MEDIO/.test(n.mensaje) && n.mensaje.includes('CS-')), 'bandeja interna');
+  await esperar(async () => (await api('GET', '/notificaciones', { como: 'tutor014' })).body.some((n) => n.mensaje.includes('CS-') && /riesgo medio/.test(n.mensaje)), 'bandeja interna');
   await esperar(async () => (await api('GET', '/notificaciones/correos', { como: 'admin01' })).body.some((c) => c.estado === 'FALLIDO'), 'correo FALLIDO', 20000);
   await esperar(async () => (await api('GET', '/auditoria', { como: 'admin01' })).body.some((a) => a.accion === 'EVENTO notificacion.fallida'), 'notificacion.fallida auditada');
   await falla('srv06', { correoCaido: false });
@@ -226,7 +227,7 @@ test('PRUEBA 4 · Trazabilidad: reconstrucción de la operación por Correlation
 test('E-05 / RN-10: plazo vencido → recordatorio → escalamiento automático (reloj simulado)', async () => {
   await api('POST', '/orq/reloj/avanzar', { como: 'admin01', body: { dias: 6 } });
   await esperar(() => instancia('E2026-0461', 'PLAZO_VENCIDO'), 'recordatorio RN-10');
-  await esperar(async () => (await api('GET', '/notificaciones', { como: 'director01' })).body.some((n) => /Plazo vencido/.test(n.tipo)), 'aviso de plazo');
+  await esperar(async () => (await api('GET', '/notificaciones', { como: 'director01' })).body.some((n) => /Plazo de primera atención vencido/.test(n.tipo)), 'aviso de plazo');
   await api('POST', '/orq/reloj/avanzar', { como: 'admin01', body: { dias: 2 } });
   await esperar(() => instancia('E2026-0461', 'FINALIZADA_ESCALADO'), 'escalamiento');
   const casos = (await api('GET', '/casos', { como: 'orienta01' })).body;

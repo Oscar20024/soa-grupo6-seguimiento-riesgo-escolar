@@ -7,7 +7,9 @@ _Última actualización: 2026-11-29 (sesión 1, revisión final antes de subir a
 | Entregable | Estado | Dónde |
 |---|---|---|
 | Prototipo v0.1 (flujo P-01 + 7 escenarios de error + trazabilidad + portal) | ✅ Hecho y auditado (3 agentes), 11/11 pruebas en verde | `prototipo/` |
-| Guía de ejecución | ✅ Borrador | `prototipo/README.md` |
+| Portal v0.2 (auditado por 3 agentes: usabilidad, funcionalidad, demo) | ✅ Hecho | `contexto/07_auditoria_portal_2026-11-29.md` |
+| Portal v0.3 simplificado (12 pantallas, centro de control, datos de demostración en todos los roles) | ✅ Hecho | `06_bitacora.md` (sesión 4) |
+| Guía de ejecución | ✅ Actualizada con el guion v0.2 | `prototipo/README.md` |
 | Repositorio GitHub | ⏳ Creado (privado) https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar — falta push y agregar docente e integrantes como colaboradores | raíz del repo |
 | Despliegue en Render | ⏳ Pendiente: Blueprint desde el repo (usa `render.yaml` de la raíz, `rootDir: prototipo`) + `DEMO_PASSWORD` | `render.yaml` |
 | Contratos OpenAPI 3.1 / AsyncAPI 3.0 | ⏳ Pendiente | `prototipo/contratos/` |
@@ -28,6 +30,8 @@ _Última actualización: 2026-11-29 (sesión 1, revisión final antes de subir a
 6. Sección “fallo confirmado vs. resultado desconocido por timeout” (pauta 3.6): ya está demostrado con E‑06; falta redactarlo.
 
 **P2 — mejora la defensa**
+0a. Reasignar el responsable de un caso (dirección; `PATCH /casos/{id}/responsable`, Tabla 22).
+0. Devolver caso ESCALADO → EN_ATENCION (orientación) y cierre propuesto por el tutor y validado por el ORQ; asignar tutor a un estudiante sin tutor (ver `07`).
 7. Botón “Cerrar caso” del tutor validado por el ORQ (alinea con Tabla 9) o justificar el cierre automático.
 8. Anulación de intervención (`intervencion.anulada`) — compensación ya modelada en el ORQ, falta el endpoint en SRV‑05.
 9. Reasignación de responsable (`PATCH /casos/{id}/responsable`) para la compensación “tutor ya no está a cargo”.

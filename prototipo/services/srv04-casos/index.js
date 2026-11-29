@@ -26,7 +26,7 @@ async function iniciar(puerto) {
   db.exec(`
     CREATE TABLE casos (casoId TEXT PRIMARY KEY, alertaId TEXT UNIQUE, codigo TEXT NOT NULL, seccion TEXT, nivel TEXT,
       responsableId TEXT, plazo TEXT, estado TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1,
-      correlationId TEXT, creadoEn TEXT, actualizadoEn TEXT);
+      correlationId TEXT, creadoEn TEXT, actualizadoEn TEXT, detalleRiesgo TEXT);
     -- RN-07: un estudiante tiene como máximo un caso abierto (restricción de negocio en la base de datos)
     CREATE UNIQUE INDEX ux_un_caso_abierto ON casos(codigo) WHERE estado <> 'CERRADO';
     CREATE TABLE historial (id INTEGER PRIMARY KEY AUTOINCREMENT, casoId TEXT, de TEXT, a TEXT, por TEXT, motivo TEXT, en TEXT, correlationId TEXT);
@@ -36,6 +36,7 @@ async function iniciar(puerto) {
   let secuencia = 1203;
 
   const leer = (id) => db.prepare('SELECT * FROM casos WHERE casoId = ?').get(id);
+  const conDetalle = (c) => ({ ...c, detalleRiesgo: c.detalleRiesgo ? JSON.parse(c.detalleRiesgo) : null });
 
   function autorizarCaso(ctx, caso) {
     if (esServicio(ctx)) return requerirScope(ctx, 'casos:leer');
@@ -73,11 +74,12 @@ async function iniciar(puerto) {
     const respuesta = { casoId, estado: 'ASIGNADO', responsableId: b.responsableId, plazo: b.plazo, nivel: b.nivel, version: 1 };
     // Caso + historial + evento + clave de idempotencia en UNA transacción
     db.tx(() => {
-      db.prepare('INSERT INTO casos VALUES (?,?,?,?,?,?,?,?,1,?,?,?)')
-        .run(casoId, b.alertaId, b.codigoEstudiante, b.seccion || null, b.nivel, b.responsableId, b.plazo, 'ASIGNADO', ctx.correlationId, ahora, ahora);
+      db.prepare('INSERT INTO casos VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?)')
+        .run(casoId, b.alertaId, b.codigoEstudiante, b.seccion || null, b.nivel, b.responsableId, b.plazo, 'ASIGNADO', ctx.correlationId, ahora, ahora,
+          b.detalleRiesgo ? JSON.stringify(b.detalleRiesgo) : null);
       db.prepare('INSERT INTO historial (casoId,de,a,por,motivo,en,correlationId) VALUES (?,?,?,?,?,?,?)')
         .run(casoId, null, 'ASIGNADO', ctx.user.sub, 'Registro del caso (C-04)', ahora, ctx.correlationId);
-      outbox.agregar('caso.asignado', { casoId, codigoEstudiante: b.codigoEstudiante, nivel: b.nivel, responsableId: b.responsableId, plazo: b.plazo, alertaId: b.alertaId }, ctx.correlationId);
+      outbox.agregar('caso.asignado', { casoId, codigoEstudiante: b.codigoEstudiante, seccion: b.seccion || null, nivel: b.nivel, responsableId: b.responsableId, plazo: b.plazo, alertaId: b.alertaId }, ctx.correlationId);
       db.prepare('INSERT INTO idempotencia VALUES (?,?,?,?)').run(clave, 201, JSON.stringify(respuesta), ahora);
     });
 
@@ -99,7 +101,7 @@ async function iniciar(puerto) {
     else if (u.rol === 'ORIENTACION') { sql += " AND estado = 'ESCALADO'"; }
     else requerirRol(ctx, 'DIRECTIVO');
     if (ctx.query.estado) { sql += ' AND estado = ?'; p.push(ctx.query.estado); }
-    return { body: db.prepare(sql + ' ORDER BY creadoEn DESC').all(...p) };
+    return { body: db.prepare(sql + ' ORDER BY creadoEn DESC').all(...p).map(conDetalle) };
   });
 
   app.ruta('GET', '/casos/:id', (ctx) => {
@@ -107,7 +109,7 @@ async function iniciar(puerto) {
     if (!caso) throw new HttpError(404, 'Caso no encontrado', ctx.params.id);
     autorizarCaso(ctx, caso);
     const historial = db.prepare('SELECT de, a, por, motivo, en FROM historial WHERE casoId = ? ORDER BY id').all(caso.casoId);
-    return { body: { ...caso, historial }, headers: { etag: String(caso.version) } };
+    return { body: { ...conDetalle(caso), historial }, headers: { etag: String(caso.version) } };
   });
 
   // PATCH /casos/{id}/estado  — transiciones controladas

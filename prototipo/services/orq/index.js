@@ -9,7 +9,7 @@ const { crearApp, HttpError, requerirRol } = require('../../shared/app');
 const { abrir } = require('../../shared/db');
 const { crearOutbox } = require('../../shared/outbox');
 const { registrarConsumidor } = require('../../shared/consumidor');
-const { llamar, FalloTransitorio, estadoCircuitos } = require('../../shared/cliente');
+const { llamar, FalloTransitorio, estadoCircuitos, reiniciarCircuitos } = require('../../shared/cliente');
 const { crearProveedorToken } = require('../../shared/tokenServicio');
 const tiempos = require('../../config/tiempos');
 const reloj = require('./reloj');
@@ -25,7 +25,7 @@ async function iniciar(puerto) {
     CREATE TABLE instancias (instanciaId TEXT PRIMARY KEY, correlationId TEXT, loteId TEXT, codigo TEXT, periodo TEXT,
       seccion TEXT, estado TEXT, paso TEXT, tutorId TEXT, nivel TEXT, alertaId TEXT, casoId TEXT, plazo TEXT,
       proximaAccionEn INTEGER, intervenciones INTEGER DEFAULT 0, revisiones INTEGER DEFAULT 0,
-      revisionesSinRiesgo INTEGER DEFAULT 0, revisionesSinMejora INTEGER DEFAULT 0, motivoEspera TEXT,
+      revisionesSinRiesgo INTEGER DEFAULT 0, revisionesSinMejora INTEGER DEFAULT 0, motivoEspera TEXT, detalleRiesgo TEXT,
       creadoEn TEXT, actualizadoEn TEXT, UNIQUE (loteId, codigo));
     CREATE TABLE historial (id INTEGER PRIMARY KEY AUTOINCREMENT, instanciaId TEXT, ts TEXT, tsSimulado TEXT, paso TEXT, resultado TEXT, detalle TEXT);
   `);
@@ -119,6 +119,9 @@ async function iniciar(puerto) {
       throw e;
     }
     if (![200, 201].includes(r.status)) throw new Error(`C-03 respondió ${r.status}`);
+    // Motivo del riesgo (indicadores y reglas activadas) para que el tutor sepa POR QUÉ se abrió el caso
+    r.body.detalle = { periodo: inst.periodo, fechaCorte: ind.fechaCorte, diasClase: ind.diasClase, inasistencias: ind.inasistencias,
+      pctInasistencias: ind.pctInasistencias, tardanzas: ind.tardanzas, areasC: ind.areasC, reglas: r.body.reglasActivadas, motivos: (r.body.indicadores || []).map((x) => x.detalle) };
     return r.body;
   }
 
@@ -129,7 +132,8 @@ async function iniciar(puerto) {
     try {
       r = await c('srv04', 'C-04', 'POST', '/casos', inst, {
         idempotencyKey: inst.alertaId, // misma clave en cada reintento → nunca dos casos (E-06)
-        body: { alertaId: inst.alertaId, codigoEstudiante: inst.codigo, nivel: inst.nivel, responsableId: inst.tutorId, plazo, seccion: inst.seccion },
+        body: { alertaId: inst.alertaId, codigoEstudiante: inst.codigo, nivel: inst.nivel, responsableId: inst.tutorId, plazo, seccion: inst.seccion,
+          detalleRiesgo: inst.detalleRiesgo ? JSON.parse(inst.detalleRiesgo) : null },
       });
     } catch (e) {
       if (!(e instanceof FalloTransitorio)) throw e;
@@ -164,7 +168,7 @@ async function iniciar(puerto) {
           return guardar(inst, { estado: 'FINALIZADA_SIN_CASO', nivel: ev.nivel, alertaId: ev.alertaId, proximaAccionEn: null, motivoEspera: null },
             'Evaluar riesgo (C-03)', ev.nivel === 'BAJO' ? 'Riesgo BAJO: alerta informativa, sin caso' : 'Sin riesgo: evaluación registrada', { reglas: ev.reglasActivadas });
         }
-        guardar(inst, { nivel: ev.nivel, alertaId: ev.alertaId, paso: 'C-03' }, 'Evaluar riesgo (C-03)', `Riesgo ${ev.nivel}`, { reglas: ev.reglasActivadas, alertaId: ev.alertaId });
+        guardar(inst, { nivel: ev.nivel, alertaId: ev.alertaId, paso: 'C-03', detalleRiesgo: JSON.stringify(ev.detalle) }, 'Evaluar riesgo (C-03)', `Riesgo ${ev.nivel}`, { reglas: ev.reglasActivadas, alertaId: ev.alertaId });
         await registrarCaso(inst);
       } else if (inst.estado === 'PENDIENTE_ASIGNACION') {
         await registrarCaso(inst);
@@ -340,6 +344,16 @@ async function iniciar(puerto) {
     tick();
     return { body: { ahoraSimulado: new Date(reloj.ahora()).toISOString(), fechaLima: reloj.fechaLima(reloj.ahora()), offsetDias: reloj.offsetDias() } };
   });
+  // Demostración: no esperar el temporizador ni el circuito abierto para ver la reanudación (E-01/E-03)
+  app.ruta('POST', '/orq/reintentar', (ctx) => {
+    requerirRol(ctx, 'ADMIN');
+    reiniciarCircuitos('orq');
+    const r = db.prepare("UPDATE instancias SET proximaAccionEn = 0 WHERE estado IN ('EN_ESPERA_DATOS','PENDIENTE_ASIGNACION')").run();
+    log.warn('Reintento forzado desde el panel de escenarios (solo demostración)', { correlationId: ctx.correlationId, instancias: r.changes, usuario: ctx.user.sub });
+    tick();
+    return { body: { instancias: r.changes } };
+  });
+
   app.ruta('GET', '/orq/circuitos', (ctx) => {
     requerirRol(ctx, 'ADMIN');
     return { body: estadoCircuitos('orq') };

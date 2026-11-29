@@ -122,4 +122,9 @@ async function llamar(o) {
   throw new FalloTransitorio(o.servicio, ultimoMotivo, maxReintentos + 1);
 }
 
-module.exports = { llamar, FalloTransitorio, estadoCircuitos };
+// Solo para la demostración: cierra los interruptores de un consumidor (equivale a esperar el tiempo de apertura)
+function reiniciarCircuitos(origen) {
+  for (const k of circuitos.keys()) if (!origen || k.startsWith(origen + '->')) circuitos.delete(k);
+}
+
+module.exports = { llamar, FalloTransitorio, estadoCircuitos, reiniciarCircuitos };

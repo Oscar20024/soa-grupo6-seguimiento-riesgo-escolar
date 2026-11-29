@@ -69,3 +69,53 @@ Resultado: 11/11 pruebas en verde (~20 s).
   - Los datos de ejemplo pasaron a “Herramientas para la demostración”, en una sección plegada. “Archivo con errores (E-02)” sirve para demostrar el rechazo del servidor.
   - El contrato con SRV-02 no cambió: el navegador arma el mismo CSV.
 - 2026-11-29 · Los 4 botones de demostración se reemplazaron por **un solo botón, “Llenar con datos de ejemplo”**, en el paso 2. Genera datos inventados y distintos en cada clic, con al menos un riesgo alto, uno medio y uno bajo; el resto queda sin riesgo. Para demostrar E-02 se agregó `prototipo/datos/lote_con_errores_E-02.csv`, que se sube con “Subir archivo de Excel (CSV)”. El guion del README está actualizado.
+
+## 2026-11-29 · Sesión 3 — Auditoría del portal con 3 agentes y portal v0.2
+
+- Auditoría con 3 agentes (usabilidad por rol, funcionalidad faltante y demo ante el profesor) usando el portal con Playwright. Resultados y cambios en `07_auditoria_portal_2026-11-29.md`.
+- **Fallas críticas corregidas:** fuga de temporizadores que tumbaba la demo con 429 a los ~27 s, y la atención duplicada por el formulario prellenado.
+- Portal reescrito (`public/app.js`): vocabulario del usuario, nombres ficticios, inicio del tutor, ficha con el motivo del riesgo, avisos con contador, panel directivo, resultado de la carga, seguimiento por estudiante, selector “Ver como”, “Vista técnica”, **Arquitectura en vivo**.
+- Backend: `semilla.js` (datos iniciales por el flujo real), `detalleRiesgo` en C-04 y en el caso, `seccion` y `cargadoPor` en eventos, `GET /reportes/lotes`, `PATCH /notificaciones/{id}/leida`, `POST /orq/reintentar`.
+- README: nuevo guion de demostración. 11/11 pruebas en verde.
+- 2026-11-29 · **Verificación independiente (4.º agente)**:
+  - Confirmado OK: no hay fuga de solicitudes (0,4 a 1,5 solicitudes/s estables, sin 429 en 60 s por vista), no se duplican atenciones, el resultado de la carga y el aviso de reenvío funcionan, Arquitectura en vivo muestra el tráfico y la falla E-01, “Reintentar ahora” recupera el proceso y pasan las 11/11 pruebas.
+  - Corregido después de la verificación:
+    - Desborde en móvil (`minmax(0,1fr)`; las 17 vistas miden 390 px).
+    - El resultado de la carga ya no se presenta como definitivo si la evaluación sigue en curso.
+    - Avisos y auditoría en lenguaje llano: niveles en minúscula, fechas legibles, sin RN-xx/IN-/LT-, acciones traducidas.
+    - Tutores por sección en lugar de TUT-0xx.
+    - “Vence hoy” ya no cuenta como vencido.
+    - El indicador de atendidos en plazo incluye en el denominador los vencidos sin atención.
+    - Arquitectura en vivo ignora el sondeo de las pantallas.
+  - Pruebas ajustadas al nuevo texto de los avisos.
+
+## 2026-11-29 · Sesión 4 — Simplificación del portal (v0.3)
+
+Pedido del equipo: “muchas opciones son de relleno; simplificado, visual y funcional; que se vea funcionando con datos”.
+
+- **Pantallas por rol**: de 19 se pasó a 12.
+  - Docente: 1 (datos del periodo y sus envíos anteriores; se quitaron “Mis cargas” y la bandeja, que siempre estaba vacía).
+  - Tutor: 2 (“Mi sección” une Inicio, Mis casos y Mi sección, con una grilla de colores por estudiante; y Avisos).
+  - Orientación: 2.
+  - Directivo: 3 (el Panel incluye el embudo del proceso P-01 “del dato a la atención” y los últimos avisos; se quitaron “Seguimiento por estudiante” y la auditoría del directivo).
+  - Administración: 3 (el **Centro de control** une Arquitectura en vivo, Escenarios de error y Monitoreo; el diagrama muestra el último minuto con desvanecido; hay indicadores técnicos arriba y fallas y reloj al costado).
+- **Datos desde el inicio**: 3.° C pasa a 10 estudiantes. La semilla deriva un caso de 3.° C a orientación y registra una atención especializada (orientación ya no arranca vacía).
+- Se quitó el campo “Próxima revisión” del formulario, porque el ORQ no lo usa (revisa cada 15 días según RN-09).
+- README: guion con la tabla de pantallas por rol. 11/11 pruebas en verde.
+- Pendiente ofrecido: reasignar el responsable de un caso (dirección, `PATCH /casos/{id}/responsable`, Tabla 22 del APF3) y asignar tutor a un estudiante sin tutor.
+- 2026-11-29 · Se quitó del portal todo texto de “ficticio”, “de prueba” o “inventado”: la banda superior, “(dato ficticio)” en los datos iniciales, “Docente de prueba” (ahora “Docente de 3.° B y 3.° C”), el dominio de correo `colegio-ficticio.test` (ahora `seguimiento.local`) y los mensajes del botón de ejemplo. La declaración de que los datos son ficticios y de qué componentes están simulados **se mantiene en el README / guía de ejecución y debe ir en el informe** (lo exige la pauta: “no presentar una simulación como integración real”; “usar datos ficticios”).
+- 2026-11-29 · Carga del docente: “Datos hasta el día” pasa a llamarse **“Fecha de corte”** y “Días de clase del periodo” pasa a **“Días de clase hasta esa fecha”**, con una nota que explica ambos y el cálculo del % de faltas (RN-03 usa porcentajes; RN-02 exige una fecha de corte de 7 días o menos). Motivo: el equipo no entendía estos campos.
+- 2026-11-29 · **Calendario escolar en SRV-02**, por las preguntas del equipo sobre los días de clase, la fecha de corte y la detección temprana:
+  - Nuevo `services/srv02-academico/calendario.js` con los periodos 2026-B3 y 2026-B4. Sus fechas son referenciales y deben validarse con el colegio. Incluye inicio, fin y días no laborables (feriados y suspensiones).
+  - Nueva operación `GET /academico/periodos?hoy=` que devuelve el periodo actual, la fecha de corte automática (hoy, sin pasar el fin del periodo) y los días de clase hasta esa fecha (lunes a viernes, sin no laborables).
+  - Portal del docente: el periodo actual viene seleccionado; “Datos hasta” es automático y de solo lectura; “Días de clase dictados” se calcula solo y es editable si hubo suspensión de clases; la ayuda muestra cuántas faltas son riesgo medio o alto con esos días.
+  - El botón de ejemplo genera faltas proporcionales a los días.
+  - La semilla usa el periodo actual (B4) y faltas proporcionales.
+  - **Detección temprana:** el porcentaje se calcula sobre los días dictados *hasta la fecha de corte*, no sobre el bimestre completo. Con envíos semanales acumulados (el “corte semanal” del BPMN APF3), una racha de faltas sube el porcentaje de inmediato y no hay que esperar al mes siguiente.
+  - Recomendación pendiente de validar con tutoría: exigir un mínimo de días dictados (por ejemplo, 10) antes de aplicar RN-03, para evitar falsos positivos al inicio del periodo (1 falta en 3 días = 33 %).
+- 2026-11-29 · **Botón “↺ Reiniciar datos”** (abajo a la derecha, visible para cualquier usuario con sesión, con confirmación):
+  - Ruta `POST /api/v1/demo/reiniciar` en el gateway. Detiene los 11 componentes internos, cierra sus bases (`cerrarTodas()` en `shared/db.js`; en Windows un archivo abierto no se puede borrar), reinicia los circuitos, los vuelve a levantar con las bases recreadas y vuelve a sembrar por el flujo real.
+  - Las sesiones no se pierden porque el gateway sigue activo.
+  - Probado en modo único (~2 s) y separado.
+  - Deja todo como al arrancar: fallas desactivadas, reloj en hoy, 5 casos.
+- 2026-11-29 · Corrección: el periodo, “Datos hasta” y los días aparecían vacíos cuando el servidor no se había reiniciado tras actualizar el código (la ruta `/academico/periodos` no existía en el proceso viejo). Ahora el portal usa valores editables por defecto y muestra el aviso “reinicie el servidor”.

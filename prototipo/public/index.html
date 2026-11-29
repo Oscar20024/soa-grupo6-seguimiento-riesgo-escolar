@@ -20,19 +20,29 @@
       </div>
     </div>
     <div class="estado-sesion">
-      <span id="reloj" class="chip" title="Reloj simulado del orquestador (permite adelantar días en la demo)"></span>
+      <span id="reloj" class="chip" title="Fecha del proceso (reloj simulado del orquestador)"></span>
+      <span id="demo" class="demo-ctl" hidden>
+        <label title="Modo demostración: cambiar de perfil sin cerrar sesión">Ver como <select id="cambiar"></select></label>
+        <label class="switch-cab" title="Muestra identificadores técnicos (servicios, contratos, Correlation ID) para la sustentación"><input type="checkbox" id="tecnico"> Vista técnica</label>
+      </span>
       <span id="usuario" class="chip"></span>
       <button id="salir" class="sec" hidden>Salir</button>
     </div>
   </header>
 
-  <div class="aviso-demo">Entorno de demostración con datos ficticios. El correo, la identidad (Keycloak), el broker (RabbitMQ) y el motor BPMN (Flowable) están simulados por componentes ligeros; ver la guía de ejecución.</div>
 
   <main>
     <nav id="menu" hidden></nav>
     <section id="vista"></section>
   </main>
 
+  <button id="reiniciar" class="flotante" hidden title="Volver a los datos iniciales">↺ Reiniciar datos</button>
+  <div id="confirmar-reinicio" class="popover" hidden role="dialog" aria-label="Reiniciar datos">
+    <b>¿Volver a los datos iniciales?</b>
+    <p>Se borran las cargas, atenciones y derivaciones hechas, se desactivan las fallas simuladas y la fecha del proceso vuelve a hoy.</p>
+    <div class="fila"><button id="si-reiniciar" class="peligro">Reiniciar</button><button id="no-reiniciar" class="sec">Cancelar</button></div>
+  </div>
+  <div id="cubierta" hidden><div>Reiniciando datos…</div></div>
   <div id="toast" hidden></div>
   <script src="/app.js"></script>
 </body>

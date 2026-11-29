@@ -13,9 +13,9 @@ const { secretoCliente } = require('../../shared/tokenServicio');
 
 const USUARIOS_DEMO = [
   // Datos ficticios. Ningún usuario corresponde a una persona real.
-  { username: 'docente01', nombre: 'Docente de prueba', rol: 'DOCENTE' },
-  { username: 'tutor014', nombre: 'Tutor 3.° B (TUT-014)', rol: 'TUTOR', tutorId: 'TUT-014', seccion: '3B' },
-  { username: 'tutor020', nombre: 'Tutor 3.° C (TUT-020)', rol: 'TUTOR', tutorId: 'TUT-020', seccion: '3C' },
+  { username: 'docente01', nombre: 'Docente de 3.° B y 3.° C', rol: 'DOCENTE' },
+  { username: 'tutor014', nombre: 'Tutor de 3.° B', rol: 'TUTOR', tutorId: 'TUT-014', seccion: '3B' },
+  { username: 'tutor020', nombre: 'Tutor de 3.° C', rol: 'TUTOR', tutorId: 'TUT-020', seccion: '3C' },
   { username: 'orienta01', nombre: 'Orientación (psicología)', rol: 'ORIENTACION' },
   { username: 'director01', nombre: 'Equipo directivo', rol: 'DIRECTIVO' },
   { username: 'admin01', nombre: 'Administrador del sistema', rol: 'ADMIN' },

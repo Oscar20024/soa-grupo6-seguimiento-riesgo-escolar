@@ -10,9 +10,10 @@ async function iniciar(puerto) {
   const app = crearApp('srv07-reportes');
   const db = abrir('srv07');
   db.exec(`
-    CREATE TABLE alertas (alertaId TEXT PRIMARY KEY, codigo TEXT, nivel TEXT, ocurridoEn TEXT);
-    CREATE TABLE casos (casoId TEXT PRIMARY KEY, codigo TEXT, nivel TEXT, responsableId TEXT, estado TEXT,
-      asignadoEn TEXT, primeraAtencionEn TEXT, plazoVencido INTEGER DEFAULT 0);
+    CREATE TABLE alertas (alertaId TEXT PRIMARY KEY, codigo TEXT, nivel TEXT, ocurridoEn TEXT, correlationId TEXT);
+    CREATE TABLE casos (casoId TEXT PRIMARY KEY, codigo TEXT, seccion TEXT, nivel TEXT, responsableId TEXT, estado TEXT,
+      asignadoEn TEXT, primeraAtencionEn TEXT, plazoVencido INTEGER DEFAULT 0, plazo TEXT, correlationId TEXT);
+    CREATE TABLE lotes (loteId TEXT PRIMARY KEY, seccion TEXT, periodo TEXT, cargadoPor TEXT, total INTEGER, correlationId TEXT, ocurridoEn TEXT);
     CREATE TABLE contadores (tipo TEXT PRIMARY KEY, n INTEGER);
   `);
   const contar = db.prepare('INSERT INTO contadores VALUES (?,1) ON CONFLICT(tipo) DO UPDATE SET n = n + 1');
@@ -22,11 +23,13 @@ async function iniciar(puerto) {
       contar.run(ev.tipo);
       const d = ev.datos;
       switch (ev.tipo) {
+        case 'lote.procesado':
+          db.prepare('INSERT OR IGNORE INTO lotes VALUES (?,?,?,?,?,?,?)').run(d.loteId, d.seccion, d.periodo, d.cargadoPor || null, (d.codigos || []).length, ev.correlationId, ev.ocurridoEn); break;
         case 'alerta.generada':
-          db.prepare('INSERT OR IGNORE INTO alertas VALUES (?,?,?,?)').run(d.alertaId, d.codigoEstudiante, d.nivel, ev.ocurridoEn); break;
+          db.prepare('INSERT OR IGNORE INTO alertas VALUES (?,?,?,?,?)').run(d.alertaId, d.codigoEstudiante, d.nivel, ev.ocurridoEn, ev.correlationId); break;
         case 'caso.asignado':
-          db.prepare("INSERT OR IGNORE INTO casos (casoId,codigo,nivel,responsableId,estado,asignadoEn) VALUES (?,?,?,?,'ASIGNADO',?)")
-            .run(d.casoId, d.codigoEstudiante, d.nivel, d.responsableId, ev.ocurridoEn); break;
+          db.prepare("INSERT OR IGNORE INTO casos (casoId,codigo,seccion,nivel,responsableId,estado,asignadoEn,plazo,correlationId) VALUES (?,?,?,?,?,'ASIGNADO',?,?,?)")
+            .run(d.casoId, d.codigoEstudiante, d.seccion || null, d.nivel, d.responsableId, ev.ocurridoEn, d.plazo || null, ev.correlationId); break;
         case 'intervencion.registrada':
           db.prepare("UPDATE casos SET primeraAtencionEn = COALESCE(primeraAtencionEn, ?), estado = CASE WHEN estado = 'ASIGNADO' THEN 'EN_ATENCION' ELSE estado END WHERE casoId = ?")
             .run(ev.ocurridoEn, d.casoId); break;
@@ -60,11 +63,29 @@ async function iniciar(puerto) {
         alertasPorNivel: alertas && Object.fromEntries(alertas.map((a) => [a.nivel, a.n])),
         totalCasos: casos.length,
         casosPorEstado: porEstado,
-        pctAtendidosEnPlazo: atendidos.length ? Math.round((enPlazo / atendidos.length) * 100) : null,
+        // Atendidos a tiempo sobre todos los casos cuya primera atención ya se resolvió (atendidos) o venció sin atención
+        pctAtendidosEnPlazo: (() => { const base = atendidos.length + casos.filter((c) => c.plazoVencido && !c.primeraAtencionEn).length; return base ? Math.round((enPlazo / base) * 100) : null; })(),
         tiempoPromedioPrimeraAtencionMin: minutos.length ? Math.round((minutos.reduce((a, b) => a + b, 0) / minutos.length) * 10) / 10 : null,
         casosEscalados: porEstado.ESCALADO || 0,
+        casosPorSeccion: Object.fromEntries([...new Set(casos.map((c) => c.seccion || '—'))].map((s) => [s, casos.filter((c) => (c.seccion || '—') === s).length])),
+        vencidosSinAtender: casos.filter((c) => c.plazoVencido && !c.primeraAtencionEn && c.estado === 'ASIGNADO').map((c) => ({ casoId: c.casoId, codigo: c.codigo, seccion: c.seccion, plazo: c.plazo })),
         eventosProcesados: ctx.user.rol === 'TUTOR' ? undefined : Object.fromEntries(db.prepare('SELECT tipo, n FROM contadores').all().map((x) => [x.tipo, x.n])),
       },
+    };
+  });
+
+  // Resultado de cada carga para el docente: alertas generadas por el lote (se relacionan por el prefijo del Correlation ID)
+  app.ruta('GET', '/reportes/lotes', (ctx) => {
+    requerirRol(ctx, 'DOCENTE', 'DIRECTIVO');
+    const lotes = ctx.user.rol === 'DOCENTE'
+      ? db.prepare('SELECT * FROM lotes WHERE cargadoPor = ? ORDER BY ocurridoEn DESC LIMIT 30').all(ctx.user.sub)
+      : db.prepare('SELECT * FROM lotes ORDER BY ocurridoEn DESC LIMIT 30').all();
+    return {
+      body: lotes.map((l) => {
+        const al = db.prepare('SELECT codigo, nivel FROM alertas WHERE correlationId LIKE ?').all(`${l.correlationId}.%`);
+        const por = (n) => al.filter((a) => a.nivel === n).map((a) => a.codigo);
+        return { ...l, alto: por('ALTO'), medio: por('MEDIO'), bajo: por('BAJO'), sinAlerta: Math.max(0, l.total - al.length) };
+      }),
     };
   });
 

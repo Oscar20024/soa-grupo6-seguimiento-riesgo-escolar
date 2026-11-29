@@ -64,3 +64,13 @@ Cada decisión tiene: contexto → decisión → justificación → consecuencia
 - Alcance por objeto de DOCENTE (“sus cursos”) y ORIENTACION en lecturas de SRV-01/SRV-02; ORIENTACION no puede escalar ni ver reportes agregados (Tabla 24 dice que sí).
 - **E-08 (reinicio del ORQ) no es demostrable aún**: las bases se recrean al arrancar; con `RESET_ON_START=0` falla porque las tablas no usan `IF NOT EXISTS`, las semillas no son idempotentes, el temporizador no retoma instancias `INICIADA` y la secuencia de IDs y el reloj simulado viven en memoria.
 - Si en una revisión RN-01 deja de cumplirse (estudiante retirado), la instancia termina pero el caso sigue abierto en SRV-04: falta escalar o avisar.
+
+### Cambios de la v0.2 del portal (29/11) que hay que reflejar en contratos e informe
+22. **C-04 lleva un campo opcional `detalleRiesgo`** (indicadores, reglas activadas y motivos), que SRV-04 guarda y devuelve en `GET /casos/{id}`. Es compatible hacia atrás.
+23. **Eventos enriquecidos:** `lote.procesado` incluye `cargadoPor`; `caso.asignado` incluye `seccion`.
+24. **Operaciones nuevas:** `GET /reportes/lotes` (SRV-07; DOCENTE ve sus cargas, DIRECTIVO todas), `PATCH /notificaciones/{id}/leida` (SRV-06; solo el destinatario), `POST /orq/reintentar` (ORQ; solo ADMIN y solo demostración).
+25. **Datos iniciales por el flujo real** (`semilla.js`), no con inserciones directas: cada caso de la semilla tiene trazabilidad completa.
+26. **Nombres ficticios** en SRV-01 (combinaciones inventadas). ADMIN no ve nombres (Tabla 24).
+27. **Modo demostración:** selector “Ver como” (la contraseña de prueba queda solo en memoria del navegador) y “Vista técnica”. Declararlos como ayudas de sustentación, no como funciones del producto.
+28. **Calendario escolar en SRV-02** (`calendario.js`, `GET /academico/periodos`). SRV-02 es dueño de la información académica, así que también calcula la fecha de corte automática y los días de clase hasta esa fecha, sin contar fines de semana ni días no laborables. El docente solo corrige los días si hubo suspensión de clases. Las fechas de los bimestres son referenciales; en producción vendrían de Cubicol.
+29. **Detección temprana sin esperar al fin del periodo:** el porcentaje de faltas (RN-03) se calcula sobre los días dictados hasta la fecha de corte, y los datos se envían acumulados cada semana (corte semanal del BPMN). Propuesta para validar: un mínimo de días antes de aplicar RN-03.

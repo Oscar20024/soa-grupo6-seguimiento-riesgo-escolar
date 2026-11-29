@@ -21,7 +21,7 @@ const TODOS = ['DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO', 'ADMIN'];
 // Tabla de enrutamiento con rol por ruta (primer nivel de autorización; Tabla 24 del APF3)
 const RUTAS = [
   { m: 'POST', re: /^\/academico\/lotes$/, s: 'srv02', roles: ['DOCENTE'] },
-  { m: 'GET', re: /^\/academico\/(lotes|indicadores)/, s: 'srv02', roles: ['DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO'] },
+  { m: 'GET', re: /^\/academico\/(lotes|indicadores|periodos)/, s: 'srv02', roles: ['DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO'] },
   { m: 'GET', re: /^\/estudiantes/, s: 'srv01', roles: ['DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO'] },
   { m: 'GET', re: /^\/riesgo\/reglas$/, s: 'srv03', roles: ['DIRECTIVO', 'ADMIN'] },
   { m: 'POST', re: /^\/casos\/[^/]+\/intervenciones$/, s: 'srv05', roles: ['TUTOR', 'ORIENTACION'] },
@@ -30,12 +30,15 @@ const RUTAS = [
   { m: 'PATCH', re: /^\/casos\/[^/]+\/estado$/, s: 'srv04', roles: ['TUTOR', 'DIRECTIVO'] },
   { m: 'GET', re: /^\/notificaciones$/, s: 'srv06', roles: ['TUTOR', 'ORIENTACION', 'DIRECTIVO', 'DOCENTE'] },
   { m: 'GET', re: /^\/notificaciones\/correos$/, s: 'srv06', roles: ['ADMIN'] },
+  { m: 'PATCH', re: /^\/notificaciones\/\d+\/leida$/, s: 'srv06', roles: ['TUTOR', 'ORIENTACION', 'DIRECTIVO', 'DOCENTE'] },
+  { m: 'GET', re: /^\/reportes\/lotes$/, s: 'srv07', roles: ['DOCENTE', 'DIRECTIVO'] },
   { m: 'GET', re: /^\/reportes\/indicadores$/, s: 'srv07', roles: ['DIRECTIVO', 'TUTOR'] },
   { m: 'GET', re: /^\/auditoria/, s: 'srv08', roles: ['ADMIN', 'DIRECTIVO'] },
   { m: 'GET', re: /^\/orq\/instancias/, s: 'orq', roles: ['DIRECTIVO'] },
   { m: 'GET', re: /^\/orq\/reloj$/, s: 'orq', roles: TODOS },
   { m: 'POST', re: /^\/orq\/reloj\/avanzar$/, s: 'orq', roles: ['ADMIN'] },
   { m: 'GET', re: /^\/orq\/circuitos$/, s: 'orq', roles: ['ADMIN'] },
+  { m: 'POST', re: /^\/orq\/reintentar$/, s: 'orq', roles: ['ADMIN'] },
   { m: 'GET', re: /^\/obs\/(logs|metricas)$/, s: 'obs', roles: ['ADMIN'] },
   { m: 'GET', re: /^\/bus\/colas$/, s: 'bus', roles: ['ADMIN'] },
   { m: 'POST', re: /^\/bus\/dlq\/reintentar$/, s: 'bus', roles: ['ADMIN'] },
@@ -44,7 +47,7 @@ const DEMO_FALLAS = ['srv01', 'srv02', 'srv03', 'srv04', 'srv05', 'srv06', 'bus'
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.csv': 'text/csv' };
 
-async function iniciar(puerto, host = '0.0.0.0') {
+async function iniciar(puerto, host = '0.0.0.0', opciones = {}) {
   const log = crearLogger('gateway');
   const tokenGw = crearProveedorToken('gateway');
   const ventanas = new Map(); // límite de tasa: clave -> { inicio, n }
@@ -158,6 +161,14 @@ async function iniciar(puerto, host = '0.0.0.0') {
           } catch { return { ...s, offset: undefined, estado: 'NO_RESPONDE' }; }
         }));
         return responder(200, estados);
+      }
+
+      // ---- Reiniciar los datos de demostración (cualquier usuario autenticado; queda en el log) ----
+      if (req.method === 'POST' && ruta === '/demo/reiniciar') {
+        if (!opciones.reiniciarDatos) return error(501, 'No disponible', 'El reinicio no está habilitado en este modo');
+        log.warn('Reinicio de datos de demostración solicitado', { correlationId: cid, usuario: user.sub });
+        await opciones.reiniciarDatos();
+        return responder(200, { reiniciado: true });
       }
 
       // ---- Panel de escenarios de error (solo ADMIN, solo demostración) ----

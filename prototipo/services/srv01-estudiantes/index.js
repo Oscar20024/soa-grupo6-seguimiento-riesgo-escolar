@@ -6,13 +6,22 @@
 const { crearApp, HttpError, esServicio, requerirScope, requerirRol } = require('../../shared/app');
 const { abrir } = require('../../shared/db');
 
+// Nombres FICTICIOS (combinaciones inventadas; no corresponden a estudiantes reales)
+const NOMBRES = {
+  451: 'Valeria Huamán Quispe', 452: 'Diego Ccahuana Rojas', 453: 'Camila Paredes Ayala', 454: 'Mateo Choque Ramos',
+  455: 'Lucía Tello Mendoza', 456: 'Sebastián Yupanqui Soto', 457: 'Ariana Condori Vega', 458: 'Thiago Salas Huarcaya',
+  459: 'Fernanda Ríos Palomino', 460: 'Joaquín Ventura Medina',
+  461: 'Mariana Cárdenas Loayza', 462: 'Gael Oré Bendezú', 463: 'Ximena Pachas Hernández', 464: 'Rodrigo Uribe Canales', 465: 'Antonella Gutiérrez Pecho',
+  466: 'Bruno Quispe Llanos', 467: 'Renata Huayta Flores', 468: 'Alonso Peña Vílchez', 469: 'Daniela Mendoza Ccori', 470: 'Leonardo Ayala Ñaupa',
+};
+
 function semilla() {
   const filas = [];
   for (let i = 451; i <= 460; i++) {
-    filas.push({ codigo: `E2026-0${i}`, nombres: `Estudiante ${i} (ficticio)`, grado: '3.°', seccion: '3B', estado: i === 460 ? 'RETIRADO' : 'VIGENTE', tutorId: 'TUT-014' });
+    filas.push({ codigo: `E2026-0${i}`, nombres: NOMBRES[i], grado: '3.°', seccion: '3B', estado: i === 460 ? 'RETIRADO' : 'VIGENTE', tutorId: 'TUT-014' });
   }
-  for (let i = 461; i <= 465; i++) {
-    filas.push({ codigo: `E2026-0${i}`, nombres: `Estudiante ${i} (ficticio)`, grado: '3.°', seccion: '3C', estado: 'VIGENTE', tutorId: i === 465 ? null : 'TUT-020' });
+  for (let i = 461; i <= 470; i++) {
+    filas.push({ codigo: `E2026-0${i}`, nombres: NOMBRES[i], grado: '3.°', seccion: '3C', estado: 'VIGENTE', tutorId: i === 465 ? null : 'TUT-020' });
   }
   return filas;
 }

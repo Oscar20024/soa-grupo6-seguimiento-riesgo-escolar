@@ -3,14 +3,14 @@
 // Límite: comunica, pero NO modifica el proceso. Si el correo falla, el aviso sigue visible en la bandeja interna (E-04).
 // Mensajes sin datos personales: solo el código del caso y un enlace al portal (sección 11.4).
 
-const { crearApp, requerirRol } = require('../../shared/app');
+const { crearApp, requerirRol, HttpError } = require('../../shared/app');
 const { abrir } = require('../../shared/db');
 const { crearOutbox } = require('../../shared/outbox');
 const { registrarConsumidor } = require('../../shared/consumidor');
 const { crearAdaptadorCorreo } = require('./adaptadorCorreo');
 const tiempos = require('../../config/tiempos');
 
-const correoDe = (dest) => `${String(dest).toLowerCase()}@colegio-ficticio.test`;
+const correoDe = (dest) => `${String(dest).toLowerCase()}@seguimiento.local`;
 
 async function iniciar(puerto) {
   const app = crearApp('srv06-notificaciones', { fallas: { correoCaido: false } });
@@ -42,14 +42,14 @@ async function iniciar(puerto) {
     'caso.asignado': (ev) => {
       const d = [ev.datos.responsableId];
       if (ev.datos.nivel === 'ALTO') d.push('DIRECCION'); // riesgo alto: copia a dirección
-      avisar(ev, d, 'Nuevo caso asignado', `Se registró el caso ${ev.datos.casoId} con riesgo ${ev.datos.nivel}. Plazo de primera atención: ${ev.datos.plazo.slice(0, 10)}.`);
+      avisar(ev, d, 'Nuevo caso asignado', `Se abrió un caso de riesgo ${String(ev.datos.nivel).toLowerCase()} (${ev.datos.casoId}). La primera atención debe registrarse hasta el ${ev.datos.plazo.slice(0, 10)}.`);
     },
-    'recordatorio.plazo': (ev) => avisar(ev, [ev.datos.responsableId, 'DIRECCION'], 'Plazo vencido (RN-10)',
-      `El caso ${ev.datos.casoId} superó el plazo de primera atención. Si no se atiende, se escalará automáticamente.`),
-    'caso.escalado': (ev) => avisar(ev, ['DIRECCION', 'ORIENTACION'], 'Caso escalado', `El caso ${ev.datos.casoId} fue escalado (${ev.datos.motivo || 'sin motivo'}).`),
+    'recordatorio.plazo': (ev) => avisar(ev, [ev.datos.responsableId, 'DIRECCION'], 'Plazo de primera atención vencido',
+      `El caso ${ev.datos.casoId} superó el plazo de primera atención. Si no se atiende en un día, se derivará automáticamente a orientación.`),
+    'caso.escalado': (ev) => avisar(ev, ['DIRECCION', 'ORIENTACION'], 'Caso derivado a orientación', `El caso ${ev.datos.casoId} fue derivado${ev.datos.motivo === 'RN-10' ? ' automáticamente porque venció el plazo de primera atención' : ev.datos.motivo ? `: ${String(ev.datos.motivo).replace(/^RN-\d+:\s*/, '')}` : ''}.`),
     'caso.cerrado': (ev) => avisar(ev, [ev.datos.responsableId], 'Caso cerrado', `El caso ${ev.datos.casoId} fue cerrado con mejora sostenida.`),
-    'asignacion.pendiente': (ev) => avisar(ev, ['DIRECCION'], 'Caso pendiente de asignación (E-03)',
-      `La alerta ${ev.datos.alertaId} (riesgo ${ev.datos.nivel}) no pudo registrarse como caso. El sistema reintentará; revise la asignación.`),
+    'asignacion.pendiente': (ev) => avisar(ev, ['DIRECCION'], 'Caso pendiente de asignación',
+      `Una alerta de riesgo ${String(ev.datos.nivel).toLowerCase()} (${ev.datos.alertaId}) todavía no pudo registrarse como caso. El sistema reintentará; revise la asignación.`),
   });
 
   // Envío de correos con reintentos propios; al agotarlos publica notificacion.fallida (E-04)
@@ -87,6 +87,15 @@ async function iniciar(puerto) {
     const u = ctx.user;
     const dest = u.rol === 'TUTOR' ? u.tutorId : u.rol === 'DIRECTIVO' ? 'DIRECCION' : u.rol === 'ORIENTACION' ? 'ORIENTACION' : u.sub;
     return { body: db.prepare('SELECT id, tipo, mensaje, casoId, leida, creadoEn, correlationId FROM bandeja WHERE destinatarioId = ? ORDER BY id DESC').all(dest) };
+  });
+
+  const destinoDe = (u) => (u.rol === 'TUTOR' ? u.tutorId : u.rol === 'DIRECTIVO' ? 'DIRECCION' : u.rol === 'ORIENTACION' ? 'ORIENTACION' : u.sub);
+  // Marcar aviso como leído (solo el destinatario puede hacerlo: autorización por objeto)
+  app.ruta('PATCH', '/notificaciones/:id/leida', (ctx) => {
+    requerirRol(ctx, 'TUTOR', 'DIRECTIVO', 'ORIENTACION', 'DOCENTE');
+    const r = db.prepare('UPDATE bandeja SET leida = 1 WHERE id = ? AND destinatarioId = ?').run(Number(ctx.params.id), destinoDe(ctx.user));
+    if (!r.changes) throw new HttpError(404, 'Aviso no encontrado');
+    return { body: { id: Number(ctx.params.id), leida: true } };
   });
 
   app.ruta('GET', '/notificaciones/correos', (ctx) => {

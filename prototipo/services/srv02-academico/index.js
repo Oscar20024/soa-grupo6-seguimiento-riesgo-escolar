@@ -10,6 +10,7 @@ const { crearOutbox } = require('../../shared/outbox');
 const { llamar, FalloTransitorio } = require('../../shared/cliente');
 const { crearProveedorToken } = require('../../shared/tokenServicio');
 const { parsear, validarFila } = require('./adaptadorCsv');
+const { PERIODOS, diasDeClase, corteDe } = require('./calendario');
 
 const UMBRAL_ERROR = 0.05; // Tabla 8: más de 5 % de filas con error → se rechaza el lote
 
@@ -81,9 +82,23 @@ async function iniciar(puerto) {
         const dias = Number(f.dias_clase), ina = Number(f.inasistencias_injustificadas);
         up.run(f.codigo, periodo, seccion, dias, ina, Math.round((ina / dias) * 1000) / 10, Number(f.tardanzas), Number(f.areas_c), f.fecha_corte, loteId);
       }
-      outbox.agregar('lote.procesado', { loteId, seccion, periodo, codigos: validas.map((f) => f.codigo) }, ctx.correlationId);
+      outbox.agregar('lote.procesado', { loteId, seccion, periodo, cargadoPor: ctx.user.sub, codigos: validas.map((f) => f.codigo) }, ctx.correlationId);
     });
     return { status: 202, body: { loteId, estado: 'PROCESADO', filas: p.filas.length, aceptadas: validas.length, rechazadas: errores.length, errores, correlationId: ctx.correlationId } };
+  });
+
+  // Calendario escolar: periodos, fecha de corte sugerida y días de clase hasta esa fecha
+  // GET /academico/periodos?hoy=2026-11-29  (el portal envía la fecha del proceso)
+  app.ruta('GET', '/academico/periodos', (ctx) => {
+    requerirRol(ctx, 'DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO');
+    const hoy = /^\d{4}-\d{2}-\d{2}$/.test(ctx.query.hoy || '') ? ctx.query.hoy : new Date().toISOString().slice(0, 10);
+    const actual = PERIODOS.find((p) => p.inicio <= hoy && hoy <= p.fin) || [...PERIODOS].reverse().find((p) => p.inicio <= hoy) || PERIODOS[0];
+    return {
+      body: PERIODOS.map((p) => {
+        const corte = corteDe(p, hoy);
+        return { ...p, actual: p.id === actual.id, iniciado: p.inicio <= hoy, fechaCorte: corte, diasClase: p.inicio <= hoy ? diasDeClase(p, corte) : 0 };
+      }),
+    };
   });
 
   app.ruta('GET', '/academico/lotes', (ctx) => {

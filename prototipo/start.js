@@ -36,26 +36,53 @@ function prepararEntorno() {
   }
 }
 
-async function iniciarSistema({ modo = process.argv.includes('--separado') ? 'separado' : (process.env.MODO || 'unico'), puerto = Number(process.env.PORT || 3000) } = {}) {
-  prepararEntorno();
+async function levantarServicios(modo) {
   const instancias = [];
   if (modo === 'separado') {
     for (const id of ORDEN) {
       const hijo = fork(path.join(__dirname, 'services', 'run.js'), [id], { env: process.env, stdio: 'inherit' });
       await new Promise((ok, mal) => { hijo.once('message', (m) => (m === 'listo' ? ok() : mal(new Error(m)))); hijo.once('exit', (c) => mal(new Error(`${id} terminó con código ${c}`))); });
-      instancias.push({ servicio: id, detener: async () => hijo.kill() });
+      instancias.push({ servicio: id, detener: async () => { hijo.kill(); await new Promise((ok) => (hijo.exitCode !== null ? ok() : hijo.once('exit', ok))); } });
     }
   } else {
     for (const id of ORDEN) instancias.push(await require(MODULOS[id]).iniciar(registro.puerto(id)));
   }
-  const gw = await require('./services/gateway').iniciar(puerto);
-  instancias.push(gw);
+  return instancias;
+}
+
+async function detenerServicios(instancias) {
+  for (const i of [...instancias].reverse()) { i.detenerExtra && i.detenerExtra(); await i.detener(); }
+  require('./shared/db').cerrarTodas();
+  require('./shared/cliente').reiniciarCircuitos();
+}
+
+async function iniciarSistema({ modo = process.argv.includes('--separado') ? 'separado' : (process.env.MODO || 'unico'), puerto = Number(process.env.PORT || 3000) } = {}) {
+  prepararEntorno();
+  let servicios = await levantarServicios(modo);
+  let reiniciando = null;
+  const sembrar = () => (process.env.SEMILLA !== '0' ? require('./semilla').sembrar(puerto) : Promise.resolve());
+
+  // Reinicio de la demostración: detiene los componentes internos, recrea sus bases con los datos
+  // iniciales y vuelve a sembrar por el flujo real. El gateway sigue atendiendo (las sesiones no se pierden).
+  async function reiniciarDatos() {
+    if (reiniciando) return reiniciando;
+    reiniciando = (async () => {
+      console.log('[start] Reiniciando datos de demostración…');
+      await detenerServicios(servicios);
+      servicios = await levantarServicios(modo);
+      await sembrar();
+      console.log('[start] Datos de demostración restablecidos');
+    })().finally(() => { reiniciando = null; });
+    return reiniciando;
+  }
+
+  const gw = await require('./services/gateway').iniciar(puerto, '0.0.0.0', { reiniciarDatos });
+  sembrar().catch((e) => console.error('[semilla] No se pudieron cargar los datos iniciales:', e.message));
   console.log(`[start] Prototipo SOA P-01 listo en http://localhost:${puerto} (modo ${modo}; servicios internos en puertos ${registro.puerto('srv01')}-${registro.puerto('obs')})`);
   return {
     puerto,
-    detener: async () => {
-      for (const i of instancias.reverse()) { i.detenerExtra && i.detenerExtra(); await i.detener(); }
-    },
+    reiniciarDatos,
+    detener: async () => { await gw.detener(); await detenerServicios(servicios); },
   };
 }
 
