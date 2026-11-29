@@ -2,7 +2,7 @@
 // Portal web (capa 1 del APF3): NO contiene reglas de negocio ni accede a bases de datos;
 // todo pasa por el API Gateway con el token JWT. El token se guarda solo en memoria.
 
-const S = { token: null, user: null, vista: null, timer: null };
+const S = { token: null, user: null, vista: null, timer: null, hoy: null };
 const $ = (sel) => document.querySelector(sel);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const badge = (v) => (v ? `<span class="badge b-${esc(v)}">${esc(v)}</span>` : '');
@@ -44,7 +44,8 @@ function pintarMenu() {
   const m = $('#menu');
   m.hidden = false;
   $('main').classList.remove('sin-menu');
-  m.innerHTML = `<div class="grupo">${esc(S.user.rol)}</div>` + MENU[S.user.rol].map(([t, v]) => `<button data-v="${v}">${t}</button>`).join('');
+  const ROL = { DOCENTE: 'Docente', TUTOR: 'Tutoría', ORIENTACION: 'Orientación', DIRECTIVO: 'Equipo directivo', ADMIN: 'Administración' };
+  m.innerHTML = `<div class="grupo">${ROL[S.user.rol]}</div><div class="quien">${esc(S.user.nombre && S.user.nombre !== ROL[S.user.rol] ? S.user.nombre : S.user.sub)}</div>` + MENU[S.user.rol].map(([t, v]) => `<button data-v="${v}">${t}</button>`).join('');
   m.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ir(b.dataset.v)));
 }
 
@@ -58,25 +59,41 @@ function ir(vista, arg) {
 async function actualizarReloj() {
   if (!S.token) return;
   const r = await api('GET', '/orq/reloj');
-  if (r.ok) $('#reloj').textContent = `Fecha simulada: ${r.data.fechaLima}${r.data.offsetDias ? ` (+${r.data.offsetDias} d)` : ''}`;
+  if (!r.ok) return;
+  S.hoy = r.data.fechaLima;
+  $('#reloj').innerHTML = `Fecha del proceso <b>${esc(r.data.fechaLima)}</b>${r.data.offsetDias ? ` (+${r.data.offsetDias} d)` : ''}`;
 }
 
 // ---------------- Login ----------------
 async function vistaLogin() {
   $('#menu').hidden = true;
   $('main').classList.add('sin-menu');
-  const r = await api('GET', '/auth/usuarios-demo');
+  const [r, ayuda] = await Promise.all([api('GET', '/auth/usuarios-demo'), api('GET', '/auth/ayuda')]);
   const usuarios = r.ok ? r.data : [];
+  const demo = ayuda.ok && ayuda.data.contrasenaDemo;
   $('#vista').innerHTML = `
-    <div class="panel login">
-      <h2>Ingresar</h2>
-      <p class="sub">Usuarios de prueba (ficticios). La contraseña de demostración está en la guía de ejecución.</p>
-      <div class="usuarios">${usuarios.map((u) => `<button data-u="${esc(u.username)}">${esc(u.username)}<small>${esc(u.rol)} · ${esc(u.nombre)}</small></button>`).join('')}</div>
-      <div class="fila">
-        <label>Usuario <input id="lu" autocomplete="username"></label>
-        <label>Contraseña <input id="lp" type="password" autocomplete="current-password"></label>
-        <button id="lb">Ingresar</button>
-      </div>
+    <div class="acceso">
+      <section class="lado">
+        <h1>Ninguna alerta sin responsable</h1>
+        <p>Cada estudiante con riesgo medio o alto recibe un tutor responsable, un plazo de atención y un historial que se puede auditar.</p>
+        <ol>
+          <li><span>Carga del lote académico<small>Asistencia, tardanzas y calificaciones del periodo</small></span></li>
+          <li><span>Evaluación del riesgo<small>Reglas RN-03 a RN-06</small></span></li>
+          <li><span>Caso con responsable y plazo<small>3 días hábiles si es alto, 5 si es medio</small></span></li>
+          <li><span>Atención del tutor<small>Intervenciones y acuerdos registrados</small></span></li>
+          <li><span>Seguimiento quincenal<small>Cierre por mejora o escalamiento</small></span></li>
+        </ol>
+      </section>
+      <section class="form">
+        <h2>Ingresar</h2>
+        <p class="sub">${demo ? `Elige un perfil de prueba. En esta instalación local la contraseña de todos es <b>${esc(demo)}</b>.` : 'Elige un perfil de prueba y escribe la contraseña de demostración que definió el grupo (variable DEMO_PASSWORD).'}</p>
+        <div class="usuarios">${usuarios.map((u) => `<button data-u="${esc(u.username)}">${esc(u.nombre)}<small>${esc(u.username)}</small></button>`).join('')}</div>
+        <div class="fila">
+          <label>Usuario <input id="lu" autocomplete="username"></label>
+          <label>Contraseña <input id="lp" type="password" autocomplete="current-password"></label>
+          <button id="lb">Ingresar</button>
+        </div>
+      </section>
     </div>`;
   document.querySelectorAll('.usuarios button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.usuarios button').forEach((x) => x.classList.remove('sel'));
@@ -89,10 +106,10 @@ async function vistaLogin() {
     if (!r2.ok) return toast(errorTxt(r2), true);
     S.token = r2.data.access_token;
     S.user = r2.data.usuario;
-    $('#usuario').textContent = `${S.user.sub} · ${S.user.rol}`;
+    $('#usuario').innerHTML = `<b>${esc(S.user.sub)}</b>`;
     $('#salir').hidden = false;
     pintarMenu();
-    actualizarReloj();
+    await actualizarReloj();
     ir(MENU[S.user.rol][0][1]);
   };
   $('#lb').addEventListener('click', entrar);
@@ -107,68 +124,258 @@ function cerrarSesion() {
 }
 
 // ---------------- Docente: carga académica ----------------
-const ENCABEZADO = 'codigo,dias_clase,inasistencias_injustificadas,tardanzas,areas_c,fecha_corte';
-async function ejemplo(tipo) {
-  const f = (await api('GET', '/orq/reloj')).data.fechaLima;
-  const filas = {
-    riesgo: [['E2026-0451', 40, 9, 2, 1], ['E2026-0452', 40, 5, 1, 2], ['E2026-0453', 40, 4, 0, 0], ['E2026-0454', 40, 1, 7, 0],
-      ['E2026-0455', 40, 0, 0, 0], ['E2026-0456', 40, 2, 1, 0], ['E2026-0457', 40, 1, 0, 1], ['E2026-0458', 40, 0, 2, 0], ['E2026-0459', 40, 3, 0, 1], ['E2026-0460', 40, 0, 0, 0]],
-    mejora: [['E2026-0451', 40, 1, 0, 0], ['E2026-0452', 40, 1, 0, 0], ['E2026-0453', 40, 0, 0, 0], ['E2026-0454', 40, 0, 1, 0],
-      ['E2026-0455', 40, 0, 0, 0], ['E2026-0456', 40, 0, 0, 0], ['E2026-0457', 40, 0, 0, 0], ['E2026-0458', 40, 0, 0, 0], ['E2026-0459', 40, 0, 0, 0], ['E2026-0460', 40, 0, 0, 0]],
-    errores: [['E2026-0451', 40, 50, 0, 0], ['E9999-0001', 40, 0, 0, 0], ['E2026-0453', 'cuarenta', 0, 0, 0], ['E2026-0454', 40, 0, 0, 0]],
-    c3: [['E2026-0461', 40, 10, 0, 0], ['E2026-0462', 40, 0, 0, 2], ['E2026-0463', 40, 0, 0, 0], ['E2026-0464', 40, 2, 0, 0], ['E2026-0465', 40, 12, 0, 3]],
-  }[tipo];
-  return [ENCABEZADO, ...filas.map((x) => [...x, f].join(','))].join('\n');
+// Pensada para docentes sin formación técnica: la tabla ya trae a los estudiantes de la sección
+// y solo se escriben números. Por debajo se arma el mismo CSV que recibe SRV-02 (el contrato no cambia).
+const ENCABEZADO = 'codigo;dias_clase;inasistencias_injustificadas;tardanzas;areas_c;fecha_corte';
+const L = { modo: 'tabla', estudiantes: [], archivo: null, nombreArchivo: '' };
+
+// Traducción de los mensajes técnicos de SRV-02 a lenguaje del docente
+const MENSAJES = [
+  [/codigo con formato inválido/, 'El código del estudiante no es válido'],
+  [/codigo no existe en la sección/, 'Este estudiante no pertenece a la sección elegida'],
+  [/^dias_clase debe ser un entero/, 'Los días de clase deben ser un número entero'],
+  [/^inasistencias_injustificadas debe ser un entero/, 'Las faltas deben ser un número entero'],
+  [/^tardanzas debe ser un entero/, 'Las tardanzas deben ser un número entero'],
+  [/^areas_c debe ser un entero/, 'Los cursos con C deben ser un número entero'],
+  [/dias_clase debe ser mayor que 0/, 'Los días de clase deben ser más de 0'],
+  [/no puede superar dias_clase/, 'Hay más faltas que días de clase'],
+  [/areas_c fuera de rango/, 'Los cursos con C deben estar entre 0 y 12'],
+  [/fecha_corte/, 'La fecha de corte no es válida (use el calendario)'],
+];
+const amable = (m) => (MENSAJES.find(([re]) => re.test(m)) || [null, m])[1];
+
+// Validación en el navegador (ayuda inmediata). SRV-02 vuelve a validar: es la regla que manda.
+function revisarFila(f, dias) {
+  const obs = [];
+  for (const [k, n] of [['faltas', 'faltas'], ['tardanzas', 'tardanzas'], ['cursosC', 'cursos con C']]) {
+    if (f[k] === '' || f[k] === undefined) obs.push(`Falta escribir ${n}`);
+    else if (!/^\d+$/.test(String(f[k]))) obs.push(`${n[0].toUpperCase() + n.slice(1)}: escriba un número entero`);
+  }
+  if (/^\d+$/.test(String(f.faltas)) && Number(f.faltas) > Number(dias)) obs.push('Hay más faltas que días de clase');
+  if (/^\d+$/.test(String(f.cursosC)) && Number(f.cursosC) > 12) obs.push('Máximo 12 cursos');
+  return obs;
+}
+
+async function cargarEstudiantes() {
+  const r = await api('GET', `/estudiantes?seccion=${encodeURIComponent($('#sec').value)}&estado=VIGENTE`);
+  L.estudiantes = r.ok ? r.data.map((e) => ({ codigo: e.codigo, nombre: e.nombres, faltas: '0', tardanzas: '0', cursosC: '0' })) : [];
+  if (!r.ok) toast(errorTxt(r), true);
+}
+
+function pintarTabla() {
+  const dias = $('#dias').value;
+  $('#datos').innerHTML = `
+    <table class="tabla-lote">
+      <tr><th>Estudiante</th><th>Faltas sin justificar<small>Solo las no justificadas</small></th><th>Tardanzas</th><th>Cursos con nota C<small>En el periodo</small></th><th></th></tr>
+      ${L.estudiantes.map((f, i) => {
+        const obs = revisarFila(f, dias);
+        return `<tr class="${obs.length ? 'con-obs' : ''}" data-i="${i}">
+          <td><b>${esc(f.nombre)}</b><small>${esc(f.codigo)}</small></td>
+          <td><input inputmode="numeric" data-k="faltas" value="${esc(f.faltas)}" aria-label="Faltas de ${esc(f.codigo)}"></td>
+          <td><input inputmode="numeric" data-k="tardanzas" value="${esc(f.tardanzas)}" aria-label="Tardanzas de ${esc(f.codigo)}"></td>
+          <td><input inputmode="numeric" data-k="cursosC" value="${esc(f.cursosC)}" aria-label="Cursos con C de ${esc(f.codigo)}"></td>
+          <td class="obs">${obs.length ? esc(obs.join('. ')) : '<span class="listo">Listo</span>'}</td></tr>`;
+      }).join('') || '<tr><td colspan="5">No hay estudiantes con matrícula vigente en esta sección.</td></tr>'}
+    </table>`;
+  $('#datos').querySelectorAll('input[data-k]').forEach((inp) => inp.addEventListener('change', () => {
+    const tr = inp.closest('tr');
+    L.estudiantes[tr.dataset.i][inp.dataset.k] = inp.value.trim();
+    pintarTabla(); actualizarResumen();
+    const sig = $(`#datos tr[data-i="${tr.dataset.i}"] input[data-k="${inp.dataset.k}"]`);
+    if (sig) sig.focus();
+  }));
+}
+
+function pintarArchivo() {
+  $('#datos').innerHTML = `
+    <div class="zona-archivo" id="zona">
+      <p><b>Arrastre aquí el archivo</b> o elíjalo desde su computadora.</p>
+      <p class="sub">Use la plantilla: ábrala en Excel, complete los números y guárdela como <b>CSV (delimitado por comas o punto y coma)</b>.</p>
+      <div class="fila" style="justify-content:center">
+        <label class="boton-archivo">Elegir archivo<input type="file" id="arch" accept=".csv,text/csv" hidden></label>
+        <button class="sec" id="plantilla">Descargar plantilla de la sección</button>
+      </div>
+    </div>
+    <div id="vista-archivo"></div>`;
+  $('#arch').addEventListener('change', (e) => leerArchivo(e.target.files[0]));
+  const z = $('#zona');
+  z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('encima'); });
+  z.addEventListener('dragleave', () => z.classList.remove('encima'));
+  z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('encima'); leerArchivo(e.dataTransfer.files[0]); });
+  $('#plantilla').addEventListener('click', descargarPlantilla);
+  if (L.archivo) previsualizarArchivo();
+}
+
+function leerArchivo(f) {
+  if (!f) return;
+  if (/\.xlsx?$/i.test(f.name)) return toast('Ese archivo es de Excel. En Excel elija Archivo → Guardar como → CSV y súbalo de nuevo.', true);
+  const lector = new FileReader();
+  lector.onload = () => { L.archivo = String(lector.result).replace(/^﻿/, ''); L.nombreArchivo = f.name; previsualizarArchivo(); actualizarResumen(); };
+  lector.readAsText(f, 'utf-8');
+}
+
+function previsualizarArchivo() {
+  const lineas = L.archivo.replace(/\r/g, '').split('\n').filter((l) => l.trim());
+  const filas = lineas.slice(1).map((l) => l.split(/[;,]/));
+  $('#vista-archivo').innerHTML = `<div class="archivo-cargado"><span><b>${esc(L.nombreArchivo)}</b>, ${filas.length} fila${filas.length === 1 ? '' : 's'}. Revise que los datos se vean bien antes de enviar.</span>
+    <button class="sec" id="quitar">Quitar archivo</button></div>
+    <table class="tabla-lote"><tr><th>Código</th><th>Días de clase</th><th>Faltas sin justificar</th><th>Tardanzas</th><th>Cursos con C</th><th>Fecha de corte</th></tr>
+    ${filas.slice(0, 40).map((c) => `<tr data-fila>${[0, 1, 2, 3, 4, 5].map((j) => `<td>${esc(c[j] ?? '')}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('#quitar').addEventListener('click', () => { L.archivo = null; pintarArchivo(); actualizarResumen(); });
+}
+
+function descargarPlantilla() {
+  const f = $('#fecha').value;
+  const csv = '﻿' + [ENCABEZADO, ...L.estudiantes.map((e) => [e.codigo, $('#dias').value, '', '', '', f].join(';'))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `plantilla_${$('#sec').value}_${$('#per').value}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function csvDesdeTabla() {
+  const d = $('#dias').value, f = $('#fecha').value;
+  return [ENCABEZADO, ...L.estudiantes.map((e) => [e.codigo, d, e.faltas, e.tardanzas, e.cursosC, f].join(';'))].join('\n');
+}
+
+function actualizarResumen() {
+  const btn = $('#enviar');
+  if (L.modo === 'tabla') {
+    const conObs = L.estudiantes.filter((f) => revisarFila(f, $('#dias').value).length).length;
+    const diasOk = Number($('#dias').value) > 0;
+    $('#resumen').innerHTML = !diasOk ? 'Escriba cuántos días de clase tuvo el periodo (paso 1).'
+      : conObs ? `<b>${conObs}</b> estudiante${conObs === 1 ? '' : 's'} con datos por corregir (marcados en la tabla).`
+        : `<b>${L.estudiantes.length}</b> estudiantes listos para enviar.`;
+    btn.disabled = !diasOk || conObs > 0 || !L.estudiantes.length;
+  } else {
+    $('#resumen').innerHTML = L.archivo ? `Archivo <b>${esc(L.nombreArchivo)}</b> listo. El sistema revisará cada fila al enviarlo.` : 'Elija un archivo para continuar.';
+    btn.disabled = !L.archivo;
+  }
 }
 
 async function vistaLote() {
+  const hoy = S.hoy || new Date().toISOString().slice(0, 10);
   $('#vista').innerHTML = `
-    <h2>Carga del lote académico</h2>
-    <p class="sub">Actividad BPMN 1-2 · SRV-02 valida cada fila (consultando a SRV-01) y publica <code>lote.procesado</code>; el ORQ inicia P-01 por estudiante.</p>
-    <div class="panel">
-      <div class="fila" style="margin-bottom:10px">
-        <label>Sección <select id="sec"><option>3B</option><option>3C</option></select></label>
-        <label>Periodo <input id="per" value="2026-B3" size="9"></label>
-        <button class="sec" data-e="riesgo">Ejemplo 3.° B con riesgos</button>
-        <button class="sec" data-e="mejora">Ejemplo 3.° B con mejora</button>
-        <button class="sec" data-e="c3">Ejemplo 3.° C</button>
-        <button class="sec" data-e="errores">Ejemplo con errores (E-02)</button>
-      </div>
-      <textarea id="csv" spellcheck="false"></textarea>
-      <div class="fila" style="margin-top:10px"><button id="enviar">Cargar lote</button></div>
-    </div>
-    <div id="resultado"></div>`;
-  $('#csv').value = await ejemplo('riesgo');
-  document.querySelectorAll('[data-e]').forEach((b) => b.addEventListener('click', async () => {
-    $('#csv').value = await ejemplo(b.dataset.e);
-    $('#sec').value = b.dataset.e === 'c3' ? '3C' : '3B';
-  }));
-  $('#enviar').addEventListener('click', async () => {
-    const r = await api('POST', '/academico/lotes', { body: { seccion: $('#sec').value, periodo: $('#per').value, csv: $('#csv').value } });
-    const d = r.data || {};
-    const errores = d.errores || [];
-    $('#resultado').innerHTML = `
-      <div class="panel">
-        <h3>${r.ok ? `Lote ${esc(d.loteId)} ${badge('OK')} — ${d.aceptadas} filas aceptadas, ${d.rechazadas} rechazadas` : `Lote rechazado ${badge('ERROR')} HTTP ${r.status}`}</h3>
-        <p class="sub">${esc(r.ok ? 'El proceso P-01 continúa de forma asíncrona. Revise Instancias P-01 o la bandeja del tutor.' : d.detail)} · correlationId <code>${esc(r.cid)}</code></p>
-        ${errores.length ? `<table><tr><th>Fila</th><th>Código</th><th>Errores</th></tr>${errores.map((e) => `<tr><td>${e.fila}</td><td>${esc(e.codigo)}</td><td>${e.errores.map(esc).join('<br>')}</td></tr>`).join('')}</table>` : ''}
-      </div>`;
-    toast(r.ok ? `Lote ${d.loteId} aceptado` : errorTxt(r), !r.ok);
+    <h2>Registrar asistencia y notas del periodo</h2>
+    <p class="sub">Con estos datos el sistema identifica a los estudiantes que necesitan apoyo y avisa a su tutor. Usted no tiene que calcular el riesgo.</p>
+    <ol class="pasos-lote">
+      <li class="panel"><h3>Elija la sección y el periodo</h3>
+        <div class="fila">
+          <label>Sección <select id="sec"><option value="3B">3.° B</option><option value="3C">3.° C</option></select></label>
+          <label>Periodo <select id="per"><option value="2026-B3">2026, tercer bimestre</option><option value="2026-B4">2026, cuarto bimestre</option></select></label>
+          <label>Datos hasta el día <input type="date" id="fecha" value="${esc(hoy)}"></label>
+          <label>Días de clase del periodo <input id="dias" inputmode="numeric" value="40" size="4"></label>
+        </div>
+      </li>
+      <li class="panel"><h3>Ingrese los datos de cada estudiante</h3>
+        <div class="fila entre">
+          <div class="selector" role="tablist">
+            <button role="tab" id="m-tabla" aria-selected="true">Escribir en la tabla</button>
+            <button role="tab" id="m-archivo" aria-selected="false">Subir archivo de Excel (CSV)</button>
+          </div>
+          <button class="sec ejemplo" id="ejemplo" title="Completa la tabla con datos inventados para probar el sistema">Llenar con datos de ejemplo</button>
+        </div>
+        <div id="datos"></div>
+      </li>
+      <li class="panel"><h3>Revise y envíe</h3>
+        <div class="envio"><p id="resumen"></p><button id="enviar">Enviar datos del periodo</button></div>
+        <div id="resultado"></div>
+      </li>
+    </ol>`;
+
+  const modo = async (m) => {
+    L.modo = m;
+    $('#m-tabla').setAttribute('aria-selected', m === 'tabla');
+    $('#m-archivo').setAttribute('aria-selected', m === 'archivo');
+    if (m === 'tabla') pintarTabla(); else pintarArchivo();
+    actualizarResumen();
+  };
+  const cambiarSeccion = async () => { await cargarEstudiantes(); L.archivo = null; await modo(L.modo); };
+  $('#m-tabla').addEventListener('click', () => modo('tabla'));
+  $('#m-archivo').addEventListener('click', () => modo('archivo'));
+  $('#sec').addEventListener('change', cambiarSeccion);
+  $('#dias').addEventListener('change', () => { if (L.modo === 'tabla') pintarTabla(); actualizarResumen(); });
+  $('#enviar').addEventListener('click', enviarLote);
+  $('#ejemplo').addEventListener('click', () => llenarEjemplo(modo));
+  L.modo = 'tabla'; L.archivo = null;
+  await cargarEstudiantes();
+  await modo('tabla');
+}
+
+// Llenado automático SIMULADO: datos inventados y variados para probar el flujo.
+// Garantiza al menos un riesgo alto, uno medio y uno bajo; el resto, sin riesgo. Cada clic genera datos distintos.
+function llenarEjemplo(modo) {
+  const azar = (min, max) => String(min + Math.floor(Math.random() * (max - min + 1)));
+  $('#dias').value = '40';
+  const orden = L.estudiantes.map((_, i) => i).sort(() => Math.random() - 0.5);
+  orden.forEach((idx, pos) => {
+    const e = L.estudiantes[idx];
+    if (pos === 0) Object.assign(e, { faltas: azar(9, 12), tardanzas: azar(0, 3), cursosC: azar(1, 3) }); //   alto (≥ 20 % de faltas)
+    else if (pos === 1) Object.assign(e, { faltas: azar(4, 7), tardanzas: azar(0, 2), cursosC: '0' }); //     medio (10 % a 19 %)
+    else if (pos === 2) Object.assign(e, { faltas: azar(0, 2), tardanzas: azar(6, 9), cursosC: '0' }); //     bajo (6 o más tardanzas)
+    else Object.assign(e, { faltas: azar(0, 3), tardanzas: azar(0, 4), cursosC: azar(0, 1) }); //            sin riesgo
   });
+  modo('tabla');
+  toast('Tabla completada con datos de ejemplo inventados. Revísela y presione "Enviar datos del periodo".');
+}
+
+async function enviarLote() {
+  const csv = L.modo === 'tabla' ? csvDesdeTabla() : L.archivo;
+  $('#enviar').disabled = true;
+  const r = await api('POST', '/academico/lotes', { body: { seccion: $('#sec').value, periodo: $('#per').value, csv } });
+  $('#enviar').disabled = false;
+  const d = r.data || {};
+  const errores = d.errores || [];
+  const total = csv.split('\n').filter((l) => l.trim()).length - 1;
+  const filaTexto = (e) => (L.modo === 'tabla' ? (L.estudiantes[e.fila - 2] || {}).nombre || e.codigo : `Fila ${e.fila} (${e.codigo || 'sin código'})`);
+  if (r.ok) {
+    $('#resultado').innerHTML = `<div class="resultado ok"><h4>Datos registrados</h4>
+      <p>Se registraron ${d.aceptadas} estudiante${d.aceptadas === 1 ? '' : 's'} de ${esc($('#sec').selectedOptions[0].text)}. El sistema está evaluando el riesgo; si alguien necesita atención, su tutor recibirá un aviso.</p>
+      ${errores.length ? `<p>${errores.length} fila(s) no se registraron:</p><ul>${errores.map((e) => `<li><b>${esc(filaTexto(e))}</b>: ${e.errores.map((m) => esc(amable(m))).join('. ')}</li>`).join('')}</ul>` : ''}
+      <p class="ref">Código de seguimiento de esta carga: ${cidLink(r.cid)} (${esc(d.loteId)})</p></div>`;
+    toast(`Datos registrados: ${d.aceptadas} estudiantes`);
+  } else if (r.status === 422 && errores.length) {
+    $('#resultado').innerHTML = `<div class="resultado error"><h4>No se registró la carga</h4>
+      <p>${errores.length} de ${total} filas tienen datos por corregir y el sistema solo acepta la carga si los errores son pocos (5 % como máximo). Corrija estas filas y vuelva a enviar:</p>
+      <ul>${errores.map((e) => `<li><b>${esc(filaTexto(e))}</b>: ${e.errores.map((m) => esc(amable(m))).join('. ')}</li>`).join('')}</ul>
+      <p class="ref">Código de seguimiento: ${cidLink(r.cid)}</p></div>`;
+  } else {
+    $('#resultado').innerHTML = `<div class="resultado error"><h4>No se pudo enviar</h4><p>${esc(r.status === 503 ? 'El sistema no está disponible en este momento. Sus datos siguen en la pantalla; intente de nuevo en unos minutos.' : (d.detail || 'Revise los datos e intente nuevamente.'))}</p><p class="ref">Código de seguimiento: ${cidLink(r.cid)}</p></div>`;
+  }
+  $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // ---------------- Casos ----------------
+const NIVEL = { ALTO: 'Alto', MEDIO: 'Medio', BAJO: 'Bajo', SIN_RIESGO: 'Sin riesgo' };
+// Plazo de primera atención (RN-08) contado desde la fecha del proceso (reloj simulado)
+function plazoTexto(c) {
+  const fin = (c.plazo || '').slice(0, 10);
+  if (!['ASIGNADO', 'PENDIENTE_ASIGNACION'].includes(c.estado)) return { texto: c.estado === 'ESCALADO' ? 'Escalado' : 'Atendido', clase: '' };
+  if (!fin || !S.hoy) return { texto: fin, clase: '' };
+  const dias = Math.round((Date.parse(fin) - Date.parse(S.hoy)) / 86400000);
+  const corta = new Date(`${fin}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+  if (dias < 0) return { texto: `Vencido el ${corta}`, clase: 'vencido' };
+  if (dias === 0) return { texto: 'Vence hoy', clase: 'vencido' };
+  return { texto: `Vence en ${dias} día${dias === 1 ? '' : 's'} (${corta})`, clase: dias <= 2 ? 'pronto' : '' };
+}
 async function vistaCasos() {
   const r = await api('GET', '/casos');
   if (!r.ok) return ($('#vista').innerHTML = `<div class="panel">${esc(errorTxt(r))}</div>`);
   $('#vista').innerHTML = `
     <h2>${S.user.rol === 'TUTOR' ? 'Mis casos' : S.user.rol === 'ORIENTACION' ? 'Casos derivados (escalados)' : 'Casos'}</h2>
-    <p class="sub">SRV-04 aplica autorización por objeto: cada rol solo ve los casos con los que tiene relación.</p>
-    <div class="panel"><table>
-      <tr><th>Caso</th><th>Estudiante</th><th>Nivel</th><th>Estado</th><th>Responsable</th><th>Plazo (RN-08)</th><th>correlationId</th></tr>
-      ${r.data.map((c) => `<tr class="click" data-c="${esc(c.casoId)}"><td><b>${esc(c.casoId)}</b></td><td>${esc(c.codigo)}</td><td>${badge(c.nivel)}</td><td>${badge(c.estado)}</td><td>${esc(c.responsableId)}</td><td>${esc((c.plazo || '').slice(0, 10))}</td><td>${cidLink(c.correlationId)}</td></tr>`).join('') || '<tr><td colspan="7">Sin casos.</td></tr>'}
-    </table></div>`;
-  document.querySelectorAll('tr[data-c]').forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.dataset.cid) ir('caso', tr.dataset.c); }));
+    <p class="sub">Solo aparecen los casos con los que tienes relación (SRV-04 aplica autorización por objeto). La banda de color indica el nivel de riesgo.</p>
+    <div class="tiras">${r.data.map((c) => {
+      const p = plazoTexto(c);
+      return `<button class="tira ${esc(c.nivel)}" data-c="${esc(c.casoId)}">
+        <div class="banda"></div>
+        <div class="codigo">${esc(c.casoId)}<small>${esc(c.codigo)}</small></div>
+        <div class="dato">Riesgo ${esc(NIVEL[c.nivel] || c.nivel).toLowerCase()}<b>Tutor ${esc(c.responsableId)}</b></div>
+        <div class="dato">Estado<b>${badge(c.estado)}</b></div>
+        <div class="dato plazo">Primera atención<b class="${p.clase}">${esc(p.texto)}</b></div>
+      </button>`;
+    }).join('') || '<div class="vacio">No tienes casos asignados. Cuando se cargue un lote con estudiantes en riesgo, aparecerán aquí.</div>'}</div>`;
+  document.querySelectorAll('.tira[data-c]').forEach((t) => t.addEventListener('click', () => ir('caso', t.dataset.c)));
 }
 
 async function vistaCaso(casoId) {

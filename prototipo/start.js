@@ -31,6 +31,7 @@ function prepararEntorno() {
   }
   if (!process.env.DEMO_PASSWORD) {
     process.env.DEMO_PASSWORD = 'demo2026'; // contraseña FICTICIA solo para usuarios de prueba
+    process.env.DEMO_PASSWORD_DEFECTO = '1'; // solo en local: el portal puede mostrarla como ayuda
     console.warn('[start] DEMO_PASSWORD no definido: se usa la contraseña de demostración por defecto');
   }
 }

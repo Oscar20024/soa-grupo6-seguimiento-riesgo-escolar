@@ -129,6 +129,10 @@ async function iniciar(puerto, host = '0.0.0.0') {
         });
         return responder(r.status, await r.text(), r.headers.get('content-type'));
       }
+      // Ayuda de inicio: la contraseña de prueba solo se muestra si es la de demostración por defecto (nunca en Render)
+      if (req.method === 'GET' && ruta === '/auth/ayuda') {
+        return responder(200, { contrasenaDemo: process.env.DEMO_PASSWORD_DEFECTO === '1' ? process.env.DEMO_PASSWORD : null });
+      }
       if (req.method === 'GET' && ruta === '/auth/usuarios-demo') {
         destino = 'srv08';
         const r = await fetch(`${registro.url('srv08')}/auth/usuarios-demo`, { signal: AbortSignal.timeout(3000) });

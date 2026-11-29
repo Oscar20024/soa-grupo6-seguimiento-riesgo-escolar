@@ -49,3 +49,23 @@ Resultado: 11/11 pruebas en verde (~20 s).
 - Estructura de repositorio: `render.yaml` movido a la **raíz** con `rootDir: prototipo` (Render solo lee blueprints en la raíz); nuevos `README.md`, `.gitignore` y `.gitattributes` (LF) en la raíz; `prototipo/contratos/README.md` para que Git conserve la carpeta.
 - Nombre del repositorio: `soa-grupo6-seguimiento-riesgo-escolar`. Servicio Render: `soa-grupo6-p01`.
 - Pendiente inmediato: subir a GitHub, desplegar en Render, probar el guion en la URL pública y registrar la URL aquí.
+- 2026-11-29 02:00 · Repositorio creado (privado): https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar — commit inicial hecho en local; el primer `push` falló porque el remoto tenía el marcador `<TU_USUARIO>` (se corrige con `git remote set-url`).
+
+## 2026-11-29 · Sesión 2 — Rediseño visual del portal (skill de diseño web)
+
+- Identidad institucional: azul FAP `#14325C`, filete dorado `#B38B3A`, cielo `#E3ECF6`; tipografía Barlow / Barlow Semi Condensed (Google Fonts; sin internet usa la fuente del sistema). Emblema abstracto de alas (no es la insignia oficial).
+- Inicio de sesión en dos columnas: a la izquierda, las 5 etapas del proceso P-01; a la derecha, los perfiles de prueba.
+- Los casos se muestran como **tiras de seguimiento**: una banda de color por riesgo, el código del caso y la cuenta regresiva del plazo RN-08 según la fecha del proceso (reloj simulado).
+- Menú con el nombre del rol, cabecera con la fecha del proceso, tablas y textos en minúscula inicial, foco visible por teclado, versión móvil revisada con capturas (escritorio y 390 px).
+- Archivos: `prototipo/public/index.html`, `styles.css`, `app.js`. 11/11 pruebas en verde.
+- Repositorio: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar (el push inicial lo hace el equipo).
+- 2026-11-29 · Inicio de sesión: si la instalación usa la contraseña de demostración por defecto (local, sin `DEMO_PASSWORD`), el portal la muestra como ayuda (`GET /api/v1/auth/ayuda`). En Render nunca se muestra, porque allí `DEMO_PASSWORD` es obligatoria. Motivo: el equipo no sabía con qué contraseña ingresar.
+- 2026-11-29 · **Carga del periodo rediseñada para docentes no técnicos** (`public/app.js` y `styles.css`):
+  - Tres pasos: (1) sección, periodo, “datos hasta el día” y días de clase; (2) datos de cada estudiante; (3) revisar y enviar.
+  - En “Escribir en la tabla” ya aparecen los estudiantes vigentes de la sección (consulta a SRV-01), y el docente solo escribe faltas sin justificar, tardanzas y cursos con nota C.
+  - Validación inmediata en el navegador: la fila se marca y el botón Enviar se desactiva hasta corregirla. SRV-02 vuelve a validar en el servidor, porque es la regla que manda.
+  - “Subir archivo de Excel (CSV)”: zona para arrastrar el archivo, descarga de una plantilla ya llenada con los estudiantes (`;`, UTF-8 con BOM para Excel en español), vista previa y aviso si suben un .xlsx.
+  - Los mensajes técnicos de SRV-02 se traducen a lenguaje simple. El resultado explica qué pasará (“si alguien necesita atención, su tutor recibirá un aviso”) y muestra el código de seguimiento.
+  - Los datos de ejemplo pasaron a “Herramientas para la demostración”, en una sección plegada. “Archivo con errores (E-02)” sirve para demostrar el rechazo del servidor.
+  - El contrato con SRV-02 no cambió: el navegador arma el mismo CSV.
+- 2026-11-29 · Los 4 botones de demostración se reemplazaron por **un solo botón, “Llenar con datos de ejemplo”**, en el paso 2. Genera datos inventados y distintos en cada clic, con al menos un riesgo alto, uno medio y uno bajo; el resto queda sin riesgo. Para demostrar E-02 se agregó `prototipo/datos/lote_con_errores_E-02.csv`, que se sube con “Subir archivo de Excel (CSV)”. El guion del README está actualizado.

@@ -70,12 +70,12 @@ Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 
 ## 5. Guion de demostración (≈ 8 min)
 
-1. **docente01 → Carga académica →** “Ejemplo 3.° B con riesgos” → *Cargar lote*. Respuesta 202 con `correlationId`.
-2. **director01 → Instancias P-01:** ver cada estudiante: ALTO/MEDIO con caso, BAJO sin caso, retirado sin evaluar (RN-01).
+1. **docente01 → Carga académica →** *Llenar con datos de ejemplo* (genera datos inventados con al menos un riesgo alto, uno medio y uno bajo) → *Enviar datos del periodo*. Aparece el código de seguimiento de la carga.
+2. **director01 → Instancias P-01:** ver cada estudiante: ALTO/MEDIO con caso y BAJO sin caso. En 3.° C, el estudiante sin tutor asignado no se evalúa (RN-01).
 3. **tutor014 → Bandeja** (aviso de caso) **→ Mis casos →** abrir el caso → *Guardar* intervención (presionar dos veces: no se duplica). El caso pasa a EN_ATENCION.
 4. **admin01 → Trazabilidad:** clic en el `correlationId` del caso → línea de tiempo con gateway, ORQ, SRV‑01…06, BUS y bitácora.
-5. **Escenario de error:** admin activa “E‑01 Fuente académica no responde” → docente carga “Ejemplo 3.° C” → la instancia queda EN_ESPERA_DATOS con los reintentos 2‑4‑8 s visibles en la traza → desactivar → se reanuda sola.
-6. **Validación:** docente carga “Ejemplo con errores” → 422 con el reporte por fila.
+5. **Escenario de error:** admin activa “E‑01 Fuente académica no responde” → docente elige 3.° C, *Llenar con datos de ejemplo* y *Enviar* → la instancia queda EN_ESPERA_DATOS con los reintentos 2‑4‑8 s visibles en la traza → desactivar → se reanuda sola.
+6. **Validación:** docente → *Subir archivo de Excel (CSV)* → elegir `prototipo/datos/lote_con_errores_E-02.csv` → *Enviar*. El servidor rechaza la carga y explica cada fila en lenguaje simple (E‑02). En la tabla, el navegador ya marca los datos imposibles antes de enviar.
 7. **Plazos:** admin adelanta +4 días → recordatorio RN‑10; +1 día más → escalamiento automático; orientación ve el caso.
 8. **Monitoreo:** salud de servicios, métricas, colas y DLQ, circuitos y correos.
 
@@ -97,6 +97,7 @@ prototipo/
 ├─ shared/                  mini-framework HTTP, cliente con reintentos/circuito, JWT, outbox, consumidor idempotente, logs
 ├─ services/<componente>/   gateway, srv01…srv08, orq, bus, obs
 ├─ public/                  portal web
+├─ datos/                   archivo de ejemplo con errores para demostrar E-02
 └─ test/e2e.test.js         pruebas de extremo a extremo
 ```
 

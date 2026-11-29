@@ -8,7 +8,7 @@ _Última actualización: 2026-11-29 (sesión 1, revisión final antes de subir a
 |---|---|---|
 | Prototipo v0.1 (flujo P-01 + 7 escenarios de error + trazabilidad + portal) | ✅ Hecho y auditado (3 agentes), 11/11 pruebas en verde | `prototipo/` |
 | Guía de ejecución | ✅ Borrador | `prototipo/README.md` |
-| Repositorio GitHub | ⏳ En curso (equipo): `soa-grupo6-seguimiento-riesgo-escolar`, **privado**, docente como colaborador | raíz del repo |
+| Repositorio GitHub | ⏳ Creado (privado) https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar — falta push y agregar docente e integrantes como colaboradores | raíz del repo |
 | Despliegue en Render | ⏳ Pendiente: Blueprint desde el repo (usa `render.yaml` de la raíz, `rootDir: prototipo`) + `DEMO_PASSWORD` | `render.yaml` |
 | Contratos OpenAPI 3.1 / AsyncAPI 3.0 | ⏳ Pendiente | `prototipo/contratos/` |
 | Evidencias (capturas, salidas de pruebas, logs) | ⏳ Pendiente | `04_Evidencias/` |
