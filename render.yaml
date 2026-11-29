@@ -1,0 +1,24 @@
+# Blueprint de Render (debe estar en la RAÍZ del repositorio): un solo Web Service gratuito que aloja el gateway (público) y los
+# componentes internos (cada uno con su puerto en 127.0.0.1 y su propia base SQLite).
+services:
+  - type: web
+    name: soa-grupo6-p01
+    runtime: node
+    plan: free
+    rootDir: prototipo   # el código del prototipo está en la subcarpeta prototipo/
+    buildCommand: echo "Sin dependencias externas que instalar"
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SERVICE_CLIENT_SECRET
+        generateValue: true
+      - key: DATA_KEY
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false   # se escribe a mano en el panel de Render (contraseña de los usuarios de prueba)
+      - key: RATE_LIMIT_POR_MIN
+        value: "300"

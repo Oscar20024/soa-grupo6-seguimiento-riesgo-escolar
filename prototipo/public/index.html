@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seguimiento de estudiantes en riesgo · Prototipo SOA P-01</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="marca">
+      <strong>Seguimiento de estudiantes en riesgo</strong>
+      <span>Prototipo SOA del proceso P-01 · I.E. Mayor FAP René García Castellano · Grupo 6</span>
+    </div>
+    <div class="estado-sesion">
+      <span id="reloj" class="chip" title="Reloj simulado del orquestador (permite adelantar días en la demo)"></span>
+      <span id="usuario" class="chip"></span>
+      <button id="salir" class="sec" hidden>Salir</button>
+    </div>
+  </header>
+
+  <div class="aviso-demo">Datos ficticios. Correo, Keycloak, RabbitMQ y Flowable están <b>simulados</b> por componentes ligeros (ver guía).</div>
+
+  <main>
+    <nav id="menu" hidden></nav>
+    <section id="vista"></section>
+  </main>
+
+  <div id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

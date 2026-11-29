@@ -1,0 +1,330 @@
+ARQUITECTURA ORIENTADA AL SERVICIO
+
+
+
+
+                              PROYECTO FINAL – SEMANA 18
+          Diseño e implementación de una solución empresarial basada en Arquitectura Orientada al Servicio (SOA)
+
+       Curso            Arquitectura Orientada al Servicio           Evaluación        Proyecto Final (PROY)
+
+       Semana           18                                           Ponderación       40 % del promedio final
+
+       Modalidad        Grupal                                       Entregables       Informe + prototipo + sustentación
+
+
+
+ 1. Propósito de la evaluación
+ El equipo presentará la versión final y consolidada del proyecto empresarial trabajado durante el curso. Deberá demostrar que puede
+ analizar un problema organizacional, modelar un proceso, diseñar una arquitectura orientada a servicios, definir la interacción entre
+ sus componentes y evidenciar técnicamente el funcionamiento de un flujo representativo. La solución debe responder a una
+ necesidad del negocio y mantener coherencia entre proceso, arquitectura e implementación.
+
+ El Proyecto Final integra APF1, APF2 y APF3. No consiste en entregar tres documentos separados ni en iniciar un proyecto nuevo: el
+ equipo debe consolidar, corregir y completar el mismo caso, explicando los cambios realizados a partir de la retroalimentación
+ recibida.
+
+
+ 2. Continuidad y alcance
+ •
+      Continuidad obligatoria: conservar la organización o contexto, el problema empresarial y el objetivo general desarrollados en los
+       avances. Todo cambio sustancial debe justificarse.
+ •
+      Alcance realista: implementar y demostrar un flujo principal de negocio y las integraciones necesarias. No se exige construir un
+       sistema empresarial completo ni integrar en producción todos los sistemas externos.
+ •
+      Coherencia: BPMN, inventario de servicios, contratos, diagramas y prototipo deben describir la misma solución.
+ •
+      Decisiones justificadas: no es obligatorio utilizar ESB, API Gateway, broker, BPMS o una tecnología específica. Se evalúa la
+       pertinencia y justificación técnica.
+ •
+      Transparencia: identificar qué está implementado, qué está simulado y qué queda como evolución futura. No presentar una
+       simulación como integración real.
+
+
+ 3. Requisitos del proyecto
+ 3.1. Análisis del negocio y evolución
+ •
+      Identificar organización, sector, actores y problema que se busca resolver.
+ •
+      Definir objetivo general, beneficios esperados y alcance de la solución.
+ •
+      Resumir qué se desarrolló en APF1, APF2 y APF3; indicar qué se conserva, corrige y amplía.
+ •
+      Precisar supuestos, restricciones y elementos fuera de alcance.
+
+ 3.2. Modelado del proceso empresarial (BPM/BPMN)
+ •
+      Seleccionar y describir un proceso empresarial crítico vinculado al problema.
+ •
+      Presentar el proceso actual (AS-IS) y la propuesta optimizada (TO-BE), o explicar la situación inicial y el proceso objetivo.
+ •
+      Incluir un BPMN legible con eventos, actividades, compuertas/decisiones y participantes pertinentes.
+ •
+      Utilizar correctamente pools, lanes, flujos de secuencia y flujos de mensaje cuando correspondan.
+ •
+      Identificar tareas humanas, actividades automatizadas, reglas de negocio y servicios participantes.
+ •
+      Explicar beneficios esperados: reducción de tiempos, control, trazabilidad, menos errores u otros.
+
+ 3.3. Diseño de arquitectura SOA
+ •
+      Presentar un diagrama general con consumidores, servicios, sistemas externos, mecanismos de integración y repositorios de datos
+       relevantes.
+ •
+      Describir capas o agrupaciones arquitectónicas y la responsabilidad de cada una.
+ •
+      Incluir inventario actualizado. Por cada servicio: identificador, nombre, propósito, responsabilidad, tipo/categoría, proveedor,
+        consumidores, operaciones y datos que gestiona.
+ •
+      Evitar servicios redundantes o con responsabilidades excesivamente amplias; explicar cohesión y bajo acoplamiento.
+ •
+      Relacionar las actividades del BPMN con los servicios que intervienen.
+
+ 3.4. Contratos e interfaces
+
+                                                                                                               Proyecto Final · Semana 18 | Página 1
+ARQUITECTURA ORIENTADA AL SERVICIO
+
+
+ •
+      Documentar al menos tres operaciones o interacciones relevantes, salvo que la naturaleza del caso justifique técnicamente un
+       número menor.
+ •
+      Por interacción: consumidor, proveedor, operación/evento, propósito, datos de entrada, respuesta/resultado y posibles errores.
+ •
+      Indicar estilo de comunicación y formato: REST/JSON, SOAP/XML o mensajería asíncrona, entre otros.
+ •
+      Adjuntar contratos o extractos: OpenAPI, WSDL, esquema de mensajes, especificación de eventos o equivalente.
+ •
+      Mantener consistencia entre los contratos y el prototipo.
+
+ 3.5. Integración y coordinación
+ •
+      Explicar cómo se comunican los servicios: llamadas síncronas, mensajería asíncrona, eventos o combinación.
+ •
+      Describir la secuencia del flujo principal, dependencias y decisiones.
+ •
+      Precisar si se utiliza orquestación, coreografía o enfoque híbrido y justificarlo.
+ •
+      Si se propone ESB, API Gateway, broker o motor BPM/orquestador, explicar la responsabilidad concreta de cada componente.
+ •
+      Incluir diagrama de secuencia, colaboración o integración que permita seguir el intercambio de información.
+
+ 3.6. Confiabilidad y gestión de errores
+ •
+      Analizar al menos dos escenarios de fallo relevantes.
+ •
+      Por escenario: causa, detección, efecto sobre el proceso y respuesta del sistema.
+ •
+      Considerar, cuando corresponda, timeout, reintentos controlados, backoff, idempotencia, circuit breaker, DLQ, compensación o
+       recuperación manual.
+ •
+      Diferenciar fallo confirmado de resultado desconocido por timeout; explicar cómo verificar el estado antes de repetir una operación
+       potencialmente duplicable.
+ •
+      Indicar qué ocurre si un sistema externo no responde o está indisponible.
+
+ 3.7. Seguridad, auditoría y monitoreo
+ •
+      Describir autenticación y autorización de usuarios o sistemas según roles, permisos o contexto.
+ •
+      Explicar medidas pertinentes de protección de comunicaciones y datos.
+ •
+      Definir eventos auditables: accesos, operaciones críticas, cambios de estado, errores y acciones relevantes.
+ •
+      Explicar cómo se relacionan registros entre servicios; utilizar Correlation ID o equivalente cuando corresponda.
+ •
+      Proponer indicadores: volumen de operaciones, tasa de errores, tiempos de respuesta, operaciones pendientes o disponibilidad.
+ •
+      No exponer contraseñas, tokens, claves ni datos personales reales en informe o demostración.
+
+ 3.8. Implementación y prototipo funcional
+ El equipo debe presentar un prototipo que permita observar el comportamiento de un flujo principal. Puede ser una aplicación,
+ conjunto de servicios, integración funcional o demostración técnica equivalente, siempre que exista evidencia verificable.
+ •
+      Demostrar al menos un flujo principal de inicio a fin o hasta un resultado de negocio claramente identificado.
+ •
+      Evidenciar interacción entre al menos dos componentes/servicios, o justificar una excepción por la naturaleza del proyecto.
+ •
+      Mostrar una solicitud y su respuesta, evento o intercambio de datos relevante.
+ •
+      Demostrar al menos un escenario de error y explicar cómo se controla o comunica.
+ •
+      Presentar evidencia de trazabilidad, registro o auditoría de una operación.
+ •
+      Indicar tecnologías, versiones relevantes, dependencias y pasos básicos de ejecución.
+
+ Si una integración externa no está disponible, se permite usar mock, stub, sandbox o adaptador simulado. Debe identificarse,
+ documentarse y representar razonablemente el comportamiento esperado. La simulación no exime de demostrar la lógica de
+ integración bajo control del equipo.
+
+
+ 4. Estructura obligatoria del informe final
+ 1    Portada: institución, curso, título, integrantes, docente y fecha.
+ 2    Resumen ejecutivo: problema, solución, alcance y resultado principal.
+ 3    Capítulo I. Contexto y problema: organización, situación problemática, objetivos, justificación, alcance y restricciones.
+ 4    Capítulo II. Evolución: síntesis de APF1, APF2 y APF3; cambios, correcciones y decisiones finales.
+ 5    Capítulo III. Proceso empresarial: actores, AS-IS, TO-BE, reglas de negocio y BPMN.
+ 6    Capítulo IV. Arquitectura SOA: visión general, capas, componentes, inventario y responsabilidades.
+
+
+
+                                                                                                           Proyecto Final · Semana 18 | Página 2
+ARQUITECTURA ORIENTADA AL SERVICIO
+
+
+
+ 7    Capítulo V. Contratos e integración: interfaces, operaciones, formatos, protocolos, secuencia y coordinación.
+ 8    Capítulo VI. Confiabilidad: escenarios de error, timeout, reintentos, idempotencia, compensación y recuperación.
+ 9    Capítulo VII. Seguridad, auditoría y monitoreo: controles, eventos auditables, trazabilidad e indicadores.
+ 10   Capítulo VIII. Implementación y validación: tecnologías, prototipo, pruebas, resultados y evidencias.
+ 11   Conclusiones y recomendaciones: cumplimiento de objetivos, limitaciones y mejoras futuras.
+ 12   Referencias y anexos: bibliografía, contratos, diagramas ampliados, capturas y casos de prueba.
+
+
+ 5. Evidencias y entregables
+      Entregable                  Contenido mínimo                                                                   Formato
+
+      1. Informe final            Documento consolidado con capítulos, diagramas legibles y referencias.             PDF
+
+      2. Presentación             Problema, proceso, arquitectura, integración, prototipo, resultados y              PPTX o PDF
+                                  conclusiones.
+
+      3. Prototipo y              Código/proyecto, contratos, configuraciones no sensibles y archivos necesarios     ZIP o repositorio/enlace
+      artefactos                  para revisar la solución.                                                          autorizado
+
+      4. Evidencias               Capturas, resultados de pruebas, solicitudes/respuestas, registros de auditoría    Dentro del informe o carpeta
+                                  y escenarios de error.
+
+      5. Guía de ejecución        Requisitos, instalación/configuración, pasos de inicio y datos de prueba.          PDF, TXT o README
+
+
+ Organización sugerida: Grupo_NombreProyecto/ · 01_Informe_Final.pdf · 02_Presentacion.pdf/.pptx · 03_Prototipo_y_Codigo/ ·
+ 04_Evidencias/ · 05_Guia_de_Ejecucion.pdf o README
+
+
+ 6. Pruebas mínimas que deben evidenciar
+      Prueba                      Qué debe comprobarse                                                        Evidencia
+
+      Flujo exitoso               El proceso ejecuta el camino esperado y alcanza el resultado definido.      Captura, salida o registro de ejecución.
+
+      Validación de datos         Una solicitud inválida o incompleta se rechaza o trata correctamente.       Entrada de prueba y respuesta/error.
+
+      Fallo o                     El sistema detecta el fallo y aplica la respuesta prevista.                 Registro, estado o evidencia del
+      indisponibilidad                                                                                        escenario.
+
+      Trazabilidad/auditorí       Se identifica la operación y se relacionan eventos o servicios              Log, ID de correlación o reporte.
+      a                           participantes.
+
+
+ 7. Presentación y sustentación
+ •
+      Todos los integrantes deben participar y conocer el proyecto completo, no solo el módulo que desarrollaron.
+ •
+      La exposición seguirá el hilo: problema empresarial → proceso → arquitectura → integración → demostración → resultados.
+ •
+      Realizar una demostración preparada con datos de prueba. Si falla internet o un servicio externo, disponer de evidencia alternativa
+       y declarar la limitación.
+ •
+      El docente podrá solicitar explicar contratos, interacciones, decisiones arquitectónicas, escenarios de error o registros de auditoría.
+ •
+      Las respuestas deben ser técnicas y coherentes con los artefactos. Leer diapositivas o enumerar tecnologías no sustituye la
+       explicación.
+
+
+ 8. Rúbrica de evaluación – 20 puntos
+      Criterio                             Evidencia esperada                                                                                     Punt
+                                                                                                                                                  os
+      1. Problema y continuidad            Responde al problema y evidencia evolución coherente de APF1, APF2 y APF3.                             2
+
+      2. BPMN y relación BPM-SOA           Proceso comprensible y correctamente modelado; relación entre actividades y servicios.                 2
+
+      3. Diseño y arquitectura SOA         Arquitectura coherente; responsabilidades, capas, componentes y servicios definidos y                  4
+                                           justificados.
+
+      4. Contratos e integración           Interfaces y datos definidos; comunicación y coordinación consistentes.                                3
+
+      5. Implementación y                  Prototipo verificable; flujo principal, interacción entre componentes y pruebas evidenciadas.          3
+      demostración
+
+      6. Confiabilidad y errores           Escenarios relevantes y tratamiento técnicamente correcto de fallos y recuperación.                    2
+
+      7. Seguridad, auditoría y            Controles pertinentes; registros, trazabilidad e indicadores.                                          2
+      monitoreo
+
+
+
+
+                                                                                                                          Proyecto Final · Semana 18 | Página 3
+ARQUITECTURA ORIENTADA AL SERVICIO
+
+
+
+      Criterio                         Evidencia esperada                                                                               Punt
+                                                                                                                                        os
+      8. Sustentación y defensa        Dominio del proyecto, claridad, participación y respuestas fundamentadas.                        2
+
+      TOTAL                                                                                                                             20
+
+
+ Orientaciones para la calificación
+ •
+      La evaluación se basa en evidencias del informe, artefactos, pruebas y sustentación.
+ •
+      Mencionar una tecnología no acredita su implementación ni pertinencia: se debe explicar su función y demostrarla cuando
+       corresponda.
+ •
+      Los componentes simulados se aceptan si están identificados y documentados; no se califican como integraciones reales.
+ •
+      La ausencia de evidencia verificable limita el puntaje del criterio correspondiente.
+ •
+      La nota del Proyecto Final se registra sobre 20 y representa el 40 % del promedio final del curso.
+
+
+ 9. Reglas de calidad y presentación
+ •
+      Redacción técnica clara, ortografía revisada y numeración consistente de capítulos, tablas y figuras.
+ •
+      Diagramas con título, legibles y explicados en el texto; no se aceptan imágenes ilegibles o sin relación con la solución.
+ •
+      Identificadores consistentes en servicios, contratos y casos de prueba.
+ •
+      Citar fuentes y reconocer bibliotecas, herramientas y componentes de terceros.
+ •
+      No incluir credenciales, tokens, claves privadas ni datos personales reales; usar datos ficticios o anonimizados.
+ •
+      El trabajo debe reflejar el aporte y comprensión del equipo. Cada integrante debe explicar las decisiones centrales.
+
+
+ 10. Lista de verificación antes de entregar
+ •
+      El proyecto mantiene continuidad con APF1, APF2 y APF3.
+ •
+      El BPMN coincide con la arquitectura y los servicios descritos.
+ •
+      Los servicios tienen responsabilidades claras y contratos comprensibles.
+ •
+      La integración y coordinación están explicadas y justificadas.
+ •
+      Se documentaron escenarios de error, seguridad y auditoría.
+ •
+      El prototipo demuestra un flujo principal y se adjuntan evidencias de pruebas.
+ •
+      Se identificaron las integraciones simuladas y las limitaciones.
+ •
+      Se adjuntaron informe, presentación, artefactos, evidencias y guía de ejecución.
+ •
+      Todos los integrantes están preparados para sustentar.
+
+      IMPORTANTE: El Proyecto Final es la evaluación integradora del curso. Se calificará la coherencia entre el
+      problema empresarial, el proceso BPMN, la arquitectura SOA, la integración de servicios y la evidencia
+      técnica presentada. La documentación por sí sola no reemplaza la demostración ni la defensa del proyecto.
+
+                                              Fin de las indicaciones del Proyecto Final.
+
+
+
+
+                                                                                                                   Proyecto Final · Semana 18 | Página 4
+
