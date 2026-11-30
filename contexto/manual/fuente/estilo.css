@@ -1,0 +1,124 @@
+:root {
+  --azul: #14325c; --azul2: #1d4a85; --cielo: #e3ecf6; --fondo: #f3f5f8; --tinta: #1c2633; --gris: #5d6b7c; --linea: #d8dfe8;
+  --dorado: #b38b3a; --rojo: #e0161e; --alto: #b3261e; --medio: #a86400; --ok: #1f7a4d; --morado: #5b3fa8;
+  --c-docente: #b38b3a; --c-tutor: #1f7a4d; --c-orient: #5b3fa8; --c-dir: #1d4a85; --c-admin: #46566b; --c-tec: #14325c;
+}
+@page { size: A4; margin: 15mm 14mm 17mm 14mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Fira Sans", sans-serif; font-size: 10.2pt; line-height: 1.45; color: var(--tinta); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.15; color: var(--azul); }
+p { margin: 0 0 7px; }
+b, strong { font-weight: 600; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; background: var(--fondo); border: 1px solid var(--linea); border-radius: 3px; padding: 0 3px; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.3pt; line-height: 1.5; background: #0f2442; color: #e6edf7; border-radius: 6px; padding: 9px 12px; margin: 6px 0 10px; white-space: pre-wrap; break-inside: avoid; }
+pre .c { color: #9fb3cc; }
+
+/* Cortes de página */
+.salto { break-before: page; }
+.junto { break-inside: avoid; }
+
+/* Encabezado de parte */
+.parte { break-before: page; padding: 44mm 0 0; }
+.parte .num { font-size: 64pt; font-weight: 800; color: var(--cielo); line-height: 1; -webkit-text-stroke: 1.2px var(--azul); }
+.parte h1 { font-size: 30pt; font-weight: 700; margin: 6px 0 10px; }
+.parte p { font-size: 12pt; color: var(--gris); max-width: 150mm; }
+.parte .roles { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+
+/* Títulos de sección por rol */
+.sec { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 0 0 8px; border-bottom: 2.5px solid var(--color, var(--azul)); }
+.sec h2 { font-size: 19pt; font-weight: 700; color: var(--azul); }
+.sec .pill { margin-left: auto; }
+.pill { display: inline-block; font-size: 8.6pt; font-weight: 600; color: #fff; background: var(--color, var(--azul)); border-radius: 20px; padding: 2px 10px; white-space: nowrap; }
+.docente { --color: var(--c-docente); } .tutor { --color: var(--c-tutor); } .orient { --color: var(--c-orient); }
+.dir { --color: var(--c-dir); } .admin { --color: var(--c-admin); } .tec { --color: var(--c-tec); } .todos { --color: var(--azul2); }
+h3 { font-size: 13pt; font-weight: 600; margin: 14px 0 6px; }
+h3 .paso { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--color, var(--azul)); color: #fff; font-size: 10pt; margin-right: 6px; }
+.lead { font-size: 11pt; color: var(--gris); margin-bottom: 10px; }
+
+/* Capturas */
+figure { margin: 6px 0 8px; break-inside: avoid; }
+figure img { display: block; width: 100%; max-height: 118mm; object-fit: contain; object-position: left top; border: 1px solid var(--linea); border-radius: 6px; background: #fff; }
+figure.alta img { max-height: 160mm; }
+figure.media img { max-height: 95mm; }
+figure.baja img { max-height: 70mm; }
+figure.angosta img { width: 72%; }
+figcaption { font-size: 8.4pt; color: var(--gris); margin-top: 3px; }
+
+/* Leyenda numerada (flechas rojas) */
+ol.ley { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; break-inside: avoid; }
+ol.ley.una { grid-template-columns: 1fr; }
+ol.ley li { position: relative; padding-left: 30px; min-height: 22px; font-size: 9.6pt; }
+ol.ley li::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--rojo); color: #fff; font-weight: 700; font-size: 10pt; line-height: 22px; text-align: center; }
+ol.ley li b { color: var(--tinta); display: block; }
+
+/* Cajas */
+.caja { border-radius: 7px; padding: 9px 12px; margin: 8px 0 10px; break-inside: avoid; font-size: 9.6pt; }
+.caja h4 { font-size: 10.5pt; margin: 0 0 4px; }
+.caja p:last-child, .caja ul:last-child { margin-bottom: 0; }
+.caja ul { margin: 2px 0 0; padding-left: 16px; }
+.detalle { background: var(--cielo); border-left: 4px solid var(--azul2); }
+.consejo { background: #e7f4ed; border-left: 4px solid var(--ok); }
+.consejo h4 { color: var(--ok); }
+.ojo { background: #fdf3e2; border-left: 4px solid var(--medio); }
+.ojo h4 { color: var(--medio); }
+.tecnico { background: #eef1f5; border-left: 4px solid var(--azul); }
+.tecnico h4::before { content: "⚙ "; }
+
+/* Tablas */
+table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9pt; break-inside: auto; }
+th { text-align: left; background: var(--azul); color: #fff; font-weight: 600; padding: 5px 7px; }
+td { padding: 4px 7px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+tr { break-inside: avoid; }
+tr:nth-child(even) td { background: #f7f9fb; }
+td.n { white-space: nowrap; font-weight: 600; }
+
+/* Dos columnas */
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dos > * { min-width: 0; }
+
+/* Flujo de 5 pasos */
+.flujo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; }
+.flujo div { position: relative; background: var(--azul); color: #fff; border-radius: 8px; padding: 10px 10px 10px; min-height: 86px; }
+.flujo div b { display: block; font-size: 20pt; color: var(--dorado); line-height: 1; margin-bottom: 4px; }
+.flujo div span { font-size: 9pt; line-height: 1.3; display: block; }
+.flujo div small { display: block; font-size: 7.8pt; color: #c9d6e8; margin-top: 3px; }
+.flujo div:not(:last-child)::after { content: "▶"; position: absolute; right: -9px; top: 36px; color: var(--dorado); font-size: 10pt; }
+
+/* Tarjetas de rol */
+.roles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.rol { border: 1px solid var(--linea); border-top: 5px solid var(--color); border-radius: 7px; padding: 8px 10px; font-size: 9pt; break-inside: avoid; }
+.rol h4 { font-size: 11pt; color: var(--tinta); margin-bottom: 2px; }
+.rol code { font-size: 8pt; }
+.rol ul { margin: 4px 0 0; padding-left: 15px; }
+
+/* Riesgo */
+.riesgo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.riesgo div { border-radius: 7px; padding: 8px 10px; font-size: 9.2pt; }
+.riesgo .a { background: #fbeceb; border-left: 5px solid var(--alto); }
+.riesgo .m { background: #fdf3e2; border-left: 5px solid var(--medio); }
+.riesgo .b { background: #eef1f5; border-left: 5px solid var(--gris); }
+.riesgo h4 { font-size: 11pt; margin-bottom: 3px; }
+.riesgo .a h4 { color: var(--alto); } .riesgo .m h4 { color: var(--medio); } .riesgo .b h4 { color: var(--gris); }
+
+/* Línea de tiempo de plazos */
+.tiempo { display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 0 12px; break-inside: avoid; }
+.tiempo div { border-top: 4px solid var(--color, var(--azul2)); padding: 8px 8px 0 0; font-size: 9pt; position: relative; }
+.tiempo div::before { content: ""; position: absolute; top: -8px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--color, var(--azul2)); }
+.tiempo b { display: block; font-size: 10pt; color: var(--tinta); }
+
+/* Índice */
+.indice { columns: 2; column-gap: 12mm; margin-top: 8px; }
+.indice div { break-inside: avoid; margin-bottom: 9px; }
+.indice h4 { font-size: 10.5pt; margin-bottom: 2px; color: var(--azul); }
+.indice p { font-size: 9.2pt; color: var(--gris); margin: 0; }
+
+/* Secuencia técnica */
+ol.secuencia { counter-reset: s; list-style: none; padding: 0; margin: 6px 0 10px; }
+ol.secuencia li { counter-increment: s; position: relative; padding: 4px 0 6px 34px; border-left: 2px solid var(--linea); margin-left: 11px; font-size: 9.3pt; break-inside: avoid; }
+ol.secuencia li::before { content: counter(s); position: absolute; left: -12px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--azul); color: #fff; text-align: center; line-height: 22px; font-size: 9pt; font-weight: 600; }
+.chip { display: inline-block; font-size: 8pt; font-weight: 600; padding: 0 6px; border-radius: 4px; background: var(--cielo); color: var(--azul); border: 1px solid #c6d5ea; margin-right: 3px; }
+.chip.evt { background: #fdf0dc; color: #8a5200; border-color: #f1d6a8; }
+.chip.sync { background: #e3ecf6; }
+
+svg text { font-family: "Fira Sans", sans-serif; }

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Manual del sistema · Prototipo SOA P-01</title>
+<link rel="stylesheet" href="estilo.css"></head>
+<body>
+
+<!-- ===================== ÍNDICE ===================== -->
+<section>
+  <div class="sec todos"><h2>Contenido</h2></div>
+  <p class="lead">Cada pantalla tiene una captura real del sistema. Los <b style="color:var(--rojo)">números rojos</b> marcan las opciones y la lista de abajo explica qué hace cada una. Las cajas azules dan más detalle cuando hace falta.</p>
+  <div class="indice">
+    <div><h4>Parte A · Uso del portal</h4><p>Para quienes usan el sistema día a día.</p></div>
+    <div><h4>A1. El sistema en un minuto</h4><p>Qué hace, quién participa y cuáles son los plazos.</p></div>
+    <div><h4>A2. Ingresar y moverse</h4><p>Inicio de sesión, cabecera, menú y botón de reinicio.</p></div>
+    <div><h4>A3. Docente</h4><p>Registrar faltas, tardanzas y cursos con nota C del periodo.</p></div>
+    <div><h4>A4. Tutor</h4><p>Ver la sección, atender un caso, derivar y leer avisos.</p></div>
+    <div><h4>A5. Orientación</h4><p>Casos derivados y atención especializada.</p></div>
+    <div><h4>A6. Equipo directivo</h4><p>Panel, casos vencidos y derivación.</p></div>
+    <div><h4>A7. Administración</h4><p>Centro de control, fallas simuladas, trazabilidad y auditoría.</p></div>
+    <div><h4>A8. Preguntas frecuentes</h4><p>Dudas comunes de docentes y tutores.</p></div>
+    <div><h4>Parte B · Guía técnica</h4><p>Para el equipo de ingeniería y la sustentación.</p></div>
+    <div><h4>B1. Arquitectura</h4><p>Los 11 componentes, sus puertos y cómo se comunican.</p></div>
+    <div><h4>B2. El orquestador (ORQ)</h4><p>Quién es, qué decide y sus estados.</p></div>
+    <div><h4>B3. Por qué se hizo así</h4><p>Decisiones de diseño y su justificación.</p></div>
+    <div><h4>B4. Recorrido de una carga</h4><p>Del clic del docente al aviso del tutor, paso a paso.</p></div>
+    <div><h4>B5. Contratos y eventos</h4><p>Llamadas síncronas C-01..C-06 y eventos del BUS.</p></div>
+    <div><h4>B6. Confiabilidad y seguridad</h4><p>Reintentos, circuito, idempotencia, outbox, JWT y bitácora.</p></div>
+    <div><h4>B7. Escenarios de error</h4><p>E-01 a E-08: qué pasa y cómo demostrarlo.</p></div>
+    <div><h4>B8. Operación</h4><p>Comandos, túnel, Render, pruebas y estructura del código.</p></div>
+    <div><h4>B9. Límites del prototipo</h4><p>Qué está simulado y qué falta.</p></div>
+  </div>
+</section>
+
+<!-- ===================== PARTE A ===================== -->
+<section class="parte">
+  <div class="num">A</div>
+  <h1>Uso del portal</h1>
+  <p>Una guía pantalla por pantalla para cada perfil. No hace falta saber de informática: el sistema calcula el riesgo, abre los casos y avisa a las personas responsables.</p>
+  <div class="roles">
+    <span class="pill docente">Docente</span><span class="pill tutor">Tutor</span><span class="pill orient">Orientación</span><span class="pill dir">Equipo directivo</span><span class="pill admin">Administración</span>
+  </div>
+</section>
+
+<section class="salto todos">
+  <div class="sec todos"><h2>A1. El sistema en un minuto</h2></div>
+  <p class="lead">Objetivo: <b>ninguna alerta sin responsable</b>. Cada estudiante con riesgo medio o alto recibe un tutor responsable, un plazo de atención y un historial.</p>
+  <div class="flujo">
+    <div><b>1</b><span>El docente registra los datos del periodo</span><small>Faltas, tardanzas, cursos con C</small></div>
+    <div><b>2</b><span>El sistema evalúa el riesgo</span><small>Reglas acordadas por tutoría</small></div>
+    <div><b>3</b><span>Se abre un caso con responsable y plazo</span><small>Al tutor de la sección</small></div>
+    <div><b>4</b><span>El tutor atiende y registra acuerdos</span><small>Entrevista, llamada, reunión</small></div>
+    <div><b>5</b><span>Seguimiento cada 15 días</span><small>Se cierra o se deriva</small></div>
+  </div>
+
+  <h3>¿Quién hace qué?</h3>
+  <div class="roles-grid">
+    <div class="rol docente"><h4>Docente</h4><code>docente01</code><ul><li>Registra los datos del periodo.</li><li>Ve el resultado de sus envíos.</li></ul></div>
+    <div class="rol tutor"><h4>Tutor</h4><code>tutor014</code> (3.° B) · <code>tutor020</code> (3.° C)<ul><li>Atiende los casos de su sección.</li><li>Deriva a orientación si hace falta.</li></ul></div>
+    <div class="rol orient"><h4>Orientación</h4><code>orienta01</code><ul><li>Recibe casos derivados.</li><li>Registra la atención especializada.</li></ul></div>
+    <div class="rol dir"><h4>Equipo directivo</h4><code>director01</code><ul><li>Ve el panel de toda la institución.</li><li>Vigila plazos y deriva casos.</li></ul></div>
+    <div class="rol admin"><h4>Administración</h4><code>admin01</code><ul><li>Supervisa el funcionamiento técnico.</li><li>No ve datos personales.</li></ul></div>
+    <div class="rol todos" style="--color:var(--dorado)"><h4>Contraseña</h4>La que el equipo comparte para la demostración. En una PC local sin configurar es <code>demo2026</code>.</div>
+  </div>
+
+  <h3>¿Cuándo hay riesgo?</h3>
+  <p>El porcentaje de faltas se calcula sobre los días de clase dictados <b>hasta la fecha de los datos</b>. Si varios indicadores son medios, el nivel sube a alto.</p>
+  <div class="riesgo">
+    <div class="a"><h4>Riesgo alto</h4>20 % o más de faltas sin justificar<br>3 o más cursos con nota C<br>2 o más indicadores en riesgo medio<br><b>→ Caso con plazo de 3 días hábiles</b></div>
+    <div class="m"><h4>Riesgo medio</h4>Entre 10 % y 20 % de faltas sin justificar<br>2 cursos con nota C<br><br><b>→ Caso con plazo de 5 días hábiles</b></div>
+    <div class="b"><h4>Riesgo bajo</h4>6 o más tardanzas<br><br><br><b>→ En observación, sin caso</b></div>
+  </div>
+
+  <h3>Plazos que controla el sistema</h3>
+  <div class="tiempo">
+    <div style="--color:var(--azul2)"><b>Se abre el caso</b>Aviso al tutor con el plazo de primera atención.</div>
+    <div style="--color:var(--medio)"><b>Vence el plazo</b>Recordatorio al tutor y aviso a dirección.</div>
+    <div style="--color:var(--alto)"><b>Un día después</b>Si sigue sin atención, se deriva solo a orientación.</div>
+    <div style="--color:var(--ok)"><b>Cada 15 días</b>Revisión: se cierra tras 2 revisiones sin riesgo y al menos 1 atención; se deriva si no mejora.</div>
+  </div>
+  <div class="caja detalle"><h4>Las situaciones de un caso</h4>
+    <b>Sin atender</b> (espera la primera atención) → <b>En atención</b> (el tutor ya registró algo) → <b>En seguimiento</b> (pasó la primera revisión) → <b>Cerrado</b> (mejora sostenida). En cualquier momento puede pasar a <b>Derivado</b> (orientación se hace cargo).
+  </div>
+</section>
+
+<!-- A2 -->
+<section class="salto todos">
+  <div class="sec todos"><h2>A2. Ingresar y moverse</h2><span class="pill">Todos los perfiles</span></div>
+  <h3>Pantalla de ingreso</h3>
+  <figure class="media"><img src="img/01_ingreso.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Las 5 etapas del proceso</b>Resumen de lo que hace el sistema. Solo informativo.</li>
+    <li data-n="2"><b>Perfiles</b>Un clic llena el usuario. Si la contraseña ya está escrita, entra de inmediato.</li>
+    <li data-n="3"><b>Usuario</b>Se llena solo al elegir un perfil; también se puede escribir.</li>
+    <li data-n="4"><b>Contraseña</b>La que comparte el equipo. Enter también ingresa.</li>
+    <li data-n="5"><b>Ingresar</b>Abre la primera pantalla del perfil.</li>
+  </ol>
+  <div class="caja ojo"><h4>Si no deja entrar</h4>“Usuario o contraseña incorrectos”: revise mayúsculas. Tras 5 intentos fallidos la cuenta se bloquea 5 minutos desde esa computadora (“Demasiados intentos”).</div>
+
+</section>
+<section class="salto todos">
+  <h3 style="margin-top:0">Lo que está en todas las pantallas</h3>
+  <figure class="media"><img src="img/02_comunes.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Hoy</b>Fecha del proceso. Si administración adelantó el reloj, muestra “(+4 d)”.</li>
+    <li data-n="2"><b>Ver como</b>Cambia de perfil sin cerrar sesión. Pensado para la demostración.</li>
+    <li data-n="3"><b>Vista técnica</b>Muestra códigos de servicios, contratos y Correlation ID. Para la sustentación.</li>
+    <li data-n="4"><b>Salir</b>Cierra la sesión. Por seguridad, la sesión vence a los 15 minutos.</li>
+    <li data-n="5"><b>Menú</b>Solo las pantallas de su perfil. La activa se marca en azul.</li>
+    <li data-n="6"><b>Reiniciar datos</b>Vuelve a los datos iniciales. Pide confirmación (ver abajo).</li>
+  </ol>
+  <div class="dos" style="align-items:start">
+    <figure class="baja" style="margin-top:0"><img src="img/28_reiniciar.jpg"></figure>
+    <div>
+      <ol class="ley una">
+        <li data-n="3"><b>↺ Reiniciar datos</b>Abre la confirmación.</li>
+        <li data-n="1"><b>Reiniciar</b>Borra cargas, atenciones y derivaciones; apaga las fallas simuladas; la fecha vuelve a hoy. Tarda unos 2 segundos.</li>
+        <li data-n="2"><b>Cancelar</b>Cierra sin cambiar nada.</li>
+      </ol>
+      <div class="caja ojo"><h4>Afecta a todos</h4>Si otras personas están probando por el mismo enlace, también pierden sus datos. Avise antes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- A3 DOCENTE -->
+<section class="salto docente">
+  <div class="sec docente"><h2>A3. Docente: datos del periodo</h2><span class="pill">docente01</span></div>
+  <p class="lead">Una sola pantalla en tres pasos. El docente escribe números; el sistema hace los cálculos y avisa a los tutores.</p>
+  <h3><span class="paso">1</span>Elija la sección y el periodo</h3>
+  <figure class="baja"><img src="img/03_docente_paso1.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Sección</b>3.° B o 3.° C. Al cambiarla se cargan sus estudiantes.</li>
+    <li data-n="2"><b>Periodo</b>Viene elegido el bimestre actual según el calendario escolar.</li>
+    <li data-n="3"><b>Datos hasta</b>Fecha de corte. Es automática: hoy, o el último día si el periodo ya terminó. No se edita.</li>
+    <li data-n="4"><b>Días de clase dictados</b>Se calcula solo (lunes a viernes, sin feriados). Corríjalo si se suspendieron clases.</li>
+    <li data-n="5"><b>Ayuda</b>Explica el cálculo y cuántas faltas ya son riesgo medio o alto con esos días.</li>
+  </ol>
+  <div class="caja detalle"><h4>¿Por qué enviar cada semana?</h4>
+    El porcentaje se calcula sobre los días dictados hasta la fecha de corte. Con 25 días, 3 faltas ya son riesgo medio (10 %) y 5, riesgo alto (20 %). Si se envían los datos <b>acumulados cada semana</b>, una racha de faltas se detecta en días, sin esperar al fin del bimestre. Cada envío reemplaza al anterior.
+  </div>
+
+</section>
+<section class="salto docente">
+  <h3 style="margin-top:0"><span class="paso">2</span>Ingrese los datos de cada estudiante</h3>
+  <figure class="media"><img src="img/04_docente_paso2.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Escribir en la tabla</b>Ya aparecen los estudiantes vigentes de la sección. Solo se escriben números.</li>
+    <li data-n="2"><b>Subir archivo de Excel (CSV)</b>Para quien ya tiene los datos en Excel (ver más abajo).</li>
+    <li data-n="3"><b>Llenar con datos de ejemplo</b>Completa la tabla con datos inventados: al menos un riesgo alto, uno medio y uno bajo. Para practicar o demostrar.</li>
+    <li data-n="4"><b>Casillas</b>Faltas sin justificar, tardanzas y cursos con nota C. Empiezan en 0.</li>
+    <li data-n="5"><b>Estado de la fila</b>“Listo” si está bien. Si falta algo, lo dice aquí mismo.</li>
+  </ol>
+</section>
+
+<section class="salto docente">
+  <h3>El sistema revisa mientras escribe</h3>
+  <figure class="media"><img src="img/05_docente_validacion.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Fila marcada</b>Se pinta de color y dice qué corregir (aquí, “tres” en lugar de 3).</li>
+    <li data-n="2"><b>Resumen</b>Cuenta cuántos estudiantes tienen datos por corregir.</li>
+    <li data-n="3"><b>Enviar datos del periodo</b>Queda desactivado hasta que todo esté bien.</li>
+  </ol>
+  <div class="caja tecnico"><h4>Doble control</h4>El navegador revisa para ayudar al docente; el servicio académico (SRV-02) vuelve a validar cada fila, porque esa es la regla que manda.</div>
+
+  <h3><span class="paso">3</span>Revise y envíe</h3>
+  <figure class="baja"><img src="img/06_docente_reenvio.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Aviso de envío anterior</b>Aparece si esa sección y periodo ya tenían datos.</li>
+    <li data-n="2"><b>Enviar actualización</b>Los números nuevos reemplazan a los anteriores y el sistema vuelve a evaluar.</li>
+    <li data-n="3"><b>Cancelar</b>No envía nada.</li>
+  </ol>
+</section>
+
+<section class="salto docente">
+  <h3>El resultado aparece solo</h3>
+  <figure class="alta"><img src="img/07_docente_resultado.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Cifras</b>Cuántos estudiantes quedaron en riesgo alto, medio, bajo o sin alerta nueva.</li>
+    <li data-n="2"><b>Con nombre</b>A quiénes se les abrió un caso y se avisó a su tutor.</li>
+    <li data-n="3"><b>Sus envíos anteriores</b>Historial de cargas con su resultado.</li>
+  </ol>
+  <div class="caja detalle"><h4>¿Por qué tarda unos segundos?</h4>La evaluación la hacen varios servicios en cadena. La pantalla consulta el resultado durante unos segundos hasta que se estabiliza. Si un servicio no responde, lo dice y el sistema reintenta solo.</div>
+  <div class="caja consejo"><h4>Estudiantes con caso abierto</h4>Si un estudiante ya tenía un caso, no se abre otro: sigue con su seguimiento y los nuevos datos se usan en su próxima revisión.</div>
+</section>
+
+<section class="salto docente">
+  <h3>Opción: subir un archivo de Excel (CSV)</h3>
+  <figure style="margin-top:4px"><img src="img/08_docente_archivo.jpg" style="max-height:58mm"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Zona del archivo</b>Arrastre aquí el archivo.</li>
+    <li data-n="2"><b>Elegir archivo</b>Lo busca en la computadora. Solo CSV.</li>
+    <li data-n="3"><b>Descargar plantilla</b>Plantilla con los estudiantes de la sección, lista para abrir en Excel.</li>
+  </ol>
+  <div class="caja ojo"><h4>Si el archivo es .xlsx</h4>En Excel: Archivo → Guardar como → CSV (delimitado por comas o punto y coma). Luego súbalo de nuevo.</div>
+
+  <h3>Cuando el sistema rechaza la carga</h3>
+  <figure class="baja"><img src="img/09_docente_rechazo.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>No se registró la carga</b>Más del 5 % de filas tiene errores, así que no se guarda nada.</li>
+    <li data-n="2"><b>Qué corregir</b>Cada fila con su error, en lenguaje simple.</li>
+  </ol>
+  <div class="caja detalle"><h4>Regla del 5 %</h4>Si los errores son pocos (5 % o menos), se registran las filas buenas y se listan las que faltan. Si son más, se rechaza todo para no evaluar con datos dudosos. El archivo <code>prototipo/datos/lote_con_errores_E-02.csv</code> sirve para demostrarlo.</div>
+</section>
+
+<!-- A4 TUTOR -->
+<section class="salto tutor">
+  <div class="sec tutor"><h2>A4. Tutor: mi sección</h2><span class="pill">tutor014 · tutor020</span></div>
+  <p class="lead">Todo lo que el tutor debe hacer hoy, en una sola pantalla. Cada tutor solo ve su sección.</p>
+  <figure class="alta"><img src="img/10_tutor_seccion.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Cifras</b>Sin atender, vencen pronto (2 días o menos), en atención y derivados.</li>
+    <li data-n="2"><b>Atender primero</b>Casos sin atender, ordenados por plazo. La banda de color es el nivel. Clic para abrir.</li>
+    <li data-n="3"><b>Primera atención</b>Cuenta regresiva del plazo. Naranja: pronto. Rojo: vencido.</li>
+    <li data-n="4"><b>Leyenda</b>Qué significa cada color de las fichas.</li>
+    <li data-n="5"><b>Fichas de la sección</b>Todos los estudiantes vigentes. Las fichas con caso se pueden abrir.</li>
+    <li data-n="6"><b>Avisos</b>El número rojo indica avisos sin leer.</li>
+  </ol>
+</section>
+
+<section class="salto tutor">
+  <h3>La ficha del caso</h3>
+  <figure class="media"><img src="img/11_tutor_caso.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Volver</b>Regresa a la pantalla anterior.</li>
+    <li data-n="2"><b>Nivel y situación</b>Riesgo alto o medio; sin atender, en atención, derivado o cerrado.</li>
+    <li data-n="3"><b>¿Por qué se abrió?</b>Los motivos en palabras simples.</li>
+    <li data-n="4"><b>Los números</b>Faltas sobre días dictados, tardanzas y cursos con C.</li>
+    <li data-n="5"><b>Plazo</b>Hasta cuándo debe registrar la primera atención.</li>
+    <li data-n="6"><b>Historial</b>Cada cambio: cuándo, quién y por qué.</li>
+  </ol>
+
+</section>
+<section class="salto tutor">
+  <h3 style="margin-top:0">Registrar una atención</h3>
+  <figure><img src="img/12_tutor_registrar.jpg" style="max-height:84mm"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Registrar atención</b>Formulario para lo que hizo con el estudiante.</li>
+    <li data-n="2"><b>Derivar a orientación</b>Cambia al formulario de derivación.</li>
+    <li data-n="3"><b>Tipo de atención</b>Entrevista, llamada a la familia, tutoría individual o reunión con la familia.</li>
+    <li data-n="4"><b>Fecha</b>Por defecto, la fecha del proceso.</li>
+    <li data-n="5"><b>Qué se conversó o hizo</b>Obligatorio, al menos 10 caracteres. Se guarda cifrado.</li>
+    <li data-n="6"><b>Acuerdos</b>Compromisos con el estudiante o la familia.</li>
+    <li data-n="7"><b>Guardar atención</b>Registra y el caso pasa a “En atención”. Presionar dos veces no duplica.</li>
+  </ol>
+  <h3>Derivar a orientación</h3>
+  <figure><img src="img/13_tutor_derivar.jpg" style="max-height:50mm"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Derivar a orientación</b>Pestaña para casos que superan la tutoría.</li>
+    <li data-n="2"><b>Motivo</b>Obligatorio. Orientación y dirección lo leerán.</li>
+    <li data-n="3"><b>Derivar</b>El caso pasa a “Derivado”; orientación y dirección reciben un aviso.</li>
+  </ol>
+
+</section>
+<section class="salto tutor">
+  <h3 style="margin-top:0">Después de guardar</h3>
+  <figure class="media"><img src="img/14_tutor_atendido.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>En atención</b>La situación cambió en segundos.</li>
+    <li data-n="2"><b>Historial</b>Registra “Sin atender → En atención”, hecho por el sistema.</li>
+    <li data-n="3"><b>Atenciones registradas</b>Tipo, fecha, autor, descripción y acuerdos.</li>
+  </ol>
+  <div class="caja detalle"><h4>¿Y luego?</h4>El sistema revisa los datos del estudiante cada 15 días. Tras dos revisiones sin riesgo y con al menos una atención, el caso se cierra solo. Si en dos revisiones no mejora, se deriva a orientación.</div>
+</section>
+
+<section class="salto tutor">
+  <h3>Avisos</h3>
+  <figure class="media"><img src="img/15_avisos.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Sin leer</b>Cuántos avisos nuevos hay.</li>
+    <li data-n="2"><b>Punto azul</b>Aviso nuevo. Desaparece al abrirlo.</li>
+    <li data-n="3"><b>El aviso</b>Qué pasó y qué hacer. Clic para abrir el caso.</li>
+    <li data-n="4"><b>Cuándo</b>Fecha y hora del aviso.</li>
+  </ol>
+  <table>
+    <tr><th>Aviso</th><th>Cuándo llega</th><th>Quién lo recibe</th></tr>
+    <tr><td class="n">Nuevo caso asignado</td><td>Se abre un caso de riesgo medio o alto</td><td>Tutor de la sección (y dirección si el riesgo es alto)</td></tr>
+    <tr><td class="n">Plazo de primera atención vencido</td><td>Vence el plazo sin atención</td><td>Tutor y dirección</td></tr>
+    <tr><td class="n">Caso derivado a orientación</td><td>Un tutor, la dirección o el sistema deriva</td><td>Orientación y dirección</td></tr>
+    <tr><td class="n">Caso cerrado</td><td>Mejora sostenida en las revisiones</td><td>Tutor responsable</td></tr>
+    <tr><td class="n">Caso pendiente de asignación</td><td>El registro de casos falló y se reintenta</td><td>Dirección</td></tr>
+  </table>
+  <div class="caja tecnico"><h4>Correo</h4>Cada aviso también se envía por correo (simulado en el prototipo). Si el correo falla, el aviso igual queda en la bandeja.</div>
+</section>
+
+<!-- A5 ORIENTACIÓN -->
+<section class="salto orient">
+  <div class="sec orient"><h2>A5. Orientación</h2><span class="pill">orienta01</span></div>
+  <p class="lead">Orientación ve solo los casos derivados y registra la atención especializada.</p>
+  <figure class="baja"><img src="img/16_orientacion_lista.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Buscar</b>Por nombre o código del estudiante.</li>
+    <li data-n="2"><b>Situación</b>Filtra derivados, en atención o cerrados.</li>
+    <li data-n="3"><b>Nivel</b>Filtra riesgo alto o medio.</li>
+    <li data-n="4"><b>Caso</b>Clic para abrir la ficha.</li>
+  </ol>
+  <figure class="media"><img src="img/17_orientacion_caso.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Historial</b>Muestra quién derivó y el motivo.</li>
+    <li data-n="2"><b>Atenciones</b>Incluye la atención especializada.</li>
+    <li data-n="3"><b>Tipo de atención</b>Orientación tiene “Atención especializada” además de entrevista, reunión y llamada.</li>
+  </ol>
+  <div class="caja tecnico"><h4>Privacidad</h4>El detalle de las sesiones de orientación es confidencial; tutor y dirección solo ven los acuerdos.</div>
+</section>
+
+<!-- A6 DIRECTIVO -->
+<section class="salto dir">
+  <div class="sec dir"><h2>A6. Equipo directivo</h2><span class="pill">director01</span></div>
+  <p class="lead">El panel muestra toda la institución y se actualiza solo cada pocos segundos.</p>
+  <figure class="alta"><img src="img/18_directivo_panel.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Cifras</b>Casos abiertos, vencidos, % atendidos a tiempo y derivados. Las cifras con clic abren la lista filtrada.</li>
+    <li data-n="2"><b>Del dato a la atención</b>El proceso completo: evaluados → con alerta → con caso → atendidos → derivados.</li>
+    <li data-n="3"><b>Por sección y situación</b>Dónde se concentran los casos.</li>
+    <li data-n="4"><b>Requieren atención</b>Casos vencidos o que vencen en 2 días.</li>
+    <li data-n="5"><b>Últimos avisos</b>Lo más reciente que pasó.</li>
+  </ol>
+</section>
+
+<section class="salto dir">
+  <h3>Cuando los plazos vencen</h3>
+  <figure class="alta"><img src="img/24_directivo_vencidos.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Fecha del proceso</b>En la demostración se adelantó 4 días (+4 d).</li>
+    <li data-n="2"><b>Vencidos sin atender</b>Se pinta en rojo.</li>
+    <li data-n="3"><b>Requieren atención</b>Estudiante, nivel, tutor responsable y plazo. Clic para abrir.</li>
+  </ol>
+</section>
+
+<section class="salto dir">
+  <h3>Lista de casos</h3>
+  <figure class="media"><img src="img/19_directivo_casos.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Filtros</b>Buscar, situación y nivel.</li>
+    <li data-n="2"><b>Sección</b>Solo dirección ve todas las secciones.</li>
+    <li data-n="3"><b>Banda de color</b>Rojo alto, naranja medio.</li>
+    <li data-n="4"><b>Situación</b>En qué etapa está el caso.</li>
+  </ol>
+  <h3>Derivar un caso</h3>
+  <figure class="baja"><img src="img/20_directivo_derivar.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Motivo</b>Obligatorio.</li>
+    <li data-n="2"><b>Derivar a orientación</b>Orientación y dirección reciben un aviso.</li>
+  </ol>
+  <div class="caja detalle"><h4>¿Por qué la dirección no cierra casos?</h4>Abrir, atender y cerrar los decide el orquestador con las reglas acordadas (plazos y revisiones). Así ninguna persona deja un caso a medias. La dirección puede <b>derivar</b>, que es la decisión humana que el proceso le reserva.</div>
+</section>
+
+<!-- A7 ADMIN -->
+<section class="salto admin">
+  <div class="sec admin"><h2>A7. Administración</h2><span class="pill">admin01</span></div>
+  <p class="lead">El centro de control muestra los componentes trabajando en tiempo real. Sirve para supervisar y para la sustentación.</p>
+  <figure class="alta"><img src="img/22_admin_control.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Indicadores técnicos</b>Componentes disponibles, solicitudes, errores 5xx, mensajes en cola, fallidos (DLQ) y circuitos abiertos.</li>
+    <li data-n="2"><b>Diagrama en vivo</b>Último minuto. Azul: llamada directa. Naranja: evento. Rojo: falla.</li>
+    <li data-n="3"><b>Últimos intercambios</b>Quién habló con quién y el resultado. Se puede seguir un Correlation ID.</li>
+    <li data-n="4"><b>Simular fallas</b>Activa errores controlados (tabla siguiente).</li>
+    <li data-n="5"><b>Reintentar ahora</b>Reanuda los procesos en espera sin esperar al reintento automático.</li>
+    <li data-n="6"><b>Reenviar DLQ</b>Vuelve a entregar los mensajes que agotaron sus reintentos.</li>
+    <li data-n="7"><b>Reloj del proceso</b>+1, +4 o +15 días para ver plazos, derivaciones y revisiones en minutos.</li>
+  </ol>
+</section>
+
+<section class="salto admin">
+  <h3>Ejemplo: fuente académica caída (E-01)</h3>
+  <figure class="alta"><img src="img/23_admin_falla_e01.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Falla activada</b>El servicio académico deja de responder.</li>
+    <li data-n="2"><b>Línea roja</b>ORQ → SRV-02 falla; el resto sigue funcionando.</li>
+    <li data-n="3"><b>Intercambios en rojo</b>Cada reintento con su error (HTTP 503).</li>
+  </ol>
+  <table>
+    <tr><th>Falla</th><th>Código</th><th>Qué hacer después de activarla</th><th>Qué se observa</th></tr>
+    <tr><td class="n">Fuente académica caída</td><td>E-01</td><td>Docente envía datos</td><td>Reintentos, “esperando datos” en el panel; al desactivar y “Reintentar ahora”, continúa</td></tr>
+    <tr><td class="n">Respuesta perdida</td><td>E-06</td><td>Docente envía datos</td><td>El ORQ reintenta con la misma clave; no se duplica el caso</td></tr>
+    <tr><td class="n">Servicio de casos caído</td><td>E-03</td><td>Docente envía datos</td><td>Caso “pendiente de asignar”, aviso a dirección; se crea al recuperarse</td></tr>
+    <tr><td class="n">Mensajería (BUS) caída</td><td>E-07</td><td>Docente envía datos</td><td>Los eventos esperan en la outbox y salen al volver el BUS</td></tr>
+    <tr><td class="n">Notificaciones caídas</td><td>E-04</td><td>Docente envía datos</td><td>Reintentos y luego DLQ; “Reenviar DLQ” los entrega</td></tr>
+    <tr><td class="n">Correo caído</td><td>E-04</td><td>Docente envía datos</td><td>El correo falla, pero el aviso queda en la bandeja</td></tr>
+  </table>
+</section>
+
+<section class="salto admin">
+  <h3>Trazabilidad: reconstruir una operación</h3>
+  <figure class="media"><img src="img/25_admin_traza_lista.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Correlation ID</b>Pegue un identificador o elija uno de la lista.</li>
+    <li data-n="2"><b>Ocultar accesos repetitivos</b>Deja solo los pasos importantes.</li>
+    <li data-n="3"><b>Operaciones recientes</b>Clic en un ID para ver su recorrido completo.</li>
+  </ol>
+  <figure class="alta"><img src="img/26_admin_traza.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Resumen</b>Cuántos registros y de cuántos componentes.</li>
+    <li data-n="2"><b>Cada paso</b>Milisegundos desde el inicio, componente, nivel y mensaje.</li>
+    <li data-n="3"><b>Advertencias</b>Aquí, una solicitud repetida que SRV-04 respondió sin duplicar (idempotencia).</li>
+  </ol>
+</section>
+
+<section class="salto admin">
+  <h3>Auditoría</h3>
+  <figure class="media"><img src="img/27_admin_auditoria.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Bitácora inmutable</b>Nadie puede modificar ni borrar registros, ni siquiera administración.</li>
+    <li data-n="2"><b>Columnas</b>Fecha, quién, acción, sobre qué, resultado y Correlation ID.</li>
+  </ol>
+  <h3>Vista técnica (cualquier perfil)</h3>
+  <figure class="media"><img src="img/21_vista_tecnica.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Vista técnica</b>Activa los detalles para la sustentación.</li>
+    <li data-n="2"><b>If-Match</b>Elegir la versión desactualizada demuestra el conflicto 409 (concurrencia optimista).</li>
+    <li data-n="3"><b>Detalles técnicos</b>Caso, versión, alerta, Correlation ID y la Idempotency-Key del formulario.</li>
+  </ol>
+</section>
+
+<!-- A8 FAQ -->
+<section class="salto todos">
+  <div class="sec todos"><h2>A8. Preguntas frecuentes</h2></div>
+  <table>
+    <tr><th style="width:36%">Pregunta</th><th>Respuesta</th></tr>
+    <tr><td class="n">Me equivoqué en un número y ya envié.</td><td>Corríjalo y envíe de nuevo. Los datos nuevos reemplazan a los anteriores y el sistema vuelve a evaluar.</td></tr>
+    <tr><td class="n">Se suspendieron clases un día.</td><td>Reste ese día en “Días de clase dictados”. El porcentaje se recalcula.</td></tr>
+    <tr><td class="n">¿Cada cuánto envío datos?</td><td>Lo ideal es cada semana, con los datos acumulados del periodo.</td></tr>
+    <tr><td class="n">Un estudiante dice “Sin tutor asignado”.</td><td>No se evalúa hasta que dirección le asigne tutor. Es la regla de solo evaluar a estudiantes vigentes y con tutor.</td></tr>
+    <tr><td class="n">Un estudiante retirado no aparece.</td><td>Correcto: solo aparecen los estudiantes con matrícula vigente.</td></tr>
+    <tr><td class="n">No veo los casos de otra sección.</td><td>Cada tutor ve solo su sección. Dirección ve todas.</td></tr>
+    <tr><td class="n">¿Puedo cerrar un caso?</td><td>No. Se cierra solo tras dos revisiones sin riesgo y al menos una atención.</td></tr>
+    <tr><td class="n">¿Qué es “Derivado”?</td><td>Orientación (psicología) se hace cargo con atención especializada.</td></tr>
+    <tr><td class="n">Riesgo bajo: ¿por qué no hay caso?</td><td>Queda en observación. Solo riesgo medio o alto abre un caso.</td></tr>
+    <tr><td class="n">La pantalla dice “La sesión venció”.</td><td>Vuelva a ingresar. Por seguridad, la sesión vence a los 15 minutos.</td></tr>
+    <tr><td class="n">Los campos del periodo aparecen vacíos.</td><td>El servidor quedó con una versión antigua. Ciérrelo (Ctrl + C) y vuelva a iniciarlo.</td></tr>
+  </table>
+</section>
+
+<!-- ===================== PARTE B ===================== -->
+<section class="parte">
+  <div class="num">B</div>
+  <h1>Guía técnica</h1>
+  <p>Para el equipo de ingeniería: cómo está construido el prototipo, quién coordina el proceso, por qué se decidió así y cómo operarlo y demostrarlo.</p>
+  <div class="roles"><span class="pill tec">Node.js 22 · sin dependencias</span><span class="pill tec">11 componentes HTTP</span><span class="pill tec">1 base SQLite por servicio</span><span class="pill tec">Orquestación + coreografía</span></div>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B1. Arquitectura</h2><span class="pill">5 capas del APF3</span></div>
+  <p class="lead">Once componentes, cada uno con su propio servidor HTTP, puerto y base de datos. Solo el gateway es público.</p>
+  <svg viewBox="0 0 720 420" width="100%" style="display:block;margin:4px 0 8px">
+    <defs>
+      <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d4a85"/></marker>
+      <marker id="fe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c07a12"/></marker>
+    </defs>
+    <!-- capas -->
+    <g font-size="10" fill="#5d6b7c">
+      <rect x="0" y="4" width="720" height="50" fill="#f3f5f8"/><text x="8" y="20">1 · Canal</text>
+      <rect x="0" y="60" width="720" height="50" fill="#e3ecf6"/><text x="8" y="76">2 · Acceso y seguridad</text>
+      <rect x="0" y="116" width="720" height="88" fill="#f3f5f8"/><text x="8" y="132">3 · Coordinación y mensajería</text>
+      <rect x="0" y="210" width="720" height="150" fill="#e3ecf6"/><text x="8" y="226">4 · Servicios y datos</text>
+      <rect x="0" y="366" width="720" height="50" fill="#f3f5f8"/><text x="8" y="382">5 · Externos (simulados)</text>
+    </g>
+    <!-- nodos -->
+    <g font-size="11" font-weight="600" text-anchor="middle">
+      <rect x="300" y="14" width="140" height="32" rx="6" fill="#fff" stroke="#14325c"/><text x="370" y="34">Portal web (navegador)</text>
+      <rect x="290" y="68" width="160" height="34" rx="6" fill="#14325c"/><text x="370" y="84" fill="#fff">API Gateway</text><text x="370" y="96" fill="#c9d6e8" font-size="8.5" font-weight="400">público · JWT · rol por ruta · límite</text>
+      <rect x="560" y="68" width="150" height="34" rx="6" fill="#fff" stroke="#14325c"/><text x="635" y="84">SRV-08 Identidad</text><text x="635" y="96" fill="#5d6b7c" font-size="8.5" font-weight="400">:4108 · JWT · bitácora</text>
+      <rect x="150" y="146" width="170" height="44" rx="6" fill="#b38b3a"/><text x="235" y="165" fill="#fff">ORQ Orquestador</text><text x="235" y="180" fill="#fff" font-size="8.5" font-weight="400">:4109 · BPMN P-01 en código</text>
+      <rect x="430" y="146" width="170" height="44" rx="6" fill="#c07a12"/><text x="515" y="165" fill="#fff">BUS Mensajería</text><text x="515" y="180" fill="#fff" font-size="8.5" font-weight="400">:4110 · colas · reintentos · DLQ</text>
+    </g>
+    <g font-size="10" font-weight="600" text-anchor="middle">
+      <g id="s"></g>
+      <rect x="14" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="54" y="268">SRV-01</text><text x="54" y="280" font-weight="400" font-size="8.5">Estudiantes</text><text x="54" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4101</text>
+      <rect x="102" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="142" y="268">SRV-02</text><text x="142" y="280" font-weight="400" font-size="8.5">Académico</text><text x="142" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4102</text>
+      <rect x="190" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="230" y="268">SRV-03</text><text x="230" y="280" font-weight="400" font-size="8.5">Riesgo</text><text x="230" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4103</text>
+      <rect x="278" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="318" y="268">SRV-04</text><text x="318" y="280" font-weight="400" font-size="8.5">Casos</text><text x="318" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4104</text>
+      <rect x="366" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="406" y="268">SRV-05</text><text x="406" y="280" font-weight="400" font-size="8.5">Intervenciones</text><text x="406" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4105</text>
+      <rect x="454" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="494" y="268">SRV-06</text><text x="494" y="280" font-weight="400" font-size="8.5">Notificaciones</text><text x="494" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4106</text>
+      <rect x="542" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#1d4a85"/><text x="582" y="268">SRV-07</text><text x="582" y="280" font-weight="400" font-size="8.5">Reportes</text><text x="582" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4107</text>
+      <rect x="630" y="250" width="80" height="46" rx="5" fill="#fff" stroke="#46566b" stroke-dasharray="3 2"/><text x="670" y="268">OBS</text><text x="670" y="280" font-weight="400" font-size="8.5">Logs y métricas</text><text x="670" y="291" font-weight="400" font-size="8" fill="#5d6b7c">:4111</text>
+    </g>
+    <!-- bases -->
+    <g font-size="8" fill="#5d6b7c" text-anchor="middle">
+      <g fill="#fff" stroke="#8a99ab">
+        <ellipse cx="54" cy="322" rx="22" ry="6"/><ellipse cx="142" cy="322" rx="22" ry="6"/><ellipse cx="230" cy="322" rx="22" ry="6"/><ellipse cx="318" cy="322" rx="22" ry="6"/><ellipse cx="406" cy="322" rx="22" ry="6"/><ellipse cx="494" cy="322" rx="22" ry="6"/><ellipse cx="582" cy="322" rx="22" ry="6"/>
+      </g>
+      <text x="54" y="342">SQLite</text><text x="142" y="342">SQLite</text><text x="230" y="342">SQLite</text><text x="318" y="342">SQLite</text><text x="406" y="342">SQLite</text><text x="494" y="342">SQLite</text><text x="582" y="342">SQLite</text>
+    </g>
+    <!-- externos -->
+    <g font-size="9.5" text-anchor="middle">
+      <rect x="160" y="376" width="150" height="30" rx="5" fill="#fff" stroke="#8a99ab" stroke-dasharray="4 3"/><text x="235" y="395">Archivo CSV (en vez de Cubicol)</text>
+      <rect x="430" y="376" width="140" height="30" rx="5" fill="#fff" stroke="#8a99ab" stroke-dasharray="4 3"/><text x="500" y="395">Correo SMTP (adaptador mock)</text>
+    </g>
+    <!-- flechas -->
+    <g stroke="#1d4a85" stroke-width="1.6" fill="none" marker-end="url(#fa)">
+      <line x1="370" y1="46" x2="370" y2="66"/>
+      <line x1="450" y1="85" x2="557" y2="85"/>
+      <line x1="330" y1="102" x2="260" y2="144"/>
+      <line x1="235" y1="190" x2="56" y2="247"/><line x1="235" y1="190" x2="142" y2="247"/><line x1="235" y1="190" x2="230" y2="247"/><line x1="235" y1="190" x2="316" y2="247"/>
+      <line x1="390" y1="102" x2="400" y2="247"/>
+      <line x1="150" y1="296" x2="210" y2="373"/>
+    </g>
+    <g stroke="#c07a12" stroke-width="1.6" fill="none" stroke-dasharray="5 3" marker-end="url(#fe)">
+      <line x1="320" y1="166" x2="427" y2="166"/>
+      <line x1="515" y1="190" x2="496" y2="247"/><line x1="515" y1="190" x2="582" y2="247"/>
+      <path d="M600 158 Q 640 140 640 105"/>
+      <line x1="494" y1="296" x2="497" y2="373"/>
+    </g>
+    <g font-size="9" fill="#14325c"><text x="345" y="160">eventos</text><text x="12" y="160">ORQ → C-01..C-04</text><text x="12" y="172">REST síncrono:</text><text x="12" y="184">timeout, reintentos,</text><text x="12" y="196">circuito</text></g>
+  </svg>
+  <div class="dos">
+    <div class="caja detalle"><h4>Azul continuo: llamada síncrona</h4>REST/JSON con <code>Authorization</code>, <code>X-Correlation-Id</code> y, en creaciones, <code>Idempotency-Key</code>. Quien llama espera la respuesta.</div>
+    <div class="caja ojo"><h4>Naranja punteado: evento asíncrono</h4>El servicio publica en el BUS y sigue trabajando. El BUS entrega a cada consumidor con su propia cola.</div>
+  </div>
+  <table>
+    <tr><th>Componente</th><th>Responsabilidad</th><th>Lo que NO hace</th></tr>
+    <tr><td class="n">SRV-01 Estudiantes</td><td>Matrícula vigente, sección y tutor</td><td>No decide el riesgo</td></tr>
+    <tr><td class="n">SRV-02 Académico</td><td>Valida e importa lotes; indicadores; calendario y fecha de corte</td><td>No interpreta indicadores</td></tr>
+    <tr><td class="n">SRV-03 Riesgo</td><td>Aplica reglas RN-03 a RN-06 y genera alertas</td><td>No crea casos ni conoce al tutor</td></tr>
+    <tr><td class="n">SRV-04 Casos</td><td>Crea, asigna, deriva y cierra; estados y plazos</td><td>No decide cuándo reevaluar</td></tr>
+    <tr><td class="n">SRV-05 Intervenciones</td><td>Atenciones y acuerdos (cifrado AES-256-GCM)</td><td>No cambia el estado del caso: publica un evento</td></tr>
+    <tr><td class="n">SRV-06 Notificaciones</td><td>Bandeja interna y correo a partir de eventos</td><td>No modifica el proceso</td></tr>
+    <tr><td class="n">SRV-07 Reportes</td><td>Indicadores consolidados (proyección de lectura)</td><td>Nunca escribe en datos ajenos</td></tr>
+    <tr><td class="n">SRV-08 Identidad y Auditoría</td><td>Login, tokens de usuario y de servicio, roles, bitácora</td><td>La autorización por objeto la decide cada servicio</td></tr>
+  </table>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B2. El orquestador (ORQ)</h2><span class="pill">services/orq · :4109</span></div>
+  <p class="lead">El ORQ es el <b>director del proceso P-01</b>. No guarda datos de negocio propios: decide el siguiente paso, llama a los servicios en orden y vigila los plazos.</p>
+  <div class="dos">
+    <div>
+      <h3 style="margin-top:4px">Qué hace</h3>
+      <ul style="margin:0 0 8px;padding-left:16px;font-size:9.6pt">
+        <li>Escucha <code>lote.procesado</code> y crea <b>una instancia por estudiante</b>.</li>
+        <li>Ejecuta en orden C-01 (estudiante) → C-02 (indicadores) → C-03 (riesgo) → C-04 (caso).</li>
+        <li>Guarda el estado de cada instancia en su base: si algo falla, sabe dónde quedó.</li>
+        <li>Controla los temporizadores: plazo de primera atención (RN-08), vencimiento (RN-10) y revisión quincenal (RN-09).</li>
+        <li>Aplica la compensación E-03 y reintenta lo que quedó en espera.</li>
+        <li>Recibe <code>intervencion.registrada</code> y pasa el caso a En atención.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:4px">Qué no hace</h3>
+      <ul style="margin:0 0 8px;padding-left:16px;font-size:9.6pt">
+        <li>No calcula el riesgo (eso es SRV-03).</li>
+        <li>No guarda casos ni atenciones (SRV-04, SRV-05).</li>
+        <li>No envía avisos (SRV-06 los envía a partir de eventos).</li>
+        <li>No es un servicio de negocio: es infraestructura de coordinación.</li>
+      </ul>
+      <div class="caja tecnico"><h4>Identificador</h4>Cada instancia lleva el Correlation ID <code>&lt;id del lote&gt;.&lt;código&gt;</code>. Buscar el prefijo muestra todo el lote; el ID completo, un estudiante.</div>
+    </div>
+  </div>
+  <h3>Estados de una instancia</h3>
+  <svg viewBox="0 0 720 210" width="100%" style="display:block">
+    <defs><marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#14325c"/></marker></defs>
+    <g font-size="9.5" font-weight="600" text-anchor="middle">
+      <rect x="10" y="80" width="96" height="34" rx="17" fill="#14325c"/><text x="58" y="101" fill="#fff">INICIADA</text>
+      <rect x="150" y="10" width="130" height="34" rx="6" fill="#fdf3e2" stroke="#a86400"/><text x="215" y="31">EN_ESPERA_DATOS</text>
+      <rect x="150" y="80" width="130" height="34" rx="6" fill="#e3ecf6" stroke="#1d4a85"/><text x="215" y="101">ESPERANDO_ATENCION</text>
+      <rect x="150" y="150" width="130" height="34" rx="6" fill="#fbeceb" stroke="#b3261e"/><text x="215" y="171">PENDIENTE_ASIGNACION</text>
+      <rect x="330" y="80" width="130" height="34" rx="6" fill="#fbeceb" stroke="#b3261e"/><text x="395" y="101">PLAZO_VENCIDO</text>
+      <rect x="330" y="10" width="140" height="34" rx="6" fill="#e7f4ed" stroke="#1f7a4d"/><text x="400" y="31">REVISION_PROGRAMADA</text>
+      <rect x="520" y="10" width="190" height="30" rx="15" fill="#eef1f5" stroke="#5d6b7c"/><text x="615" y="29">FINALIZADA_CERRADO</text>
+      <rect x="520" y="80" width="190" height="30" rx="15" fill="#eef1f5" stroke="#5d6b7c"/><text x="615" y="99">FINALIZADA_ESCALADO</text>
+      <rect x="520" y="150" width="190" height="44" rx="15" fill="#eef1f5" stroke="#5d6b7c"/><text x="615" y="168">FINALIZADA_SIN_CASO</text><text x="615" y="182" font-weight="400" font-size="8.5">· NO_APLICA · CASO_EXISTENTE</text>
+    </g>
+    <g stroke="#14325c" stroke-width="1.4" fill="none" marker-end="url(#f2)">
+      <line x1="106" y1="90" x2="148" y2="32"/><line x1="106" y1="97" x2="148" y2="97"/><line x1="106" y1="104" x2="148" y2="162"/>
+      <path d="M58 114 Q 60 200 518 176"/>
+      <line x1="215" y1="44" x2="215" y2="78" stroke-dasharray="4 3"/>
+      <line x1="215" y1="150" x2="215" y2="116" stroke-dasharray="4 3"/>
+      <line x1="280" y1="97" x2="328" y2="97"/>
+      <line x1="280" y1="88" x2="330" y2="35"/>
+      <line x1="460" y1="97" x2="518" y2="95"/>
+      <line x1="470" y1="25" x2="518" y2="25"/>
+      <path d="M440 44 Q 490 70 520 88"/>
+    </g>
+    <g font-size="8.5" fill="#5d6b7c">
+      <text x="222" y="62">reintento</text><text x="222" y="136">al recuperarse</text>
+      <text x="280" y="128">vence RN-10</text><text x="312" y="72">atención</text>
+      <text x="466" y="114">+24 h</text><text x="476" y="20">2 sin riesgo</text>
+      <text x="240" y="200">bajo / sin riesgo / sin tutor / ya tenía caso</text>
+    </g>
+  </svg>
+  <div class="caja detalle"><h4>Estado de la instancia ≠ estado del caso</h4>La instancia vive en el ORQ y dice <b>en qué paso del proceso</b> está un estudiante. El caso vive en SRV-04 y dice <b>qué ve la gente</b> (Sin atender, En atención…). Por eso se llama <code>REVISION_PROGRAMADA</code> y no <code>EN_SEGUIMIENTO</code>.</div>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B3. Por qué se hizo así</h2><span class="pill">Decisiones (ADR)</span></div>
+  <h3>Orquestación + coreografía (coordinación híbrida)</h3>
+  <div class="dos">
+    <div class="caja detalle"><h4>Orquestación para el camino principal</h4>Evaluar y abrir un caso es una secuencia con orden, plazos y compensación. Un solo responsable (el ORQ) hace visible el estado y simplifica los errores: se sabe exactamente en qué paso quedó cada estudiante.</div>
+    <div class="caja ojo"><h4>Coreografía para lo demás</h4>Avisos, reportes y auditoría reaccionan a eventos. Si notificaciones se cae, el proceso no se detiene: los eventos esperan en el BUS. Agregar un consumidor nuevo no toca a los demás.</div>
+  </div>
+  <h3>Diseño objetivo vs. prototipo</h3>
+  <table>
+    <tr><th>Diseño APF3</th><th>Prototipo</th><th>Por qué</th></tr>
+    <tr><td class="n">Flowable (motor BPMN)</td><td>ORQ ligero en código</td><td>Se conserva lo esencial (estado persistente, temporizadores, compensación, reintentos) sin un servidor Java de 1 GB.</td></tr>
+    <tr><td class="n">RabbitMQ</td><td>BUS ligero</td><td>Colas por consumidor, entrega al menos una vez, reintentos 1-5-15-30-60 y DLQ, visibles y explicables.</td></tr>
+    <tr><td class="n">Keycloak (OIDC, RS256, MFA)</td><td>SRV-08 con JWT HS256</td><td>Login, roles, tokens de servicio con alcances, scrypt y bloqueo; sin infraestructura extra.</td></tr>
+    <tr><td class="n">PostgreSQL por esquema</td><td>SQLite por servicio</td><td>Cada servicio sigue siendo dueño de su base; incluido en Node 22.</td></tr>
+    <tr><td class="n">Loki, Prometheus, Grafana, Jaeger</td><td>OBS + Centro de control</td><td>Logs JSON con Correlation ID, métricas 4xx/5xx/p95 y trazabilidad.</td></tr>
+    <tr><td class="n">Cubicol / SMTP</td><td>CSV + adaptador; correo mock</td><td>Externos simulados y declarados; el formato está aislado en un adaptador.</td></tr>
+    <tr><td class="n">Semanas reales</td><td>Reloj simulado del ORQ</td><td>Demostrar plazos de días en minutos.</td></tr>
+  </table>
+  <div class="dos">
+    <div class="caja tecnico"><h4>Node.js 22 sin dependencias</h4>Cero instalación y cero librerías de terceros. El código de reintentos, circuito y outbox queda a la vista: en la sustentación se explica, no se atribuye a una librería.</div>
+    <div class="caja tecnico"><h4>Un solo servicio en Render, 11 servidores dentro</h4>El plan gratuito no permite red privada entre servicios y limita a 512 MB. Los 11 componentes corren en un proceso, pero cada uno con su puerto y su base, y solo se hablan por HTTP. <code>npm run start:separado</code> los lanza como procesos independientes.</div>
+  </div>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B4. Recorrido de una carga</h2><span class="pill">Del clic al aviso</span></div>
+  <p class="lead">Lo que pasa cuando el docente presiona “Enviar datos del periodo”. Todo queda unido por el mismo Correlation ID.</p>
+  <ol class="secuencia">
+    <li><span class="chip sync">Portal → Gateway</span> <code>POST /api/v1/academico/lotes</code>. El gateway valida el JWT y el rol DOCENTE, genera el Correlation ID <code>c-xxxx-xxxx-xxxx</code>.</li>
+    <li><span class="chip sync">Gateway → SRV-02</span> SRV-02 valida cada fila y consulta a SRV-01 que los estudiantes sean de la sección. Más de 5 % de errores → 422 con detalle.</li>
+    <li><span class="chip evt">SRV-02 → BUS</span> Guarda el lote y el evento <code>lote.procesado</code> en la <b>misma transacción</b> (outbox) y lo publica.</li>
+    <li><span class="chip evt">BUS → ORQ, SRV-07, SRV-08</span> Cada consumidor tiene su cola. Si uno falla, solo se reintenta su entrega.</li>
+    <li><span class="chip sync">ORQ → SRV-01</span> C-01: matrícula vigente y tutor (RN-01). Sin tutor → <code>FINALIZADA_NO_APLICA</code>.</li>
+    <li><span class="chip sync">ORQ → SRV-02</span> C-02: indicadores. Fecha de corte de más de 7 días → <code>EN_ESPERA_DATOS</code> (RN-02).</li>
+    <li><span class="chip sync">ORQ → SRV-03</span> C-03: evalúa el riesgo. Idempotente: misma evaluación con los mismos datos. Publica <code>alerta.generada</code>.</li>
+    <li><span class="chip sync">ORQ → SRV-04</span> C-04: crea el caso con <code>Idempotency-Key = alertaId</code>, responsable y plazo. Índice único: un caso abierto por estudiante (RN-07).</li>
+    <li><span class="chip evt">SRV-04 → BUS → SRV-06, 07, 08</span> <code>caso.asignado</code>: aviso al tutor, indicadores y bitácora.</li>
+    <li><span class="chip sync">Tutor → Gateway → SRV-05</span> C-06: registra la atención (Idempotency-Key del formulario). SRV-05 verifica con SRV-04 que el caso es de su sección.</li>
+    <li><span class="chip evt">SRV-05 → BUS → ORQ</span> <code>intervencion.registrada</code>. El ORQ pasa el caso a En atención y programa la revisión de 15 días.</li>
+  </ol>
+  <div class="caja consejo"><h4>Para verlo en vivo</h4>Administración → Centro de control en una pestaña; en otra, Docente → Llenar con datos de ejemplo → Enviar. Luego Trazabilidad con el Correlation ID que muestra la Vista técnica.</div>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B5. Contratos y eventos</h2></div>
+  <table>
+    <tr><th>Id</th><th>Quién → a quién</th><th>Operación</th><th>Timeout</th><th>Reintentos</th><th>Idempotencia</th></tr>
+    <tr><td class="n">C-01</td><td>ORQ → SRV-01</td><td><code>GET /estudiantes/{codigo}</code></td><td>3 s</td><td>3 (2-4-8 s)</td><td>GET</td></tr>
+    <tr><td class="n">C-02</td><td>ORQ → SRV-02</td><td><code>GET /academico/indicadores</code></td><td>5 s</td><td>3</td><td>GET</td></tr>
+    <tr><td class="n">C-03</td><td>ORQ → SRV-03</td><td><code>POST /riesgo/evaluaciones</code></td><td>5 s</td><td>2</td><td>evaluacionId (código + periodo + fecha + huella)</td></tr>
+    <tr><td class="n">C-04</td><td>ORQ → SRV-04</td><td><code>POST /casos</code></td><td>3 s</td><td>3</td><td>Idempotency-Key = alertaId + índice único</td></tr>
+    <tr><td class="n">C-05</td><td>SRV-04 → BUS</td><td>evento <code>caso.asignado</code></td><td>—</td><td>BUS 1-5-15-30-60</td><td>eventoId</td></tr>
+    <tr><td class="n">C-06</td><td>Tutor → Gateway → SRV-05</td><td><code>POST /casos/{id}/intervenciones</code></td><td>5 s</td><td>ninguno automático</td><td>Idempotency-Key del formulario</td></tr>
+  </table>
+  <p style="font-size:9.3pt">Errores en formato RFC 9457 (<code>application/problem+json</code>) con <code>correlationId</code>. Solo se reintentan timeout, 503, 429 y errores de conexión; nunca 400, 401, 403, 409 o 422.</p>
+  <table>
+    <tr><th>Evento</th><th>Publica</th><th>Consumen</th></tr>
+    <tr><td class="n">lote.procesado</td><td>SRV-02</td><td>ORQ, SRV-07, SRV-08</td></tr>
+    <tr><td class="n">alerta.generada</td><td>SRV-03</td><td>SRV-07, SRV-08</td></tr>
+    <tr><td class="n">caso.asignado</td><td>SRV-04</td><td>SRV-06, SRV-07, SRV-08</td></tr>
+    <tr><td class="n">intervencion.registrada</td><td>SRV-05</td><td>ORQ, SRV-07, SRV-08</td></tr>
+    <tr><td class="n">recordatorio.plazo</td><td>ORQ</td><td>SRV-06, SRV-07, SRV-08</td></tr>
+    <tr><td class="n">caso.escalado / caso.cerrado</td><td>SRV-04</td><td>ORQ, SRV-06, SRV-07, SRV-08</td></tr>
+    <tr><td class="n">asignacion.pendiente</td><td>ORQ</td><td>SRV-06, SRV-07, SRV-08</td></tr>
+    <tr><td class="n">notificacion.fallida</td><td>SRV-06</td><td>SRV-08</td></tr>
+  </table>
+  <div class="caja tecnico"><h4>Sobre común de los eventos</h4><code>eventoId</code>, <code>tipo</code>, <code>version</code>, <code>ocurridoEn</code>, <code>correlationId</code> y <code>datos</code>. El <code>eventoId</code> permite a cada consumidor ignorar duplicados.</div>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B6. Confiabilidad y seguridad</h2></div>
+  <table>
+    <tr><th>Patrón</th><th>Dónde</th><th>Para qué</th></tr>
+    <tr><td class="n">Timeout + reintento con backoff</td><td><code>shared/cliente.js</code></td><td>Espera 2 s × 2<sup>n-1</sup> + azar(0-1 s). Evita que todos reintenten a la vez.</td></tr>
+    <tr><td class="n">Interruptor de circuito</td><td><code>shared/cliente.js</code></td><td>5 fallos seguidos → abierto 60 s → semiabierto. No insiste contra un servicio caído.</td></tr>
+    <tr><td class="n">Idempotency-Key</td><td>C-04, C-06</td><td>Repetir la misma solicitud devuelve la respuesta original, sin duplicar.</td></tr>
+    <tr><td class="n">Índice único</td><td>SRV-04</td><td>Un caso abierto por estudiante (RN-07), aunque lleguen dos alertas.</td></tr>
+    <tr><td class="n">Outbox</td><td><code>shared/outbox.js</code></td><td>El evento se guarda con el dato en la misma transacción; si el BUS está caído, sale después.</td></tr>
+    <tr><td class="n">Consumidor idempotente</td><td><code>shared/consumidor.js</code></td><td>Registra los eventoId procesados; un duplicado no tiene efecto.</td></tr>
+    <tr><td class="n">DLQ</td><td>BUS</td><td>Tras 5 reintentos el mensaje va a la cola de fallidos; se reenvía a mano.</td></tr>
+    <tr><td class="n">Compensación</td><td>ORQ</td><td>Si SRV-04 cae, el caso queda pendiente de asignar y se avisa a dirección (E-03).</td></tr>
+    <tr><td class="n">Concurrencia optimista</td><td>SRV-04</td><td><code>If-Match</code> con la versión; si alguien cambió el caso antes, responde 409.</td></tr>
+  </table>
+  <h3>Seguridad en dos niveles</h3>
+  <div class="dos">
+    <div class="caja detalle"><h4>Nivel 1 · Gateway</h4>JWT obligatorio, <b>rol por ruta</b> (por ejemplo, solo DOCENTE carga lotes), límite de solicitudes por IP y usuario, cuerpo de máximo 2 MB.</div>
+    <div class="caja detalle"><h4>Nivel 2 · Cada servicio</h4><b>Autorización por objeto</b>: un tutor solo ve y atiende casos de su sección; administración no ve datos de estudiantes.</div>
+  </div>
+  <ul style="font-size:9.5pt;margin:4px 0 8px;padding-left:16px">
+    <li>Contraseñas con <b>scrypt</b>; bloqueo tras 5 intentos fallidos por usuario e IP.</li>
+    <li>Tokens de servicio (client credentials) con <b>alcances mínimos</b> para las llamadas entre servicios.</li>
+    <li>Descripción de las atenciones cifrada con <b>AES-256-GCM</b> en SRV-05.</li>
+    <li>Bitácora de solo agregado: triggers de la base impiden modificar o borrar.</li>
+    <li>Token del usuario solo en memoria del navegador; secretos por variables de entorno, nunca en el código.</li>
+    <li>Logs técnicos con códigos, no con nombres.</li>
+  </ul>
+  <div class="caja tecnico"><h4>Correlation ID</h4>Lo genera el gateway (o el ORQ en los temporizadores), viaja en HTTP y en los eventos, se guarda en la bitácora y se devuelve en cada respuesta y error. OBS reúne los logs de los 11 componentes para reconstruir cualquier operación.</div>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B7. Escenarios de error</h2></div>
+  <table>
+    <tr><th>Id</th><th>Qué falla</th><th>Qué hace el sistema</th><th>Cómo demostrarlo</th></tr>
+    <tr><td class="n">E-01</td><td>SRV-02 no responde</td><td>Reintentos 2-4-8 s, circuito, instancia en espera; reanuda sola (30 s en demo)</td><td>Falla “Fuente académica caída” + cargar datos; luego “Reintentar ahora”</td></tr>
+    <tr><td class="n">E-02</td><td>Lote con errores</td><td>Rechazo con detalle por fila si &gt; 5 %; si no, acepta las válidas</td><td>Subir <code>lote_con_errores_E-02.csv</code></td></tr>
+    <tr><td class="n">E-03</td><td>SRV-04 caído al crear caso</td><td>Compensación: pendiente de asignar + aviso a dirección; reintenta</td><td>Falla “Servicio de casos caído” + cargar datos</td></tr>
+    <tr><td class="n">E-04</td><td>Notificación no entregada</td><td>Reintentos del BUS, DLQ; el aviso queda en la bandeja</td><td>“Notificaciones caídas” o “Correo caído”; luego “Reenviar DLQ”</td></tr>
+    <tr><td class="n">E-05</td><td>Tutor no atiende a tiempo</td><td>Recordatorio + aviso a dirección; +24 h deriva</td><td>Reloj +4 días y luego +1 día</td></tr>
+    <tr><td class="n">E-06</td><td>Se pierde la respuesta de C-04</td><td>Reintenta con la misma Idempotency-Key; no duplica</td><td>Falla “Respuesta perdida” + cargar datos; ver WARN en Trazabilidad</td></tr>
+    <tr><td class="n">E-07</td><td>BUS caído</td><td>Eventos esperan en la outbox de cada servicio</td><td>Falla “Mensajería caída” + cargar datos; desactivar</td></tr>
+    <tr><td class="n">E-08</td><td>Reinicio del ORQ</td><td>Diseño: retomar desde el último paso</td><td><b>Aún no demostrable</b>: las bases se recrean al arrancar</td></tr>
+  </table>
+  <h3>Pruebas automáticas</h3>
+  <p><code>npm test</code> ejecuta 11 pruebas de extremo a extremo (~25 s): flujo exitoso, validación (422, 400, 401, 403, 409), fallas E-01, E-03, E-04, E-05, E-06, E-07 y trazabilidad de 9 componentes por Correlation ID.</p>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B8. Operación</h2></div>
+  <h3>Ejecutar en una PC (Node.js 22.13 o superior)</h3>
+<pre><span class="c"># dentro de la carpeta prototipo</span>
+npm start                 <span class="c"># todo en un proceso → http://localhost:3000</span>
+npm run start:separado    <span class="c"># cada componente en su propio proceso</span>
+npm test                  <span class="c"># 11 pruebas de extremo a extremo</span>
+npm run tunel             <span class="c"># compartir por Internet (Windows), ver abajo</span></pre>
+  <p>Al arrancar, las bases se recrean y la semilla carga los datos iniciales <b>pasando por el flujo real</b>: 3.° B y 3.° C, 5 casos, uno atendido y uno derivado. Busque la línea <code>[semilla] Datos de demostración cargados…</code>.</p>
+
+  <h3>Compartir por túnel (Cloudflare)</h3>
+  <div class="dos">
+    <div>
+<pre><span class="c"># forma rápida: abre el portal y el túnel</span>
+npm run tunel
+
+<span class="c"># forma manual · ventana 1</span>
+$env:DEMO_PASSWORD="UnaClaveDelGrupo"
+npm start
+<span class="c"># ventana 2</span>
+cloudflared tunnel --url http://localhost:3000</pre>
+    </div>
+    <div>
+      <ul style="font-size:9.3pt;margin:4px 0;padding-left:16px">
+        <li>El enlace es <code>https://….trycloudflare.com</code> y cambia cada vez.</li>
+        <li>Defina <code>DEMO_PASSWORD</code> antes: sin ella, el ingreso muestra la contraseña por defecto.</li>
+        <li>Mantenga ambas ventanas abiertas y la PC sin suspender.</li>
+        <li>Si “cloudflared no se reconoce”, recargue el PATH o reinicie VS Code.</li>
+        <li>Detalle: <code>contexto/08_ejecucion_por_tunel.md</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Publicar en Render (enlace fijo)</h3>
+  <p>New → Blueprint → repositorio. <code>render.yaml</code> crea el servicio <code>soa-grupo6-p01</code> con raíz <code>prototipo</code>. Escriba <code>DEMO_PASSWORD</code> en Environment (obligatoria). Abra la URL 2 a 3 minutos antes de exponer: el plan gratuito se duerme tras 15 minutos.</p>
+
+  <h3>Variables de entorno</h3>
+  <table>
+    <tr><th>Variable</th><th>Para qué</th></tr>
+    <tr><td class="n">DEMO_PASSWORD</td><td>Contraseña de los usuarios de prueba. Obligatoria en Render.</td></tr>
+    <tr><td class="n">JWT_SECRET, SERVICE_CLIENT_SECRET, DATA_KEY</td><td>Firma de tokens, credencial de servicios y clave de cifrado. Si faltan, se generan al azar.</td></tr>
+    <tr><td class="n">PORT</td><td>Puerto público del gateway (3000).</td></tr>
+    <tr><td class="n">SEMILLA=0</td><td>Arrancar sin datos iniciales.</td></tr>
+    <tr><td class="n">ESCALA_TIEMPO</td><td>Acelera timeouts y reintentos (las pruebas usan 0.05).</td></tr>
+  </table>
+
+  <h3>Dónde está cada cosa</h3>
+<pre>prototipo/
+├─ start.js            arranque, reinicio de datos, modo único o separado
+├─ semilla.js          datos iniciales por el flujo real
+├─ config/             puertos (servicios.js) y tiempos de la Tabla 20 (tiempos.js)
+├─ shared/             mini-framework HTTP, cliente con reintentos y circuito, JWT, outbox, logs
+├─ services/           gateway, srv01…srv08, orq, bus, obs
+├─ public/             portal web (index.html, app.js, styles.css)
+├─ datos/              CSV con errores para E-02
+├─ test/e2e.test.js    pruebas
+└─ compartir_tunel.ps1 túnel de Cloudflare</pre>
+</section>
+
+<section class="salto tec">
+  <div class="sec tec"><h2>B9. Límites del prototipo</h2></div>
+  <p class="lead">Lo que se declara en el informe para no presentar una simulación como integración real.</p>
+  <div class="dos">
+    <div class="caja ojo"><h4>Simulado</h4><ul>
+      <li>Datos de estudiantes ficticios.</li>
+      <li>Cubicol: reemplazado por archivos CSV.</li>
+      <li>Correo: adaptador mock, no envía correos.</li>
+      <li>Reloj del proceso adelantable.</li>
+      <li>Calendario escolar con fechas referenciales.</li>
+      <li>“Ver como”, “Vista técnica” y “Reiniciar datos” son ayudas de demostración.</li>
+    </ul></div>
+    <div class="caja detalle"><h4>Pendiente</h4><ul>
+      <li>E-08: retomar instancias tras reiniciar el ORQ.</li>
+      <li>Reasignar el responsable de un caso y asignar tutor a un estudiante sin tutor.</li>
+      <li>Anular una atención (<code>intervencion.anulada</code>).</li>
+      <li>Contratos OpenAPI y AsyncAPI.</li>
+      <li>Mínimo de días dictados antes de aplicar RN-03 (por validar con tutoría).</li>
+    </ul></div>
+  </div>
+  <div class="caja tecnico"><h4>Más información</h4><code>prototipo/README.md</code> (guía de ejecución), <code>contexto/04_decisiones_prototipo.md</code> (decisiones y diferencias con el APF3) y <code>contexto/03_diseno_apf3.md</code> (diseño de referencia).</div>
+</section>
+
+</body></html>

@@ -14,6 +14,9 @@ Carpeta de contexto del **Proyecto Final de Arquitectura Orientada al Servicio (
 | `04_decisiones_prototipo.md` | Decisiones técnicas del prototipo (ADR), qué está implementado / simulado / futuro y **diferencias con el APF3** que hay que reflejar en el informe | Cada decisión nueva |
 | `05_estado_y_plan.md` | Estado actual, backlog priorizado y cronograma hasta la entrega | Al cerrar cada sesión de trabajo |
 | `06_bitacora.md` | Registro cronológico de cambios | Siempre |
+| `07_auditoria_portal_2026-11-29.md` | Auditoría del portal con agentes y cambios derivados | Si se repite la auditoría |
+| `08_ejecucion_por_tunel.md` | Cómo compartir el prototipo por túnel (`npm run tunel`), comandos, pautas y problemas vistos | Si cambia el procedimiento |
+| `manual/` | Manual de usuario y técnico (PDF) con capturas anotadas, y su fuente HTML | Si cambia el portal |
 | `agentes/` | Prompts de agentes auditores reutilizables (rúbrica, coherencia, código/seguridad) | Si se ajusta el criterio de auditoría |
 
 El código está en `../prototipo/` (su `README.md` es la guía de instalación y ejecución).

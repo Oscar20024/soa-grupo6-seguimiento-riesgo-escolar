@@ -35,6 +35,28 @@ Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env star
 | `director01` | DIRECTIVO | Indicadores, todos los casos, instancias, auditoría |
 | `admin01` | ADMIN | Escenarios de error, trazabilidad, monitoreo, reloj simulado |
 
+### 2.1 Compartir la ejecución local por túnel (Cloudflare Quick Tunnel)
+
+Sirve para que otros prueben el portal desde su navegador mientras corre en una PC del grupo. No requiere cuenta ni abrir puertos.
+
+**Forma rápida (Windows):** `npm run tunel` (script `compartir_tunel.ps1`: instala cloudflared si falta, abre el portal en otra ventana con contraseña propia y muestra el enlace). Detalle y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
+
+Forma manual:
+
+1. Instalar una sola vez (PowerShell): `winget install --id Cloudflare.cloudflared`. Cerrar y abrir PowerShell.
+2. Ventana 1, con una contraseña propia **antes** de compartir (así el login no muestra la ayuda con la contraseña por defecto):
+   ```powershell
+   cd prototipo
+   $env:DEMO_PASSWORD="UnaClaveDelGrupo"
+   npm start
+   ```
+3. Ventana 2: `cloudflared tunnel --url http://localhost:3000`. Copiar la dirección `https://<palabras-al-azar>.trycloudflare.com` que aparece en el recuadro y compartirla junto con los usuarios y la contraseña.
+4. Mantener ambas ventanas abiertas y la PC encendida y sin suspender. Al cerrar la ventana 2 el enlace deja de funcionar; cada vez que se vuelve a ejecutar, el enlace **cambia**.
+
+Si PowerShell dice que `cloudflared` no se reconoce justo después de instalarlo (pasa en la terminal de VS Code), recargar la ruta: `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`, o reiniciar VS Code.
+
+Notas: si existe `%USERPROFILE%\.cloudflared\config.yaml`, renombrarlo temporalmente (los túneles rápidos no funcionan con ese archivo). Cualquier usuario con sesión puede pulsar “↺ Reiniciar datos”, que afecta a todos los que estén probando. El límite de intentos de inicio de sesión usa la IP de `X-Forwarded-For`, que el túnel envía. Para un enlace fijo, usar Render (sección 3).
+
 ## 3. Despliegue en Render (plan gratuito)
 
 1. Subir el repositorio completo a GitHub (la raíz contiene `render.yaml`, `prototipo/` y `contexto/`). Sin `.env`.

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@page { size: A4; margin: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Fira Sans", sans-serif; }
+.p { width: 210mm; height: 297mm; background: #14325c; color: #fff; position: relative; overflow: hidden; }
+.alas { position: absolute; right: -30mm; top: 36mm; opacity: .95; }
+.franja { position: absolute; left: 0; right: 0; top: 0; height: 7mm; background: #b38b3a; }
+.cont { position: absolute; left: 20mm; right: 20mm; top: 120mm; }
+.inst { font-size: 11pt; color: #c9d6e8; margin-bottom: 8mm; }
+h1 { font-size: 34pt; line-height: 1.05; margin: 0 0 6mm; font-weight: 700; }
+.sub { font-size: 13pt; color: #e3ecf6; max-width: 150mm; line-height: 1.4; }
+.dos { display: flex; gap: 6mm; margin-top: 12mm; }
+.dos div { flex: 1; border-top: 3px solid #b38b3a; padding-top: 3mm; font-size: 10pt; color: #e3ecf6; line-height: 1.4; }
+.dos b { display: block; font-size: 12pt; color: #fff; margin-bottom: 1mm; }
+.pie { position: absolute; left: 20mm; right: 20mm; bottom: 16mm; font-size: 9pt; color: #9fb3cc; line-height: 1.5; display: flex; justify-content: space-between; gap: 10mm; }
+.pie b { color: #fff; font-weight: 600; }
+</style></head>
+<body><div class="p">
+  <div class="franja"></div>
+  <svg class="alas" width="170mm" height="80mm" viewBox="0 0 44 22"><path d="M22 2 L0 15 L6 15 L22 6.5 L38 15 L44 15 Z" fill="#b38b3a"/><path d="M22 10.5 L6 21 L11.5 21 L22 14.5 L32.5 21 L38 21 Z" fill="#e3ecf6" opacity=".9"/></svg>
+  <div class="cont">
+    <div class="inst">I.E. Mayor FAP René García Castellano · Ica · 2026</div>
+    <h1>Manual del sistema de seguimiento de estudiantes en riesgo</h1>
+    <p class="sub">Cómo se usa cada pantalla, qué hace cada botón y cómo está construido por dentro el prototipo del proceso P-01.</p>
+    <div class="dos">
+      <div><b>Parte A · Uso del portal</b>Para docentes, tutores, orientación, equipo directivo y administración.</div>
+      <div><b>Parte B · Guía técnica</b>Para el equipo de ingeniería: arquitectura, orquestador, decisiones, errores y operación.</div>
+    </div>
+  </div>
+  <div class="pie">
+    <div><b>Arquitectura Orientada al Servicio</b> · Proyecto Final · Grupo 6<br>Bustamante Pillaca Mayra Carolina · Gutierrez Rojas Oscar Antonio · Ramirez Gutierrez Diego Kevin</div>
+    <div style="text-align:right">Prototipo v0.3 del portal<br>29 de noviembre de 2026<br>Datos de estudiantes ficticios</div>
+  </div>
+</div></body></html>
