@@ -30,6 +30,8 @@ async function iniciar(puerto) {
     if (correlationId) r = r.filter((l) => l.correlationId && l.correlationId.startsWith(correlationId));
     if (servicio) r = r.filter((l) => l.servicio === servicio);
     if (nivel) r = r.filter((l) => l.nivel === nivel);
+    // ultimosMs: solo los registros recientes (el centro de control pide el último minuto y no todo el búfer)
+    if (Number(ctx.query.ultimosMs) > 0) { const desde = new Date(Date.now() - Number(ctx.query.ultimosMs)).toISOString(); r = r.filter((l) => l.ts >= desde); }
     r = [...r].sort((a, b) => a.ts.localeCompare(b.ts));
     return { body: correlationId ? r.slice(0, lim) : r.slice(-lim) };
   });

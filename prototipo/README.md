@@ -19,7 +19,7 @@ Prototipo **ejecutable** del flujo principal del proceso P-01 diseñado en APF1�
 cd prototipo
 npm start                 # modo único (igual que en Render) → http://localhost:3000 (con datos de demostración)
 npm run start:separado    # cada componente en su propio proceso del sistema operativo (funciona en Windows, macOS y Linux)
-npm test                  # 11 pruebas de extremo a extremo (≈ 25 s)
+npm test                  # 15 pruebas de extremo a extremo (≈ 25 s)
 npm run tunel             # Windows: comparte el portal por Internet (sección 2.1)
 ```
 
@@ -32,8 +32,8 @@ Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env star
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
 | `docente01` | DOCENTE | Registrar los datos del periodo (tabla o CSV) y ver el resultado |
-| `tutor014` | TUTOR (3.° B, TUT‑014) | Mi sección, atender casos, derivar a orientación, avisos |
-| `tutor020` | TUTOR (3.° C, TUT‑020) | Ídem para 3.° C (sirve para probar la autorización por objeto) |
+| `tutor014` | TUTOR (3.° B, TUT‑014) **y DOCENTE** | Mi sección, atender casos, derivar a orientación, avisos. Con *Trabajar como → Docente* (menú lateral) registra datos del periodo sin volver a ingresar |
+| `tutor020` | TUTOR (3.° C, TUT‑020) **y DOCENTE** | Ídem para 3.° C (sirve para probar la autorización por objeto) |
 | `orienta01` | ORIENTACION | Casos derivados a orientación y atención especializada |
 | `director01` | DIRECTIVO | Panel institucional, todos los casos, derivar, avisos |
 | `admin01` | ADMIN | Centro de control (diagrama en vivo, fallas simuladas, reloj, DLQ), trazabilidad y auditoría; no ve datos de estudiantes |
@@ -95,14 +95,14 @@ Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 
 ## 5. Guion de demostración (≈ 8 min)
 
-El sistema arranca con **datos de demostración** generados por el flujo real (el botón **↺ Reiniciar datos**, abajo a la derecha, vuelve a este estado en unos segundos): 3.° B y 3.° C cargados, 5 casos, uno ya atendido por su tutor y otro derivado a orientación. **Ver como** (cabecera) cambia de perfil sin cerrar sesión; **Vista técnica** muestra los identificadores (servicios, contratos, Correlation ID) cuando el profesor los pida.
+El sistema arranca con **datos de demostración** generados por el flujo real (el botón **↺ Reiniciar** de la cabecera vuelve a este estado en unos segundos): 3.° B y 3.° C cargados, 5 casos, uno ya atendido por su tutor y otro derivado a orientación. **Ver como** (cabecera) cambia de perfil sin cerrar sesión; **Vista técnica** muestra los identificadores (servicios, contratos, Correlation ID) cuando el profesor los pida. El guion completo de la exposición, con tiempos y respuestas a preguntas, está en `contexto/10_guion_exposicion_web.md`.
 
 | Rol | Pantallas |
 |---|---|
 | Docente | Datos del periodo (registro y sus envíos anteriores) |
-| Tutor | Mi sección (casos por atender, fichas de colores de todos sus estudiantes) y Avisos |
-| Orientación | Casos derivados y Avisos |
-| Equipo directivo | Panel (embudo del proceso, casos por sección y situación, casos que requieren atención, últimos avisos), Casos y Avisos |
+| Tutor | Mi sección (casos por atender, fichas de colores de todos sus estudiantes) y Avisos. La ficha del caso muestra la **ruta del caso** (abierto → primera atención → seguimiento → cerrado) y se puede imprimir |
+| Orientación | Casos derivados (registrar atención y **cerrar el caso** con el resultado) y Avisos |
+| Equipo directivo | Panel (embudo del proceso, casos por sección y situación, casos que requieren atención, últimos avisos), Casos (con descarga para Excel), **Estudiantes** (directorio y asignación de tutor) y Avisos |
 | Administración | Centro de control (diagrama en vivo, indicadores técnicos, fallas simuladas, reloj), Trazabilidad y Auditoría |
 
 1. **Administración → Centro de control**, en una segunda pestaña o ventana que quede visible.
@@ -111,7 +111,7 @@ El sistema arranca con **datos de demostración** generados por el flujo real (e
 4. **Equipo directivo → Panel**: el embudo “del dato a la atención” (evaluados → con alerta → con caso → atendidos → derivados) muestra el proceso P-01 completo.
 5. **Orientación → Casos derivados**: el caso que la dirección derivó, con la atención especializada registrada.
 6. **Falla E-01**: Centro de control → *Fuente académica caída*. Docente, 3.° C → *Llenar con datos de ejemplo* → *Enviar*. La línea ORQ → SRV-02 se pone roja y el Panel avisa que hay estudiantes esperando datos. Desactivar la falla → *Reintentar ahora* → el proceso continúa.
-7. **Validación E-02**: Docente → *Subir archivo de Excel (CSV)* → `prototipo/datos/lote_con_errores_E-02.csv` → *Enviar*. El servidor rechaza la carga y explica cada fila.
+7. **Validación E-02**: Docente → *Subir archivo de Excel (CSV)* → `prototipo/datos/lote_con_errores_E-02.csv` (también en http://localhost:3000/ejemplos/lote_con_errores_E-02.csv) → *Enviar*. El servidor rechaza la carga y explica cada fila.
 8. **Plazos E-05 y trazabilidad**: Centro de control → *+4 días* → avisos de “Plazo de primera atención vencido”; *+1 día* → los casos sin atender se derivan solos. Con *Vista técnica* activa, clic en un Correlation ID → reconstrucción completa en *Trazabilidad*.
 
 ## 6. Pruebas automáticas (`npm test`)
@@ -122,6 +122,7 @@ El sistema arranca con **datos de demostración** generados por el flujo real (e
 | Validación de datos | PRUEBA 2 (lote con 3 de 4 filas inválidas → 422; intervención incompleta → 400) y 2b (401/403/409) |
 | Fallo o indisponibilidad | PRUEBA 3a (E‑01), 3b (E‑06), 3c (E‑03), 3d (E‑07), 3e (E‑04/DLQ) y E‑05 (RN‑10) |
 | Trazabilidad/auditoría | PRUEBA 4 (logs de 9 componentes + bitácora + historial por `correlationId`) |
+| Funciones agregadas el 02/12 | Orientación cierra un caso derivado; RN-01 asignar tutor y evaluar en el siguiente lote; renovación de sesión y coherencia SRV-07 ↔ SRV-04 |
 
 ## 7. Estructura
 

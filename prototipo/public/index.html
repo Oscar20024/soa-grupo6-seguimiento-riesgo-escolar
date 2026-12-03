@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seguimiento de estudiantes en riesgo · Prototipo SOA P-01</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='8' fill='%2314325c'/%3E%3Cpath d='M22 13 L5 23 L10 23 L22 16 L34 23 L39 23 Z' fill='%23b38b3a'/%3E%3Cpath d='M22 20 L10 28 L14 28 L22 23 L30 28 L34 28 Z' fill='%23e3ecf6'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
@@ -24,6 +24,7 @@
       <span id="demo" class="demo-ctl" hidden>
         <label title="Modo demostración: cambiar de perfil sin cerrar sesión">Ver como <select id="cambiar"></select></label>
         <label class="switch-cab" title="Muestra identificadores técnicos (servicios, contratos, Correlation ID) para la sustentación"><input type="checkbox" id="tecnico"> Vista técnica</label>
+        <button id="reiniciar" class="sec" title="Volver a los datos iniciales de demostración">↺ Reiniciar</button>
       </span>
       <span id="usuario" class="chip"></span>
       <button id="salir" class="sec" hidden>Salir</button>
@@ -36,7 +37,6 @@
     <section id="vista"></section>
   </main>
 
-  <button id="reiniciar" class="flotante" hidden title="Volver a los datos iniciales">↺ Reiniciar datos</button>
   <div id="confirmar-reinicio" class="popover" hidden role="dialog" aria-label="Reiniciar datos">
     <b>¿Volver a los datos iniciales?</b>
     <p>Se borran las cargas, atenciones y derivaciones hechas, se desactivan las fallas simuladas y la fecha del proceso vuelve a hoy.</p>

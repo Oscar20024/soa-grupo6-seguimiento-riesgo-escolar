@@ -1,6 +1,6 @@
 {
   "name": "soa-grupo6-seguimiento-riesgo-escolar",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Prototipo SOA del proceso P-01 (identificación, atención y seguimiento de estudiantes en riesgo escolar) - I.E. Mayor FAP René García Castellano - Grupo 6",
   "private": true,
   "main": "start.js",

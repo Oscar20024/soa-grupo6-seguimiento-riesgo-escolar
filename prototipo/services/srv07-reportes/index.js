@@ -17,6 +17,10 @@ async function iniciar(puerto) {
     CREATE TABLE contadores (tipo TEXT PRIMARY KEY, n INTEGER);
   `);
   const contar = db.prepare('INSERT INTO contadores VALUES (?,1) ON CONFLICT(tipo) DO UPDATE SET n = n + 1');
+  // Los eventos de un caso vienen de publicadores distintos (SRV-04 y SRV-05, cada uno con su outbox), así que
+  // intervencion.registrada puede llegar ANTES que caso.asignado. Si el caso aún no existe en la proyección se crea
+  // una fila mínima y caso.asignado la completa después sin pisar el estado ya conocido (hallazgo de la auditoría del 02/12).
+  const asegurarCaso = db.prepare('INSERT OR IGNORE INTO casos (casoId, estado) VALUES (?, ?)');
 
   registrarConsumidor(app, db, {
     '*': (ev) => {
@@ -28,16 +32,22 @@ async function iniciar(puerto) {
         case 'alerta.generada':
           db.prepare('INSERT OR IGNORE INTO alertas VALUES (?,?,?,?,?)').run(d.alertaId, d.codigoEstudiante, d.nivel, ev.ocurridoEn, ev.correlationId); break;
         case 'caso.asignado':
-          db.prepare("INSERT OR IGNORE INTO casos (casoId,codigo,seccion,nivel,responsableId,estado,asignadoEn,plazo,correlationId) VALUES (?,?,?,?,?,'ASIGNADO',?,?,?)")
+          db.prepare(`INSERT INTO casos (casoId,codigo,seccion,nivel,responsableId,estado,asignadoEn,plazo,correlationId) VALUES (?,?,?,?,?,'ASIGNADO',?,?,?)
+            ON CONFLICT(casoId) DO UPDATE SET codigo = excluded.codigo, seccion = excluded.seccion, nivel = excluded.nivel, responsableId = excluded.responsableId,
+              asignadoEn = excluded.asignadoEn, plazo = excluded.plazo, correlationId = excluded.correlationId`)
             .run(d.casoId, d.codigoEstudiante, d.seccion || null, d.nivel, d.responsableId, ev.ocurridoEn, d.plazo || null, ev.correlationId); break;
         case 'intervencion.registrada':
+          asegurarCaso.run(d.casoId, 'ASIGNADO');
           db.prepare("UPDATE casos SET primeraAtencionEn = COALESCE(primeraAtencionEn, ?), estado = CASE WHEN estado = 'ASIGNADO' THEN 'EN_ATENCION' ELSE estado END WHERE casoId = ?")
             .run(ev.ocurridoEn, d.casoId); break;
         case 'recordatorio.plazo':
+          asegurarCaso.run(d.casoId, 'ASIGNADO');
           db.prepare('UPDATE casos SET plazoVencido = 1 WHERE casoId = ? AND primeraAtencionEn IS NULL').run(d.casoId); break;
         case 'caso.escalado':
+          asegurarCaso.run(d.casoId, 'ESCALADO');
           db.prepare("UPDATE casos SET estado = 'ESCALADO' WHERE casoId = ?").run(d.casoId); break;
         case 'caso.cerrado':
+          asegurarCaso.run(d.casoId, 'CERRADO');
           db.prepare("UPDATE casos SET estado = 'CERRADO' WHERE casoId = ?").run(d.casoId); break;
         default: break;
       }

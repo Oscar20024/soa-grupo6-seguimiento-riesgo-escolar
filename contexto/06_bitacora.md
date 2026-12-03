@@ -139,3 +139,15 @@ Pedido del equipo: “muchas opciones son de relleno; simplificado, visual y fun
   - `prototipo/README.md`: tabla de usuarios según el portal v0.3, 20 estudiantes en la semilla, `npm run tunel` y enlace al manual.
 - **Limpieza:** la carpeta `Claude outputs/` (8 capturas antiguas del portal v0.2, generadas por la app de Claude) estaba en el repositorio. Se agregó a `.gitignore` y se sale del repositorio con `git rm -r --cached "Claude outputs"`; las capturas vigentes están en `contexto/manual/fuente/img/`.
 - **Pendiente:** ver `05_estado_y_plan.md` (Render, contratos, evidencias, BPMN AS-IS, informe y presentación).
+
+## 2026-12-02 · Sesión 6 — Auditoría del portal y v0.4
+
+- **Auditoría** (contexto completo + código + recorrido con Playwright en escritorio y móvil + medición de latencias). Detalle en `09_auditoria_web_2026-12-02.md`.
+- **Defectos corregidos:** SRV-07 perdía la primera atención si los eventos llegaban desordenados (el Panel mostraba cifras distintas a Casos); la sesión caducaba a los 15 min sin renovarse; el botón “Reiniciar datos” tapaba contenido; el embudo contaba derivados como atendidos; doble punto y fechas UTC en la ficha.
+- **Huecos cerrados:** asignar tutor (pantalla Estudiantes de la dirección), cierre del caso derivado por orientación, ruta del caso, descarga para Excel e impresión de la ficha, Guion de demostración en el portal, estado “cargando”.
+- **Eficiencia:** el Centro de control pide solo el último minuto de logs (`ultimosMs`); p95 local < 5 ms en las rutas principales.
+- **Pruebas:** 3 nuevas (cierre por orientación, asignación de tutor y evaluación posterior, renovación de sesión + coherencia SRV-07/SRV-04). **14/14** en la PC del equipo.
+- **Documentación:** `10_guion_exposicion_web.md` (cómo exponer la web), decisiones 34–40, README raíz y del prototipo, `00`, `05`. Versión del paquete 0.2.0.
+- **Pendiente:** regenerar el manual PDF con el portal v0.4; commit y push (no se hizo en esta sesión).
+- 2026-12-02 · **Se quitó el botón Guion** y su panel lateral del portal (pedido del equipo). El guion de la exposición queda en `10_guion_exposicion_web.md`. Sin cambios en la API.
+- 2026-12-02 · **Varios roles por persona** (decisión 42): los tutores también son docentes y cambian de rol con “Trabajar como” sin volver a ingresar; `docente01` sigue siendo solo docente. `POST /auth/rol` en SRV-08 y gateway. Prueba nueva → **15/15**.

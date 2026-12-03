@@ -11,6 +11,8 @@ const nuevaClave = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.
 const fecha = (iso) => (iso ? new Date(iso).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '');
 const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString('es-PE', { hour12: false }) + '.' + String(new Date(iso).getMilliseconds()).padStart(3, '0') : '');
 const dia = (ymd) => (ymd ? new Date(`${String(ymd).slice(0, 10)}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }) : '');
+// Fecha de un instante (ISO con hora) en la zona del colegio; dia() es para fechas sin hora (AAAA-MM-DD)
+const diaDe = (iso) => (iso ? new Date(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' }) : '');
 const nombre = (codigo) => S.nombres[codigo] || codigo;
 const tec = (html) => (S.tecnico ? html : '');
 // Quita referencias técnicas (C-04, RN-09, E-03…) de los textos que ven los usuarios no técnicos
@@ -72,7 +74,7 @@ const MENU = {
   DOCENTE: [['Datos del periodo', 'lote']],
   TUTOR: [['Mi sección', 'inicio'], ['Avisos', 'bandeja']],
   ORIENTACION: [['Casos derivados', 'casos'], ['Avisos', 'bandeja']],
-  DIRECTIVO: [['Panel', 'panel'], ['Casos', 'casos'], ['Avisos', 'bandeja']],
+  DIRECTIVO: [['Panel', 'panel'], ['Casos', 'casos'], ['Estudiantes', 'estudiantes'], ['Avisos', 'bandeja']],
   ADMIN: [['Centro de control', 'control'], ['Trazabilidad', 'traza'], ['Auditoría', 'auditoria']],
 };
 const ROL = { DOCENTE: 'Docente', TUTOR: 'Tutoría', ORIENTACION: 'Orientación', DIRECTIVO: 'Equipo directivo', ADMIN: 'Administración' };
@@ -83,23 +85,51 @@ function pintarMenu() {
   const m = $('#menu');
   m.hidden = false;
   $('main').classList.remove('sin-menu');
-  m.innerHTML = `<div class="grupo">${ROL[S.user.rol]}</div><div class="quien">${esc(S.user.nombre && S.user.nombre !== ROL[S.user.rol] ? S.user.nombre : S.user.sub)}</div>`
+  // Persona con varios roles (p. ej. docente que también es tutor): elige con cuál trabaja, sin volver a ingresar
+  const roles = S.user.roles || [S.user.rol];
+  const selector = roles.length > 1 ? `<div class="roles" role="group" aria-label="Rol con el que trabaja"><span>Trabajar como</span>${roles.map((r) =>
+    `<button data-rol="${r}" aria-pressed="${r === S.user.rol}">${esc(rolCorto(r))}</button>`).join('')}</div>` : '';
+  m.innerHTML = `<div class="grupo">${ROL[S.user.rol]}</div><div class="quien">${esc(S.user.nombre && S.user.nombre !== ROL[S.user.rol] ? S.user.nombre : S.user.sub)}</div>${selector}`
     + MENU[S.user.rol].map(([t, v]) => `<button data-v="${v}">${t}${v === 'bandeja' ? ' <span class="contador" id="noLeidos" hidden></span>' : ''}</button>`).join('');
-  m.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ir(b.dataset.v)));
+  m.querySelectorAll('button[data-v]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.v)));
+  m.querySelectorAll('button[data-rol]').forEach((b) => b.addEventListener('click', () => cambiarRol(b.dataset.rol)));
+}
+const rolCorto = (r) => (r === 'TUTOR' && S.user.seccion ? `Tutor de ${SECCION(S.user.seccion)}` : ROL[r]);
+
+async function cambiarRol(rol) {
+  if (rol === S.user.rol) return;
+  clearInterval(S.timer);
+  const r = await api('POST', '/auth/rol', { body: { rol } });
+  if (!r.ok) return toast(errorTxt(r), true);
+  await aplicarSesion(r.data);
+  toast(`Ahora trabaja como ${rolCorto(rol).toLowerCase()}.`);
 }
 
 function ir(vista, arg) {
   S.vista = vista; S.arg = arg;
   clearInterval(S.timer); S.timer = null;
   $$('#menu button').forEach((b) => b.classList.toggle('activo', b.dataset.v === vista || (vista === 'caso' && ['casos', 'inicio'].includes(b.dataset.v))));
-  VISTAS[vista](arg);
+  // Estado "cargando": el CSS lo muestra solo si la vista tarda más de un instante (sin parpadeo en cargas rápidas)
+  const v = $('#vista');
+  v.setAttribute('aria-busy', 'true');
+  Promise.resolve(VISTAS[vista](arg)).catch((e) => toast(`No se pudo mostrar la pantalla: ${e.message}`, true))
+    .finally(() => { if (S.vista === vista) v.removeAttribute('aria-busy'); });
   if (REFRESCO[vista]) {
     S.timer = setInterval(() => { if (S.vista === vista && !document.hidden) VISTAS[vista](arg, true); }, REFRESCO[vista]);
   }
 }
 
+// Sesión deslizante: el token dura 15 min (sección 11.2); faltando 4 min se renueva sin interrumpir al usuario
+const venceEn = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 - Date.now(); } catch { return 0; } };
+async function renovarSesion() {
+  if (!S.token || venceEn(S.token) > 4 * 60_000) return;
+  const r = await api('POST', '/auth/renovar');
+  if (r.ok) S.token = r.data.access_token;
+}
+
 async function actualizarCabecera() {
   if (!S.token) return;
+  await renovarSesion();
   const r = await api('GET', '/orq/reloj');
   if (r.ok) {
     S.hoy = r.data.fechaLima;
@@ -117,9 +147,15 @@ async function actualizarCabecera() {
 async function entrarComo(username, password) {
   const r = await api('POST', '/auth/login', { body: { username, password } });
   if (!r.ok) return r;
-  S.token = r.data.access_token;
-  S.user = r.data.usuario;
   S.pwd = password; // solo en memoria: permite cambiar de perfil de prueba durante la demostración
+  await aplicarSesion(r.data);
+  return r;
+}
+
+// Deja lista la sesión con el token recibido (al ingresar o al cambiar de rol activo)
+async function aplicarSesion(data) {
+  S.token = data.access_token;
+  S.user = data.usuario;
   S.nombres = {};
   S.estudiantes = [];
   if (S.user.rol !== 'ADMIN') {
@@ -130,14 +166,12 @@ async function entrarComo(username, password) {
   $('#toast').hidden = true;
   $('#salir').hidden = false;
   $('#demo').hidden = false;
-  $('#reiniciar').hidden = false;
   $('#cambiar').value = S.user.sub;
   S.tecnico = S.user.rol === 'ADMIN' || !!S.tecnicoManual;
   $('#tecnico').checked = S.tecnico;
   pintarMenu();
   await actualizarCabecera();
   ir(MENU[S.user.rol][0][1]);
-  return r;
 }
 
 async function vistaLogin() {
@@ -164,7 +198,7 @@ async function vistaLogin() {
       <section class="form">
         <h2>Ingresar</h2>
         <p class="sub">${demo ? `Elija su perfil. Contraseña: <b>${esc(demo)}</b>.` : 'Elija su perfil y escriba su contraseña.'}</p>
-        <div class="usuarios">${usuarios.map((u) => `<button data-u="${esc(u.username)}">${esc(u.nombre)}<small>${esc(u.username)}</small></button>`).join('')}</div>
+        <div class="usuarios">${usuarios.map((u) => `<button data-u="${esc(u.username)}">${esc(u.nombre)}<small>${esc(u.username)}${(u.roles || []).length > 1 ? ', también docente' : ''}</small></button>`).join('')}</div>
         <div class="fila">
           <label>Usuario <input id="lu" autocomplete="username"></label>
           <label>Contraseña <input id="lp" type="password" autocomplete="current-password"${demo ? ` value="${esc(demo)}"` : ''}></label>
@@ -189,7 +223,7 @@ async function vistaLogin() {
 function cerrarSesion() {
   S.token = null; S.user = null; S.pwd = null;
   clearInterval(S.timer);
-  $('#usuario').textContent = ''; $('#reloj').textContent = ''; $('#salir').hidden = true; $('#demo').hidden = true; $('#reiniciar').hidden = true; $('#confirmar-reinicio').hidden = true;
+  $('#usuario').textContent = ''; $('#reloj').textContent = ''; $('#salir').hidden = true; $('#demo').hidden = true; $('#confirmar-reinicio').hidden = true;
   vistaLogin();
 }
 
@@ -583,21 +617,119 @@ async function vistaCasos(filtro = {}) {
       <label>Situación <select id="fe">${FILTROS_ESTADO.map(([v, t]) => `<option value="${v}"${filtro.estado === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Nivel <select id="fn"><option value="">Todos</option><option value="ALTO">Alto</option><option value="MEDIO">Medio</option></select></label>
       ${secciones.length > 1 ? `<label>Sección <select id="fs"><option value="">Todas</option>${secciones.map((s) => `<option value="${s}">${SECCION(s)}</option>`).join('')}</select></label>` : ''}
+      ${S.user.rol === 'DIRECTIVO' ? '<button class="sec" id="exportar" title="Descarga la lista filtrada para abrirla en Excel">Descargar lista (Excel)</button>' : ''}
     </div>
     <div class="tiras" id="lista"></div>`;
+  let lista = [];
   const pintar = () => {
     const q = $('#q').value.trim().toLowerCase(), fe = $('#fe').value, fn = $('#fn').value, fs = $('#fs') ? $('#fs').value : '';
-    const lista = r.data.filter((c) => (!q || nombre(c.codigo).toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q))
+    lista = r.data.filter((c) => (!q || nombre(c.codigo).toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q))
       && (!fe || (fe === 'SEGUIMIENTO' ? ['EN_ATENCION', 'EN_SEGUIMIENTO'].includes(c.estado) : c.estado === fe))
       && (!fn || c.nivel === fn) && (!fs || c.seccion === fs)).sort((a, b) => urgencia(a) - urgencia(b));
     $('#lista').innerHTML = lista.map(tira).join('') || `<div class="vacio">${r.data.length ? 'Ningún caso coincide con los filtros.' : S.user.rol === 'ORIENTACION' ? 'No hay casos derivados por ahora.' : 'No hay casos. Aparecerán cuando el sistema detecte estudiantes en riesgo.'}</div>`;
     enlazarTiras();
   };
   ['#q', '#fe', '#fn', '#fs'].forEach((s) => $(s) && $(s).addEventListener('input', pintar));
+  if ($('#exportar')) $('#exportar').addEventListener('click', () => descargarCsv(`casos_${S.hoy || 'hoy'}.csv`,
+    ['Caso', 'Código', 'Estudiante', 'Sección', 'Nivel', 'Situación', 'Responsable', 'Plazo primera atención', 'Abierto el'],
+    lista.map((c) => [c.casoId, c.codigo, nombre(c.codigo), SECCION(c.seccion), ETQ[c.nivel] || c.nivel, ETQ[c.estado] || c.estado, tutor(c.responsableId), plazoTexto(c).texto, (c.creadoEn || '').slice(0, 10)])));
+  pintar();
+}
+
+// CSV con punto y coma y BOM: Excel en español lo abre con columnas y tildes correctas
+function descargarCsv(nombreArchivo, cabecera, filas) {
+  const celda = (v) => { const t = String(v ?? ''); return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const csv = '\ufeff' + [cabecera, ...filas].map((f) => f.map(celda).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = nombreArchivo;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Se descargó ${nombreArchivo} (${filas.length} fila${filas.length === 1 ? '' : 's'}).`);
+}
+
+// ---------------- Equipo directivo: estudiantes y tutores ----------------
+// Cierra el hueco de RN-01: un estudiante sin tutor no se evalúa, y la dirección es quien asigna el tutor.
+async function vistaEstudiantes(filtro = {}) {
+  const [e, cs, tt] = await Promise.all([api('GET', '/estudiantes'), api('GET', '/casos'), api('GET', '/tutores')]);
+  if (!e.ok) return ($('#vista').innerHTML = `<div class="panel">${esc(errorTxt(e))}</div>`);
+  S.estudiantes = e.data; e.data.forEach((x) => { S.nombres[x.codigo] = x.nombres; });
+  const tutores = tt.ok ? tt.data : [];
+  const casoDe = {};
+  (cs.data || []).forEach((c) => { if (!casoDe[c.codigo] || c.estado !== 'CERRADO') casoDe[c.codigo] = c; });
+  const sinTutor = e.data.filter((x) => x.estado === 'VIGENTE' && !x.tutorId);
+  const secciones = [...new Set(e.data.map((x) => x.seccion))].sort();
+  $('#vista').innerHTML = `<h2>Estudiantes</h2>
+    <p class="sub">Matrícula, tutor y situación de cada estudiante. Solo se evalúa el riesgo de quienes tienen matrícula vigente y tutor asignado.</p>
+    ${sinTutor.length ? `<div class="resultado aviso" style="margin-bottom:16px"><b>${sinTutor.length} estudiante${sinTutor.length === 1 ? '' : 's'} sin tutor:</b> ${sinTutor.map((x) => esc(x.nombres)).join(', ')}. Mientras no tenga tutor, sus faltas y notas no se evalúan. Asígnelo en la tabla.</div>` : ''}
+    <div class="filtros">
+      <label>Buscar <input id="q" placeholder="Nombre o código" value="${esc(filtro.q || '')}"></label>
+      <label>Sección <select id="fs"><option value="">Todas</option>${secciones.map((s) => `<option value="${s}">${SECCION(s)}</option>`).join('')}</select></label>
+      <button class="sec" id="exportar">Descargar lista (Excel)</button>
+    </div>
+    <div class="panel desliza"><table class="tabla-est"><thead><tr><th>Estudiante</th><th>Sección</th><th>Matrícula</th><th>Tutor</th><th>Situación</th></tr></thead><tbody id="filas"></tbody></table></div>`;
+  let lista = [];
+  const pintar = () => {
+    const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value;
+    lista = e.data.filter((x) => (!q || x.nombres.toLowerCase().includes(q) || x.codigo.toLowerCase().includes(q)) && (!fs || x.seccion === fs));
+    $('#filas').innerHTML = lista.map((x) => {
+      const c = casoDe[x.codigo];
+      const opciones = tutores.filter((t) => t.seccion === x.seccion);
+      const celdaTutor = x.tutorId ? esc(tutor(x.tutorId))
+        : x.estado !== 'VIGENTE' ? '<span class="ref">No aplica</span>'
+          : `<span class="asignar"><select data-cod="${esc(x.codigo)}" aria-label="Tutor para ${esc(x.nombres)}">${opciones.map((t) => `<option value="${esc(t.tutorId)}">${esc(t.nombre)}</option>`).join('')}</select><button class="chico" data-asignar="${esc(x.codigo)}">Asignar</button></span>`;
+      return `<tr class="${!x.tutorId && x.estado === 'VIGENTE' ? 'falta-tutor' : ''}${c ? ' click' : ''}" ${c ? `data-c="${esc(c.casoId)}"` : ''}>
+        <td><b>${esc(x.nombres)}</b><small class="bloque">${esc(x.codigo)}</small></td><td>${SECCION(x.seccion)}</td>
+        <td>${x.estado === 'VIGENTE' ? 'Vigente' : '<span class="ref">Retirado</span>'}</td><td>${celdaTutor}</td>
+        <td>${c ? `${badge(c.nivel)} ${badge(c.estado)}` : '<span class="ref">Sin caso</span>'}</td></tr>`;
+    }).join('') || '<tr><td colspan="5">Ningún estudiante coincide con la búsqueda.</td></tr>';
+    $$('#filas tr[data-c]').forEach((t) => t.addEventListener('click', (ev) => { if (ev.target.closest('.asignar')) return; S.volverA = 'estudiantes'; ir('caso', t.dataset.c); }));
+    $$('[data-asignar]').forEach((b) => b.addEventListener('click', async () => {
+      const cod = b.dataset.asignar;
+      const sel = $(`select[data-cod="${cod}"]`);
+      b.disabled = true;
+      const r2 = await api('PATCH', `/estudiantes/${encodeURIComponent(cod)}/tutor`, { body: { tutorId: sel.value, motivo: 'Asignación desde el portal de dirección' } });
+      if (!r2.ok) { b.disabled = false; return toast(errorTxt(r2), true); }
+      const est = e.data.find((x) => x.codigo === cod);
+      toast(`Tutor asignado a ${est.nombres}. Su riesgo se evaluará con el próximo envío de datos de ${SECCION(est.seccion)}.`);
+      vistaEstudiantes({ q: $('#q').value });
+    }));
+  };
+  $('#q').addEventListener('input', pintar);
+  $('#fs').addEventListener('input', pintar);
+  $('#exportar').addEventListener('click', () => descargarCsv(`estudiantes_${S.hoy || 'hoy'}.csv`, ['Código', 'Estudiante', 'Sección', 'Matrícula', 'Tutor', 'Nivel', 'Situación'],
+    lista.map((x) => { const c = casoDe[x.codigo]; return [x.codigo, x.nombres, SECCION(x.seccion), x.estado === 'VIGENTE' ? 'Vigente' : 'Retirado', x.tutorId ? tutor(x.tutorId) : 'Sin tutor', c ? ETQ[c.nivel] : '', c ? ETQ[c.estado] : 'Sin caso']; })));
   pintar();
 }
 
 const quien = (p) => (/^svc-/.test(p) ? 'el sistema' : p);
+
+// Ruta del caso: los estados del proceso P-01 (Tabla 9) como una línea de avance con la fecha de cada paso
+function rutaCaso(caso) {
+  const cuando = (estado) => { const h = caso.historial.find((x) => x.a === estado); return h ? h.en : null; };
+  const derivado = cuando('ESCALADO');
+  const pasos = [
+    { e: 'ASIGNADO', t: 'Caso abierto', d: `Tutor responsable avisado` },
+    { e: 'EN_ATENCION', t: 'Primera atención', d: caso.estado === 'ASIGNADO' ? `Plazo: ${dia(caso.plazo)}` : 'Registrada por el tutor' },
+    { e: 'EN_SEGUIMIENTO', t: 'Seguimiento', d: 'Revisión cada 15 días' },
+    { e: 'CERRADO', t: 'Cerrado', d: 'Mejora sostenida' },
+  ];
+  let lista = pasos;
+  if (derivado) {
+    // La derivación corta el camino normal: se muestran los pasos alcanzados, la derivación y su cierre
+    lista = pasos.filter((p) => p.e !== 'CERRADO' && cuando(p.e));
+    lista.push({ e: 'ESCALADO', t: 'Derivado a orientación', d: 'Atención especializada' });
+    lista.push({ e: 'CERRADO', t: 'Cerrado', d: 'Por orientación' });
+  }
+  const orden = lista.map((p) => p.e);
+  const actual = orden.indexOf(caso.estado);
+  return `<ol class="ruta" aria-label="Avance del caso">${lista.map((p, i) => {
+    const f = cuando(p.e);
+    const clase = i < actual ? 'hecho' : i === actual ? (caso.estado === 'CERRADO' ? 'hecho fin' : 'actual') : '';
+    const vencido = p.e === 'EN_ATENCION' && caso.estado === 'ASIGNADO' && plazoTexto(caso).clase === 'vencido';
+    return `<li class="${clase}${vencido ? ' vencido' : ''}"${i === actual ? ' aria-current="step"' : ''}><b>${p.t}</b><small>${f ? esc(diaDe(f)) : esc(p.d)}</small></li>`;
+  }).join('')}</ol>`;
+}
 
 async function vistaCaso(casoId) {
   const [c, iv] = await Promise.all([api('GET', `/casos/${casoId}`), api('GET', `/casos/${casoId}/intervenciones`)]);
@@ -609,11 +741,14 @@ async function vistaCaso(casoId) {
   const puedeRegistrar = (esTutor || esOri) && caso.estado !== 'CERRADO';
   const clave = nuevaClave(); // Idempotency-Key: se conserva mientras el formulario esté abierto (doble clic = misma clave)
   const atenciones = iv.ok ? iv.data : [];
+  const cerradoPorOri = caso.historial.find((h) => h.a === 'CERRADO' && h.de === 'ESCALADO');
+  const puedeCerrar = esOri && caso.estado === 'ESCALADO';
   $('#vista').innerHTML = `
     <p><a class="cid" id="volver">← Volver</a></p>
     <div class="cabeza-caso"><div><h2>${esc(nombre(caso.codigo))}</h2>
       <p class="sub">${SECCION(caso.seccion)}, código ${esc(caso.codigo)}, caso ${esc(caso.casoId)}, responsable: ${esc(tutor(caso.responsableId))}</p></div>
-      <div class="estado-caso">${badge(caso.nivel)} ${badge(caso.estado)}</div></div>
+      <div class="estado-caso">${badge(caso.nivel)} ${badge(caso.estado)}<button class="sec chico no-imprimir" id="imprimir" title="Imprimir o guardar la ficha como PDF">Imprimir ficha</button></div></div>
+    ${rutaCaso(caso)}
     <div class="dos">
       <div class="panel"><h3>¿Por qué se abrió este caso?</h3>
         ${d ? `<ul class="motivos">${(d.motivos || []).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
@@ -622,9 +757,9 @@ async function vistaCaso(casoId) {
       </div>
       <div class="panel"><h3>Plazo y seguimiento</h3>
         <p class="plazo-grande ${p.clase}">${esc(p.texto)}</p>
-        <p class="sub">${caso.estado === 'ASIGNADO' ? `El tutor debe registrar la primera atención antes del ${esc(dia(caso.plazo))}. Si vence, se avisa a dirección y, un día después, el caso se deriva automáticamente.`
-          : caso.estado === 'ESCALADO' ? 'Orientación está a cargo de la atención especializada.'
-            : caso.estado === 'CERRADO' ? 'El estudiante mostró mejora sostenida.'
+        <p class="sub">${caso.estado === 'ASIGNADO' ? `El tutor debe registrar la primera atención hasta el ${esc(dia(caso.plazo))}${dia(caso.plazo).endsWith('.') ? '' : '.'} Si vence, se avisa a dirección y, un día después, el caso se deriva automáticamente.`
+          : caso.estado === 'ESCALADO' ? 'Orientación está a cargo de la atención especializada. Cuando termine, orientación cierra el caso con un resumen del resultado.'
+            : caso.estado === 'CERRADO' ? (cerradoPorOri ? `Orientación cerró el caso: ${esc(cerradoPorOri.motivo || '')}` : 'El estudiante mostró mejora sostenida en dos revisiones seguidas.')
               : 'El sistema revisa los datos cada 15 días. El caso se cierra solo tras dos revisiones sin riesgo y al menos una atención registrada.'}</p>
       </div>
     </div>
@@ -637,7 +772,7 @@ async function vistaCaso(casoId) {
       </div>
     </div>
     ${puedeRegistrar ? `<div class="panel" id="acciones"><h3>¿Qué hizo con el estudiante?</h3>
-      ${esTutor && caso.estado !== 'ESCALADO' ? `<div class="selector" role="tablist" style="margin-bottom:14px"><button role="tab" id="t-reg" aria-selected="true">Registrar atención</button><button role="tab" id="t-der" aria-selected="false">Derivar a orientación</button></div>` : ''}
+      ${(esTutor && caso.estado !== 'ESCALADO') || puedeCerrar ? `<div class="selector" role="tablist" style="margin-bottom:14px"><button role="tab" id="t-reg" aria-selected="true">Registrar atención</button><button role="tab" id="t-der" aria-selected="false">${puedeCerrar ? 'Cerrar caso' : 'Derivar a orientación'}</button></div>` : ''}
       <div id="f-reg">
         <div class="fila">
           <label>Tipo de atención <select id="it">${(esOri ? ['DERIVACION', 'ENTREVISTA', 'REUNION_FAMILIA', 'LLAMADA'] : ['ENTREVISTA', 'LLAMADA', 'TUTORIA', 'REUNION_FAMILIA']).map((t) => `<option value="${t}">${ETQ[t]}</option>`).join('')}</select></label>
@@ -652,6 +787,11 @@ async function vistaCaso(casoId) {
         <label class="ancho">Motivo de la derivación <textarea id="dm" placeholder="Por ejemplo: el estudiante manifiesta problemas familiares que requieren apoyo psicológico."></textarea></label>
         <div class="fila"><button class="peligro" id="derivar">Derivar a orientación</button></div>
       </div>` : ''}
+      ${puedeCerrar ? `<div id="f-der" hidden>
+        <p class="sub">Cierre el caso cuando la atención especializada haya terminado. El tutor y la dirección recibirán un aviso y el resumen queda en el historial.</p>
+        <label class="ancho">Resultado de la atención <textarea id="cm" placeholder="Por ejemplo: tras cuatro sesiones el estudiante retomó la asistencia regular; la familia continúa con apoyo externo."></textarea></label>
+        <div class="fila"><button id="cerrar">Cerrar caso</button></div>
+      </div>` : ''}
     </div>` : ''}
     ${esDir && !['ESCALADO', 'CERRADO'].includes(caso.estado) ? `<div class="panel"><h3>Derivar caso</h3>
       <p class="sub">El cierre lo decide el sistema con las revisiones quincenales. La dirección puede derivar el caso a orientación.</p>
@@ -665,6 +805,16 @@ async function vistaCaso(casoId) {
     $('#t-reg').addEventListener('click', () => tab(true));
     $('#t-der').addEventListener('click', () => tab(false));
   }
+  $('#imprimir').addEventListener('click', () => window.print());
+  if ($('#cerrar')) $('#cerrar').addEventListener('click', async () => {
+    const motivo = $('#cm').value.trim();
+    if (motivo.length < 10) return toast('Escriba el resultado de la atención (al menos 10 caracteres).', true);
+    if (!atenciones.some((a) => a.registradoPor === S.user.sub)) return toast('Registre al menos una atención de orientación antes de cerrar el caso.', true);
+    $('#cerrar').disabled = true;
+    const r = await api('PATCH', `/casos/${caso.casoId}/estado`, { body: { estado: 'CERRADO', motivo }, headers: { 'x-correlation-id': caso.correlationId, 'if-match': String(caso.version) } });
+    toast(r.ok ? 'Caso cerrado. El tutor y la dirección recibieron un aviso.' : r.status === 409 ? 'El caso cambió mientras lo veía; se recargó.' : errorTxt(r), !r.ok);
+    vistaCaso(caso.casoId);
+  });
   if ($('#guardar')) $('#guardar').addEventListener('click', async () => {
     const b = $('#guardar');
     if ($('#id').value.trim().length < 10) return toast('Describa brevemente qué se conversó o hizo (al menos 10 caracteres).', true);
@@ -719,24 +869,26 @@ async function vistaPanel(_, refresco) {
   const d = r.data;
   const casos = cs.data || [];
   const inst = ins.data || [];
-  const firma = JSON.stringify([casos.map((c) => c.estado), inst.map((i) => i.estado), (av.data || []).length, S.hoy]);
+  const firma = JSON.stringify([casos.map((c) => c.estado), inst.map((i) => i.estado), (av.data || []).length, S.hoy, S.estudiantes.map((e) => e.tutorId)]);
   if (refresco && $('#vista').dataset.firma === firma) return;
   $('#vista').dataset.firma = firma;
   const pronto = casos.filter((c) => c.estado === 'ASIGNADO' && plazoTexto(c).clase === 'pronto');
   const vencidos = casos.filter((c) => c.estado === 'ASIGNADO' && plazoTexto(c).clase === 'vencido');
   const abiertos = casos.filter((c) => c.estado !== 'CERRADO').length;
+  const sinTutor = S.estudiantes.filter((e) => e.estado === 'VIGENTE' && !e.tutorId);
   const esperando = inst.filter((i) => ['EN_ESPERA_DATOS', 'PENDIENTE_ASIGNACION'].includes(i.estado)).length;
   // Embudo del proceso P-01: de los estudiantes evaluados a los casos atendidos
   const evaluados = new Set(inst.filter((i) => i.nivel).map((i) => i.codigo)).size;
   const conAlerta = new Set(inst.filter((i) => ['ALTO', 'MEDIO', 'BAJO'].includes(i.nivel)).map((i) => i.codigo)).size;
   const embudo = [
     ['Estudiantes evaluados', evaluados, ''], ['Con alerta de riesgo', conAlerta, 'MEDIO'], ['Con caso abierto', casos.length, 'ALTO'],
-    ['Atendidos por su tutor', casos.filter((c) => !['ASIGNADO', 'PENDIENTE_ASIGNACION'].includes(c.estado)).length, 'EN_ATENCION'],
+    ['Atendidos por su tutor', casos.filter((c) => ['EN_ATENCION', 'EN_SEGUIMIENTO', 'CERRADO'].includes(c.estado)).length, 'EN_ATENCION'],
     ['Derivados a orientación', casos.filter((c) => c.estado === 'ESCALADO').length, 'ESCALADO'],
   ];
   const maxE = Math.max(1, embudo[0][1]);
   const fila = (c) => `<tr class="click" data-c="${esc(c.casoId)}"><td><b>${esc(nombre(c.codigo))}</b><small class="bloque">${SECCION(c.seccion)}</small></td><td>${badge(c.nivel)}</td><td>${esc(tutor(c.responsableId))}</td><td class="${plazoTexto(c).clase}">${esc(plazoTexto(c).texto)}</td></tr>`;
   $('#vista').innerHTML = `<h2>Panel de seguimiento</h2><p class="sub">Situación de los estudiantes en riesgo en toda la institución. Se actualiza solo.</p>
+    ${sinTutor.length ? `<button class="resultado aviso enlace-aviso" id="ir-sin-tutor"><b>${sinTutor.length} estudiante${sinTutor.length === 1 ? '' : 's'} sin tutor asignado</b>: no se evalúa su riesgo hasta que la dirección le asigne uno. Asignar ahora</button>` : ''}
     ${esperando ? `<div class="resultado aviso" style="margin-bottom:16px"><b>${esperando} estudiante${esperando === 1 ? '' : 's'} esperando datos del sistema académico.</b> El sistema reintentará automáticamente.</div>` : ''}
     <div class="kpis">
       <button class="kpi" data-f=""><b>${abiertos}</b><span>Casos abiertos</span></button>
@@ -760,6 +912,7 @@ async function vistaPanel(_, refresco) {
       </div>
     </div>`;
   $$('.kpi[data-f]').forEach((k) => k.addEventListener('click', () => ir('casos', { estado: k.dataset.f })));
+  if ($('#ir-sin-tutor')) $('#ir-sin-tutor').addEventListener('click', () => ir('estudiantes'));
   $$('tr[data-c]').forEach((t) => t.addEventListener('click', () => { S.volverA = 'panel'; ir('caso', t.dataset.c); }));
 }
 
@@ -767,7 +920,7 @@ async function vistaPanel(_, refresco) {
 const ACCIONES = { LOGIN: 'Inicio de sesión', ACCESO_API: 'Acceso a una función', TOKEN_SERVICIO: 'Credencial de servicio', DEMO_FALLA_SIMULADA: 'Falla simulada (demostración)',
   'EVENTO lote.procesado': 'Datos del periodo procesados', 'EVENTO alerta.generada': 'Alerta de riesgo generada', 'EVENTO caso.asignado': 'Caso abierto y asignado',
   'EVENTO intervencion.registrada': 'Atención registrada', 'EVENTO caso.escalado': 'Caso derivado', 'EVENTO caso.cerrado': 'Caso cerrado',
-  'EVENTO recordatorio.plazo': 'Recordatorio de plazo', 'EVENTO asignacion.pendiente': 'Caso pendiente de asignar', 'EVENTO notificacion.fallida': 'Aviso por correo no entregado' };
+  'EVENTO recordatorio.plazo': 'Recordatorio de plazo', 'EVENTO estudiante.tutor_asignado': 'Tutor asignado a un estudiante', RENOVAR_SESION: 'Renovación de sesión', CAMBIO_ROL: 'Cambio de rol activo', 'EVENTO asignacion.pendiente': 'Caso pendiente de asignar', 'EVENTO notificacion.fallida': 'Aviso por correo no entregado' };
 const RESULTADOS = { OK: 'Correcto', FALLIDO: 'Fallido', BLOQUEADO: 'Bloqueado', REGISTRADO: 'Registrado', NO_AUTENTICADO: 'Sin sesión', DENEGADO_ROL: 'Denegado', DENEGADO_OBJETO: 'Denegado', RECHAZADO: 'Rechazado' };
 const actorLlano = (a) => (/^(srv\d+|orq|bus|gateway|svc-)/.test(a) ? 'Sistema' : a);
 async function vistaAuditoria() {
@@ -836,7 +989,7 @@ async function vistaControl(_, refresco) {
   $('#fecha-sim').innerHTML = `Fecha del proceso: <b>${esc(dia(S.hoy))}</b>`;
   const cf = $('#cf').value.trim();
   const [lg, reg, met, colas, circ] = await Promise.all([
-    api('GET', cf ? `/obs/logs?correlationId=${encodeURIComponent(cf)}&limit=600` : '/obs/logs?limit=1500'),
+    api('GET', cf ? `/obs/logs?correlationId=${encodeURIComponent(cf)}&limit=600` : `/obs/logs?limit=1500&ultimosMs=${VENTANA_MS}`),
     api('GET', '/registro'), api('GET', '/obs/metricas'), api('GET', '/bus/colas'), api('GET', '/orq/circuitos')]);
 
   // Indicadores técnicos (Tabla 26 del APF3)
@@ -924,7 +1077,7 @@ async function vistaTraza(cid) {
 }
 
 const VISTAS = {
-  lote: vistaLote, inicio: vistaInicio, casos: vistaCasos, caso: vistaCaso, bandeja: vistaBandeja, panel: vistaPanel,
+  lote: vistaLote, inicio: vistaInicio, casos: vistaCasos, caso: vistaCaso, bandeja: vistaBandeja, panel: vistaPanel, estudiantes: vistaEstudiantes,
   auditoria: vistaAuditoria, control: vistaControl, traza: vistaTraza,
 };
 
@@ -959,5 +1112,6 @@ $('#cambiar').addEventListener('change', async (e) => {
   if (!r.ok) { toast('No se pudo cambiar de perfil; ingrese con su contraseña.', true); cerrarSesion(); }
 });
 $('#tecnico').addEventListener('change', (e) => { S.tecnico = e.target.checked; S.tecnicoManual = e.target.checked; if (S.vista) ir(S.vista, S.arg); });
-setInterval(() => { if (S.token && !document.hidden) actualizarCabecera(); }, 10000);
+// Con la pestaña oculta solo se renueva la sesión (el navegador espacia los temporizadores, pero quedan 4 min de margen)
+setInterval(() => { if (!S.token) return; if (document.hidden) renovarSesion(); else actualizarCabecera(); }, 10000);
 vistaLogin();

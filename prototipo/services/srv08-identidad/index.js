@@ -13,9 +13,11 @@ const { secretoCliente } = require('../../shared/tokenServicio');
 
 const USUARIOS_DEMO = [
   // Datos ficticios. Ningún usuario corresponde a una persona real.
+  // Una persona puede tener VARIOS roles (roles) y trabaja con uno a la vez (rol activo, el primero al ingresar).
+  // No todo docente es tutor: docente01 solo dicta clases; tutor014 y tutor020 son docentes que además son tutores de aula.
   { username: 'docente01', nombre: 'Docente de 3.° B y 3.° C', rol: 'DOCENTE' },
-  { username: 'tutor014', nombre: 'Tutor de 3.° B', rol: 'TUTOR', tutorId: 'TUT-014', seccion: '3B' },
-  { username: 'tutor020', nombre: 'Tutor de 3.° C', rol: 'TUTOR', tutorId: 'TUT-020', seccion: '3C' },
+  { username: 'tutor014', nombre: 'Tutor de 3.° B', rol: 'TUTOR', roles: ['TUTOR', 'DOCENTE'], tutorId: 'TUT-014', seccion: '3B' },
+  { username: 'tutor020', nombre: 'Tutor de 3.° C', rol: 'TUTOR', roles: ['TUTOR', 'DOCENTE'], tutorId: 'TUT-020', seccion: '3C' },
   { username: 'orienta01', nombre: 'Orientación (psicología)', rol: 'ORIENTACION' },
   { username: 'director01', nombre: 'Equipo directivo', rol: 'DIRECTIVO' },
   { username: 'admin01', nombre: 'Administrador del sistema', rol: 'ADMIN' },
@@ -34,7 +36,7 @@ async function iniciar(puerto) {
   const app = crearApp('srv08-identidad');
   const db = abrir('srv08');
   db.exec(`
-    CREATE TABLE usuarios (username TEXT PRIMARY KEY, nombre TEXT, rol TEXT, tutorId TEXT, seccion TEXT,
+    CREATE TABLE usuarios (username TEXT PRIMARY KEY, nombre TEXT, rol TEXT, roles TEXT, tutorId TEXT, seccion TEXT,
       salt TEXT, hash TEXT, fallos INTEGER DEFAULT 0, bloqueadoHasta INTEGER DEFAULT 0);
     CREATE TABLE clientes (clientId TEXT PRIMARY KEY, secretHash TEXT, scopes TEXT);
     CREATE TABLE intentos (clave TEXT PRIMARY KEY, fallos INTEGER DEFAULT 0, bloqueadoHasta INTEGER DEFAULT 0);
@@ -49,8 +51,13 @@ async function iniciar(puerto) {
   if (!pwd) throw new Error('DEMO_PASSWORD no configurado');
   for (const u of USUARIOS_DEMO) {
     const salt = crypto.randomBytes(16).toString('hex');
-    db.prepare('INSERT INTO usuarios (username,nombre,rol,tutorId,seccion,salt,hash) VALUES (?,?,?,?,?,?,?)')
-      .run(u.username, u.nombre, u.rol, u.tutorId || null, u.seccion || null, salt, hash(pwd, salt));
+    db.prepare('INSERT INTO usuarios (username,nombre,rol,roles,tutorId,seccion,salt,hash) VALUES (?,?,?,?,?,?,?,?)')
+      .run(u.username, u.nombre, u.rol, JSON.stringify(u.roles || [u.rol]), u.tutorId || null, u.seccion || null, salt, hash(pwd, salt));
+  }
+  // Claims del token: rol = rol ACTIVO (el que autoriza en gateway y servicios); roles = todos los de la persona
+  const rolesDe = (u) => JSON.parse(u.roles || '[]');
+  function claimsDe(u, rolActivo) {
+    return { sub: u.username, nombre: u.nombre, rol: rolActivo, roles: rolesDe(u), tutorId: u.tutorId, seccion: u.seccion, tipo: 'usuario' };
   }
   for (const [id, scopes] of Object.entries(CLIENTES)) {
     db.prepare('INSERT INTO clientes VALUES (?,?,?)').run(id, crypto.createHash('sha256').update(secretoCliente(id)).digest('hex'), JSON.stringify(scopes));
@@ -92,7 +99,7 @@ async function iniciar(puerto) {
         throw new HttpError(401, 'Usuario o contraseña incorrectos');
       }
       db.prepare('DELETE FROM intentos WHERE clave = ?').run(clave);
-      const claims = { sub: u.username, nombre: u.nombre, rol: u.rol, tutorId: u.tutorId, seccion: u.seccion, tipo: 'usuario' };
+      const claims = claimsDe(u, u.rol);
       const token = jwt.firmar(claims, 15 * 60); // 15 minutos (sección 11.2)
       auditar({ actor: u.username, accion: 'LOGIN', resultado: 'OK', correlationId: ctx.correlationId, detalle: { rol: u.rol } });
       return { body: { access_token: token, token_type: 'Bearer', expires_in: 900, usuario: claims } };
@@ -100,8 +107,35 @@ async function iniciar(puerto) {
     throw new HttpError(400, 'grant_type no soportado', 'Use password o client_credentials');
   }, { auth: false });
 
+  // Renovación de la sesión (sesión deslizante): con un token de usuario VIGENTE se emite otro de 15 minutos.
+  // Equivale al refresh token de OIDC en el diseño objetivo; evita que la sesión caduque en medio del trabajo.
+  app.ruta('POST', '/auth/renovar', (ctx) => {
+    if (!ctx.user || ctx.user.tipo !== 'usuario') throw new HttpError(401, 'No autenticado', 'Solo se renuevan sesiones de usuario');
+    const u = db.prepare('SELECT * FROM usuarios WHERE username = ?').get(ctx.user.sub);
+    if (!u || u.bloqueadoHasta > Date.now()) throw new HttpError(401, 'Sesión no renovable', 'El usuario no existe o está bloqueado');
+    // Se conserva el rol activo si la persona aún lo tiene asignado
+    const claims = claimsDe(u, rolesDe(u).includes(ctx.user.rol) ? ctx.user.rol : u.rol);
+    auditar({ actor: u.username, accion: 'RENOVAR_SESION', resultado: 'OK', correlationId: ctx.correlationId });
+    return { body: { access_token: jwt.firmar(claims, 15 * 60), token_type: 'Bearer', expires_in: 900, usuario: claims } };
+  });
+
+  // Cambiar el rol activo sin volver a ingresar (persona con varios roles, p. ej. docente que también es tutor).
+  // Se valida contra los roles guardados en SRV-08, no contra lo que diga el token, y queda en la bitácora.
+  app.ruta('POST', '/auth/rol', (ctx) => {
+    if (!ctx.user || ctx.user.tipo !== 'usuario') throw new HttpError(401, 'No autenticado');
+    const u = db.prepare('SELECT * FROM usuarios WHERE username = ?').get(ctx.user.sub);
+    const rol = String((ctx.body || {}).rol || '');
+    if (!u) throw new HttpError(401, 'No autenticado');
+    if (!rolesDe(u).includes(rol)) {
+      auditar({ actor: u.username, accion: 'CAMBIO_ROL', objeto: rol, resultado: 'DENEGADO_ROL', correlationId: ctx.correlationId });
+      throw new HttpError(403, 'Rol no asignado', `El usuario no tiene el rol ${rol}`);
+    }
+    auditar({ actor: u.username, accion: 'CAMBIO_ROL', objeto: rol, resultado: 'OK', correlationId: ctx.correlationId, detalle: { de: ctx.user.rol, a: rol } });
+    return { body: { access_token: jwt.firmar(claimsDe(u, rol), 15 * 60), token_type: 'Bearer', expires_in: 900, usuario: claimsDe(u, rol) } };
+  });
+
   app.ruta('GET', '/auth/usuarios-demo', () => ({
-    body: USUARIOS_DEMO.map(({ username, nombre, rol }) => ({ username, nombre, rol })),
+    body: USUARIOS_DEMO.map(({ username, nombre, rol, roles }) => ({ username, nombre, rol, roles: roles || [rol] })),
   }), { auth: false });
 
   // ---- Auditoría ----
@@ -125,7 +159,7 @@ async function iniciar(puerto) {
   // Consume TODOS los eventos de negocio y deja constancia en la bitácora (coreografía)
   registrarConsumidor(app, db, {
     '*': (ev) => auditar({
-      actor: ev.publicador, accion: `EVENTO ${ev.tipo}`, objeto: ev.datos.casoId || ev.datos.loteId || ev.datos.alertaId || ev.datos.intervencionId || null,
+      actor: ev.publicador, accion: `EVENTO ${ev.tipo}`, objeto: ev.datos.casoId || ev.datos.loteId || ev.datos.alertaId || ev.datos.intervencionId || ev.datos.codigoEstudiante || null,
       resultado: 'REGISTRADO', correlationId: ev.correlationId, origen: 'bus', detalle: { eventoId: ev.eventoId },
     }),
   });

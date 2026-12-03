@@ -16,7 +16,7 @@ const TRANSICIONES = {
   ASIGNADO: ['EN_ATENCION', 'ESCALADO'],
   EN_ATENCION: ['EN_SEGUIMIENTO', 'ESCALADO'],
   EN_SEGUIMIENTO: ['CERRADO', 'ESCALADO'],
-  ESCALADO: [],
+  ESCALADO: ['CERRADO'], // orientación cierra el caso derivado al terminar su atención (agregado en la auditoría del 02/12)
   CERRADO: [],
 };
 
@@ -123,6 +123,11 @@ async function iniciar(puerto) {
     else if (ctx.user.rol === 'TUTOR') {
       autorizarCaso(ctx, caso);
       if (estado !== 'ESCALADO') throw new HttpError(403, 'Sin permiso', 'El tutor solo puede escalar sus casos');
+    } else if (ctx.user.rol === 'ORIENTACION') {
+      // Orientación solo actúa sobre casos derivados y solo puede cerrarlos, con un motivo que quede en el historial
+      autorizarCaso(ctx, caso);
+      if (estado !== 'CERRADO') throw new HttpError(403, 'Sin permiso', 'Orientación solo puede cerrar un caso derivado');
+      if (!motivo || String(motivo).trim().length < 10) throw new HttpError(400, 'Falta el motivo', 'Describa el resultado de la atención especializada (mínimo 10 caracteres)');
     } else {
       requerirRol(ctx, 'DIRECTIVO');
       // Tabla 9: EN_ATENCION, EN_SEGUIMIENTO y CERRADO los aplica el ORQ; el directivo solo escala o asigna un pendiente
@@ -148,7 +153,8 @@ async function iniciar(puerto) {
       db.prepare('INSERT INTO historial (casoId,de,a,por,motivo,en,correlationId) VALUES (?,?,?,?,?,?,?)')
         .run(caso.casoId, caso.estado, estado, ctx.user.sub, motivo || null, ahora, ctx.correlationId);
       if (estado === 'ESCALADO') outbox.agregar('caso.escalado', { casoId: caso.casoId, codigoEstudiante: caso.codigo, motivo: motivo || null, responsableId: caso.responsableId }, ctx.correlationId);
-      if (estado === 'CERRADO') outbox.agregar('caso.cerrado', { casoId: caso.casoId, codigoEstudiante: caso.codigo, responsableId: caso.responsableId }, ctx.correlationId);
+      if (estado === 'CERRADO') outbox.agregar('caso.cerrado', { casoId: caso.casoId, codigoEstudiante: caso.codigo, responsableId: caso.responsableId,
+        motivo: motivo || null, cerradoPor: esServicio(ctx) ? 'ORQ' : ctx.user.rol }, ctx.correlationId);
     });
     return { body: { casoId: caso.casoId, estadoAnterior: caso.estado, estado, version: caso.version + 1 } };
   });

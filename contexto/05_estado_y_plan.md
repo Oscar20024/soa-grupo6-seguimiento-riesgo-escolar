@@ -4,7 +4,9 @@ _Última actualización: miércoles 02/12/2026, verificación antes del último 
 
 ## Dónde nos quedamos
 
-- **El prototipo está terminado y estable** (portal v0.3, paquete 0.1.1). Flujo P-01 completo, 7 escenarios de error demostrables, trazabilidad por Correlation ID y 12 pantallas en 5 perfiles. **11/11 pruebas en verde**.
+- **El prototipo está terminado y estable** (portal v0.4, paquete 0.2.0). Flujo P-01 completo, 7 escenarios de error demostrables, trazabilidad por Correlation ID y 13 pantallas en 5 perfiles. **15/15 pruebas en verde**.
+- **Auditoría del 02/12 (noche)** aplicada: 5 defectos corregidos y 6 huecos cerrados (ver `09_auditoria_web_2026-12-02.md`). Guion de exposición en `10_guion_exposicion_web.md`.
+- ⚠️ El **manual PDF** muestra el portal v0.3: regenerarlo (`contexto/manual/fuente/`) para incluir la ruta del caso, Estudiantes y cierre por orientación.
 - **Arranque verificado en una PC nueva** (02/12): solo con los archivos del repositorio y Node 22, `npm start` levanta los 11 componentes y la semilla carga 5 casos por el flujo real.
 - **Repositorio en GitHub actualizado:** rama `main`, último commit `066f0b0` (“Túnel con npm run tunel, manual PDF y contexto actualizado”). Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
 - **Se puede compartir** por túnel de Cloudflare (`npm run tunel`, probado el 29/11) mientras no esté en Render.
@@ -44,7 +46,7 @@ Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Infor
 ## Backlog
 
 **P1: necesario para la nota**
-1. **Contratos**: `openapi.yaml` (C-01..C-04, C-06, carga de lote, `PATCH /casos/{id}/estado`, `GET /academico/periodos`, `GET /reportes/lotes`, `PATCH /notificaciones/{id}/leida`) y `asyncapi.yaml` (10 eventos con su sobre común). Revisarlos con el agente de coherencia.
+1. **Contratos**: `openapi.yaml` (C-01..C-04, C-06, carga de lote, `PATCH /casos/{id}/estado`, `GET /academico/periodos`, `GET /reportes/lotes`, `PATCH /notificaciones/{id}/leida`, y los nuevos `PATCH /estudiantes/{codigo}/tutor`, `GET /tutores`, `POST /auth/renovar`; evento `estudiante.tutor_asignado`) y `asyncapi.yaml` (10 eventos con su sobre común). Revisarlos con el agente de coherencia.
 2. **Render**: desplegar, probar el guion completo en la URL pública y anotar la URL en este archivo.
 3. **Evidencias**: script `npm run evidencias` que ejecute los 4 tipos de prueba de la sección 6 y guarde solicitudes, respuestas y logs en `04_Evidencias/`. También sirve como respaldo si falla internet.
 4. **BPMN AS-IS** del proceso manual actual.
@@ -53,8 +55,8 @@ Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Infor
 7. **Declarar en el informe** las diferencias con el APF3 listadas en `04_decisiones_prototipo.md` (puntos 1–33).
 
 **P2: mejora la defensa (si sobra tiempo)**
-1. Reasignar el responsable de un caso (dirección; `PATCH /casos/{id}/responsable`, Tabla 22) y asignar tutor a un estudiante sin tutor.
-2. Devolver un caso ESCALADO → EN_ATENCION (orientación) y cierre propuesto por el tutor y validado por el ORQ (alinea con la Tabla 9), o justificar el cierre automático.
+1. Reasignar el responsable de un caso (dirección; `PATCH /casos/{id}/responsable`, Tabla 22). ✅ *Asignar tutor a un estudiante sin tutor: hecho el 02/12.*
+2. ✅ *Orientación cierra el caso derivado (ESCALADO → CERRADO) con motivo: hecho el 02/12.* Falta: cierre propuesto por el tutor y validado por el ORQ (Tabla 9), o justificar el cierre automático.
 3. Anular una intervención (`intervencion.anulada`): el ORQ ya la consume, falta el endpoint en SRV-05.
 4. E-08 demostrable: arranque re-entrante (`CREATE TABLE IF NOT EXISTS`, semillas idempotentes, retomar instancias, persistir la secuencia y el reloj) con `RESET_ON_START=0`.
 5. Mínimo de días dictados antes de aplicar RN-03 (por ejemplo, 10), por validar con tutoría.

@@ -24,6 +24,7 @@ const SUSCRIPCIONES = {
   'caso.escalado': ['srv06', 'srv07', 'srv08', 'orq'],
   'notificacion.fallida': ['srv08'],
   'asignacion.pendiente': ['srv06', 'srv07', 'srv08'], // * evento de la compensación E-03
+  'estudiante.tutor_asignado': ['srv08'], // * auditoría del cambio de tutor (agregado el 02/12)
 };
 
 async function iniciar(puerto) {

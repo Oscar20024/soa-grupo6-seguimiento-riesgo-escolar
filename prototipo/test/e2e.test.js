@@ -246,3 +246,64 @@ test('RN-09: dos revisiones sin riesgo con intervención documentada → caso CE
   assert.equal(det.body.estado, 'CERRADO');
   assert.deepEqual(det.body.historial.map((h) => h.a), ['ASIGNADO', 'EN_ATENCION', 'EN_SEGUIMIENTO', 'CERRADO']);
 });
+
+// ---- Agregadas en la auditoría del 02/12/2026 (portal v0.4) ----
+
+test('Orientación cierra un caso derivado (ESCALADO → CERRADO) con motivo; otros roles no pueden', async () => {
+  const caso = (await api('GET', '/casos', { como: 'orienta01' })).body.find((c) => c.codigo === 'E2026-0461');
+  assert.ok(caso, 'caso derivado de 0461');
+  const sinMotivo = await api('PATCH', `/casos/${caso.casoId}/estado`, { como: 'orienta01', body: { estado: 'CERRADO' } });
+  assert.equal(sinMotivo.status, 400);
+  const director = await api('PATCH', `/casos/${caso.casoId}/estado`, { como: 'director01', body: { estado: 'CERRADO', motivo: 'Intento de cierre por dirección' } });
+  assert.equal(director.status, 403);
+  const ok = await api('PATCH', `/casos/${caso.casoId}/estado`, { como: 'orienta01', body: { estado: 'CERRADO', motivo: 'Tras cuatro sesiones retomó la asistencia regular' } });
+  assert.equal(ok.status, 200);
+  await esperar(async () => (await api('GET', '/notificaciones', { como: 'tutor020' })).body.some((n) => n.casoId === caso.casoId && /orientación/.test(n.tipo)), 'aviso al tutor del cierre');
+});
+
+test('RN-01: la dirección asigna tutor a un estudiante sin tutor y el siguiente lote lo evalúa', async () => {
+  assert.equal((await api('PATCH', '/estudiantes/E2026-0465/tutor', { como: 'docente01', body: { tutorId: 'TUT-020' } })).status, 403);
+  assert.equal((await api('PATCH', '/estudiantes/E2026-0465/tutor', { como: 'director01', body: { tutorId: 'TUT-014' } })).status, 422, 'tutor de otra sección');
+  const r = await api('PATCH', '/estudiantes/E2026-0465/tutor', { como: 'director01', body: { tutorId: 'TUT-020' } });
+  assert.equal(r.status, 200);
+  await lote('3C', [['E2026-0465', 40, 12, 0, 0]]);
+  const i = await esperar(() => instancia('E2026-0465', 'ESPERANDO_ATENCION'), 'caso de 0465 tras asignar tutor');
+  assert.equal(i.tutorId, 'TUT-020');
+  const aud = (await api('GET', '/auditoria?limit=300', { como: 'admin01' })).body;
+  assert.ok(aud.some((a) => a.accion === 'EVENTO estudiante.tutor_asignado' && a.objeto === 'E2026-0465'));
+});
+
+test('Sesión: renovación del token y proyección de reportes coherente con SRV-04', async () => {
+  const r = await api('POST', '/auth/renovar', { como: 'tutor014' });
+  assert.equal(r.status, 200);
+  assert.ok(r.body.access_token && r.body.usuario.sub === 'tutor014');
+  assert.equal((await api('POST', '/auth/renovar')).status, 401);
+  // SRV-07 recibe eventos de varios publicadores; aunque lleguen desordenados, sus cifras deben coincidir con SRV-04
+  await esperar(async () => {
+    const casos = (await api('GET', '/casos', { como: 'director01' })).body;
+    const ind = (await api('GET', '/reportes/indicadores', { como: 'director01' })).body;
+    const porEstado = {};
+    casos.forEach((c) => { porEstado[c.estado] = (porEstado[c.estado] || 0) + 1; });
+    return JSON.stringify(Object.entries(porEstado).sort()) === JSON.stringify(Object.entries(ind.casosPorEstado).sort());
+  }, 'SRV-07 coherente con SRV-04');
+});
+
+test('Varios roles por persona: el tutor también es docente; un docente que no es tutor no puede actuar como tutor', async () => {
+  const login = await api('POST', '/auth/login', { body: { username: 'tutor020', password: process.env.DEMO_PASSWORD } });
+  assert.equal(login.body.usuario.rol, 'TUTOR', 'ingresa con su primer rol');
+  assert.deepEqual(login.body.usuario.roles, ['TUTOR', 'DOCENTE']);
+  // Cambia a docente sin volver a ingresar: puede registrar datos y ya no ve los casos de tutoría
+  tokens.tutor020docente = (await api('POST', '/auth/rol', { como: 'tutor020', body: { rol: 'DOCENTE' } })).body.access_token;
+  assert.ok(tokens.tutor020docente);
+  const f = await fechaCorte();
+  const csv = `codigo;dias_clase;inasistencias_injustificadas;tardanzas;areas_c;fecha_corte\nE2026-0466;40;0;0;0;${f}`;
+  assert.equal((await api('POST', '/academico/lotes', { como: 'tutor020docente', body: { seccion: '3C', periodo: '2026-B3', csv } })).status, 202);
+  assert.equal((await api('GET', '/casos', { como: 'tutor020docente' })).status, 403, 'como docente no ve casos');
+  assert.equal((await api('POST', '/academico/lotes', { como: 'tutor020', body: { seccion: '3C', periodo: '2026-B3', csv } })).status, 403, 'como tutor no carga datos');
+  // docente01 no es tutor: no puede tomar ese rol
+  const neg = await api('POST', '/auth/rol', { como: 'docente01', body: { rol: 'TUTOR' } });
+  assert.equal(neg.status, 403);
+  const aud = (await api('GET', '/auditoria?limit=50', { como: 'admin01' })).body;
+  assert.ok(aud.some((a) => a.accion === 'CAMBIO_ROL' && a.actor === 'tutor020' && a.resultado === 'OK'));
+  assert.ok(aud.some((a) => a.accion === 'CAMBIO_ROL' && a.actor === 'docente01' && a.resultado === 'DENEGADO_ROL'));
+});

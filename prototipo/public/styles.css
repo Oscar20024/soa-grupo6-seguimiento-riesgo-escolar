@@ -341,14 +341,71 @@ main.sin-menu { grid-template-columns: minmax(0, 1fr); }
 
 .solo-lectura { background: var(--fondo); border-style: dashed; width: 150px; }
 
-/* Botón flotante para reiniciar los datos de demostración */
-.flotante { position: fixed; right: 22px; bottom: 22px; z-index: 40; background: #fff; color: var(--azul); border: 1px solid var(--azul);
-  border-radius: 999px; padding: 10px 18px; font-weight: 600; box-shadow: 0 4px 14px rgba(20, 50, 92, .18); }
-.flotante:hover { background: var(--cielo); }
-.popover { position: fixed; right: 22px; bottom: 76px; z-index: 41; width: 320px; background: #fff; border: 1px solid var(--linea); border-radius: var(--r-panel);
+/* Confirmación de reinicio: se abre bajo la cabecera, junto al botón "↺ Reiniciar" (ya no tapa el contenido) */
+.popover { position: fixed; right: 22px; top: 76px; z-index: 41; width: 320px; background: #fff; border: 1px solid var(--linea); border-radius: var(--r-panel);
   padding: 16px; box-shadow: 0 8px 24px rgba(20, 50, 92, .2); }
 .popover p { font-size: 14px; color: var(--gris); margin: 6px 0 12px; }
 #cubierta { position: fixed; inset: 0; z-index: 50; background: rgba(243, 245, 248, .85); display: grid; place-items: center; }
 #cubierta div { background: var(--azul); color: #fff; padding: 14px 22px; border-radius: 8px; font-weight: 600; }
 #cubierta[hidden] { display: none !important; }
-@media (max-width: 600px) { .flotante { bottom: 76px; right: 12px; } .popover { right: 12px; left: 12px; width: auto; bottom: 130px; } }
+@media (max-width: 600px) { .popover { right: 12px; left: 12px; width: auto; top: auto; bottom: 20px; } }
+
+/* ---------- v0.4 (auditoría del 02/12) ---------- */
+.top .demo-ctl button.sec { padding: 4px 10px; font-size: 13px; font-weight: 500; }
+button.chico { padding: 4px 10px; font-size: 13px; }
+
+/* Cargando: aparece solo si la pantalla tarda (el retraso evita el parpadeo en cargas rápidas) */
+#vista[aria-busy="true"] { opacity: .55; transition: opacity .15s ease .2s; pointer-events: none; }
+
+/* Ruta del caso: el elemento distintivo de la ficha; reproduce los estados del proceso P-01 */
+.ruta { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 20px; padding: 0; counter-reset: r; }
+.ruta li { position: relative; padding: 26px 10px 0 0; counter-increment: r; }
+.ruta li::before { content: counter(r); position: absolute; top: 0; left: 0; z-index: 1; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font: 600 12px/1 var(--titulo); background: var(--papel); color: var(--gris); border: 2px solid #c3ccd8; }
+.ruta li::after { content: ""; position: absolute; top: 9px; left: 22px; right: 2px; height: 2px; background: #d8dfe8; }
+.ruta li:last-child::after { display: none; }
+.ruta b { display: block; font-family: var(--titulo); font-size: 16px; font-weight: 600; color: var(--gris); line-height: 1.2; }
+.ruta small { font-size: 12.5px; color: var(--gris); }
+.ruta li.hecho::before { content: "✓"; background: var(--ok); border-color: var(--ok); color: #fff; }
+.ruta li.hecho::after { background: var(--ok); }
+.ruta li.hecho b { color: var(--tinta); }
+.ruta li.actual::before { background: var(--azul); border-color: var(--azul); color: #fff; box-shadow: 0 0 0 4px var(--cielo); }
+.ruta li.actual b { color: var(--azul); }
+.ruta li.vencido::before { border-color: var(--alto); color: var(--alto); }
+.ruta li.vencido small { color: var(--alto); font-weight: 600; }
+.estado-caso { align-items: center; flex-wrap: wrap; }
+.estado-caso .chico { margin-left: 6px; }
+
+/* Directorio de estudiantes (dirección) */
+.tabla-est tr.falta-tutor td { background: var(--medio-f); }
+.asignar { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.asignar select { padding: 4px 6px; font-size: 13.5px; }
+button.enlace-aviso { display: block; width: 100%; text-align: left; font-weight: 400; color: var(--tinta); margin-bottom: 16px; cursor: pointer; }
+button.enlace-aviso:hover { filter: brightness(.98); background: var(--medio-f); }
+
+
+@media (max-width: 860px) {
+  .estado-sesion, .demo-ctl { flex-wrap: wrap; }
+  .ruta { grid-auto-flow: row; grid-auto-columns: auto; gap: 10px; }
+  .ruta li { padding: 0 0 0 30px; }
+  .ruta li::after { display: none; }
+}
+
+/* Ficha imprimible: solo el contenido del caso */
+@media print {
+  .top, nav, #toast, .popover, .no-imprimir, #acciones, #volver, details.tecnico { display: none !important; }
+  main { display: block; }
+  #vista { padding: 0; max-width: none; }
+  body { background: #fff; }
+  .panel { break-inside: avoid; border-color: #bbb; }
+  .dos { grid-template-columns: 1fr 1fr; }
+}
+
+/* Selector de rol activo (persona con varios roles) */
+nav .roles { padding: 0 24px 14px; margin: -4px 0 10px; border-bottom: 1px solid var(--linea); display: flex; flex-wrap: wrap; gap: 6px; }
+nav .roles span { width: 100%; font-size: 12.5px; color: var(--gris); }
+nav .roles button { width: auto; border: 1px solid var(--linea); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; color: var(--tinta); background: var(--papel); }
+nav .roles button[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
+nav .roles button:hover:not([aria-pressed="true"]) { background: var(--cielo); }
+@media (max-width: 860px) { nav .roles { width: 100%; padding: 8px 16px; margin: 0; } }
+

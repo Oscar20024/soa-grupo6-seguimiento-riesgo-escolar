@@ -47,7 +47,9 @@ async function iniciar(puerto) {
     'recordatorio.plazo': (ev) => avisar(ev, [ev.datos.responsableId, 'DIRECCION'], 'Plazo de primera atención vencido',
       `El caso ${ev.datos.casoId} superó el plazo de primera atención. Si no se atiende en un día, se derivará automáticamente a orientación.`),
     'caso.escalado': (ev) => avisar(ev, ['DIRECCION', 'ORIENTACION'], 'Caso derivado a orientación', `El caso ${ev.datos.casoId} fue derivado${ev.datos.motivo === 'RN-10' ? ' automáticamente porque venció el plazo de primera atención' : ev.datos.motivo ? `: ${String(ev.datos.motivo).replace(/^RN-\d+:\s*/, '')}` : ''}.`),
-    'caso.cerrado': (ev) => avisar(ev, [ev.datos.responsableId], 'Caso cerrado', `El caso ${ev.datos.casoId} fue cerrado con mejora sostenida.`),
+    'caso.cerrado': (ev) => (ev.datos.cerradoPor === 'ORIENTACION'
+      ? avisar(ev, [ev.datos.responsableId, 'DIRECCION'], 'Caso cerrado por orientación', `Orientación cerró el caso ${ev.datos.casoId} tras su atención especializada.`)
+      : avisar(ev, [ev.datos.responsableId], 'Caso cerrado', `El caso ${ev.datos.casoId} fue cerrado con mejora sostenida.`)),
     'asignacion.pendiente': (ev) => avisar(ev, ['DIRECCION'], 'Caso pendiente de asignación',
       `Una alerta de riesgo ${String(ev.datos.nivel).toLowerCase()} (${ev.datos.alertaId}) todavía no pudo registrarse como caso. El sistema reintentará; revise la asignación.`),
   });
