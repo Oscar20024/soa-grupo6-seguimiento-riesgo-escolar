@@ -1,66 +1,83 @@
 # 05 · Estado actual y plan
 
-_Última actualización: 2026-11-29 (sesión 1, revisión final antes de subir a GitHub). Nota estimada por el auditor de rúbrica: ≈ 9/20 si se entregara hoy; 17-19/20 completando el plan._
+_Última actualización: miércoles 02/12/2026, verificación antes del último commit. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 8 días)._
 
-## Estado
+## Dónde nos quedamos
 
-| Entregable | Estado | Dónde |
+- **El prototipo está terminado y estable** (portal v0.3, paquete 0.1.1). Flujo P-01 completo, 7 escenarios de error demostrables, trazabilidad por Correlation ID y 12 pantallas en 5 perfiles. **11/11 pruebas en verde**.
+- **Arranque verificado en una PC nueva** (02/12): solo con los archivos del repositorio y Node 22, `npm start` levanta los 11 componentes y la semilla carga 5 casos por el flujo real.
+- **Repositorio en GitHub actualizado:** rama `main`, último commit `066f0b0` (“Túnel con npm run tunel, manual PDF y contexto actualizado”). Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
+- **Se puede compartir** por túnel de Cloudflare (`npm run tunel`, probado el 29/11) mientras no esté en Render.
+- **Manual de usuario y técnico en PDF** (36 páginas, 28 capturas anotadas): `contexto/manual/Manual_SOA_P01_Grupo6.pdf`.
+- **Lo que falta son entregables de documentación**: informe, presentación, contratos OpenAPI/AsyncAPI, evidencias, BPMN AS-IS. Además falta publicar en Render.
+
+## Estado por entregable de la pauta
+
+| Entregable (pauta, sección 5) | Estado | Dónde | Qué falta |
+|---|---|---|---|
+| 3 · Prototipo y código | ✅ Hecho | `prototipo/` | Solo mejoras opcionales (P2) |
+| 5 · Guía de ejecución | ✅ Hecho | `prototipo/README.md` + `README.md` raíz + manual, Parte B8 | Exportarla a PDF si se entrega como `05_Guia_de_Ejecucion.pdf` |
+| Manual de usuario y técnico | ✅ Hecho (extra) | `contexto/manual/` | Regenerarlo si cambia el portal |
+| Contratos (pauta 3.4: “adjuntar OpenAPI/AsyncAPI”) | ⏳ Pendiente | `prototipo/contratos/` (vacía, solo README) | `openapi.yaml` y `asyncapi.yaml` sacados del código |
+| 4 · Evidencias (sección 6: éxito, validación, fallo, trazabilidad) | ⏳ Parcial | Capturas del manual; salida de `npm test` | Carpeta `04_Evidencias/` con solicitudes y respuestas, logs y salida de pruebas; script `npm run evidencias` |
+| Despliegue público | ⏳ Pendiente | `render.yaml` listo | Blueprint en Render + `DEMO_PASSWORD`; probar el guion y anotar la URL aquí |
+| BPMN AS-IS (pauta 3.2) | ⏳ Pendiente | — | Diagrama del proceso manual actual (el APF3 solo tiene el TO-BE) |
+| Diagramas actualizados | ⏳ Parcial | Arquitectura y estados del ORQ en el manual (B1, B2) | Secuencia real a partir de una traza; arquitectura implementado/simulado/futuro para el informe |
+| 1 · Informe final (PDF) | ⏳ No iniciado | — | Capítulos I–VIII (ver `02_pauta_y_rubrica.md`). Reusar `03`, `04`, el manual y la bitácora |
+| 2 · Presentación | ⏳ No iniciada | — | Hilo: problema → proceso → arquitectura → integración → demo → resultados |
+| Colaboradores en GitHub | ❓ Por confirmar | Settings → Collaborators | Invitar al docente y a los 2 integrantes |
+
+## Plan hasta la entrega
+
+| Fecha | Meta | Responsable sugerido |
 |---|---|---|
-| Prototipo v0.1 (flujo P-01 + 7 escenarios de error + trazabilidad + portal) | ✅ Hecho y auditado (3 agentes), 11/11 pruebas en verde | `prototipo/` |
-| Portal v0.2 (auditado por 3 agentes: usabilidad, funcionalidad, demo) | ✅ Hecho | `contexto/07_auditoria_portal_2026-11-29.md` |
-| Portal v0.3 simplificado (12 pantallas, centro de control, datos de demostración en todos los roles) | ✅ Hecho | `06_bitacora.md` (sesión 4) |
-| Guía de ejecución | ✅ Actualizada con el guion v0.2 | `prototipo/README.md` |
-| Repositorio GitHub | ⏳ Creado (privado) https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar — falta push y agregar docente e integrantes como colaboradores | raíz del repo |
-| Despliegue en Render | ⏳ Pendiente: Blueprint desde el repo (usa `render.yaml` de la raíz, `rootDir: prototipo`) + `DEMO_PASSWORD` | `render.yaml` |
-| Contratos OpenAPI 3.1 / AsyncAPI 3.0 | ⏳ Pendiente | `prototipo/contratos/` |
-| Evidencias (capturas, salidas de pruebas, logs) | ⏳ Pendiente | `04_Evidencias/` |
-| BPMN AS-IS + TO-BE actualizado | ⏳ Pendiente | — |
-| Diagramas actualizados (arquitectura con implementado/simulado, secuencia real) | ⏳ Pendiente | — |
-| Informe final (PDF) | ⏳ No iniciado (por indicación del equipo, más adelante) | — |
-| Presentación | ⏳ No iniciada | — |
+| Mié 02/12 | Último commit con contexto actualizado; cada integrante clona y corre `npm start` y `npm test` | Todos |
+| Jue 03/12 | Render en línea + contratos OpenAPI/AsyncAPI desde el código | Oscar (Render) · por definir (contratos) |
+| Vie 04/12 | Evidencias (`04_Evidencias/`) y BPMN AS-IS | por definir |
+| Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
+| Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
+| Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |
+| Jue 10/12 | Entrega antes de la 1:30 p. m. | Oscar |
 
-## Backlog priorizado
+Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Informe_Final.pdf · 02_Presentacion.pptx · 03_Prototipo_y_Codigo/ (o enlace al repositorio) · 04_Evidencias/ · 05_Guia_de_Ejecucion (README o PDF)`.
 
-**P1 — necesario para la nota**
-1. Contratos: `openapi.yaml` (C-01..C-04, C-06, carga de lote, PATCH estado) y `asyncapi.yaml` (10 eventos) **generados a partir del código** y revisados con el agente de coherencia.
-2. Desplegar en Render y verificar el guion de demo completo en la URL pública.
-3. Script `npm run evidencias` que ejecute los escenarios y guarde solicitudes/respuestas/logs en `evidencias/` (sirve como evidencia alternativa si falla internet).
-4. BPMN AS-IS (proceso manual actual) — la pauta lo pide y el APF3 no lo tiene.
-5. Inventario completo con “propósito”, “consumidores” y “datos que gestiona”.
-6. Sección “fallo confirmado vs. resultado desconocido por timeout” (pauta 3.6): ya está demostrado con E‑06; falta redactarlo.
+## Backlog
 
-**P2 — mejora la defensa**
-0a. Reasignar el responsable de un caso (dirección; `PATCH /casos/{id}/responsable`, Tabla 22).
-0. Devolver caso ESCALADO → EN_ATENCION (orientación) y cierre propuesto por el tutor y validado por el ORQ; asignar tutor a un estudiante sin tutor (ver `07`).
-7. Botón “Cerrar caso” del tutor validado por el ORQ (alinea con Tabla 9) o justificar el cierre automático.
-8. Anulación de intervención (`intervencion.anulada`) — compensación ya modelada en el ORQ, falta el endpoint en SRV‑05.
-9. Reasignación de responsable (`PATCH /casos/{id}/responsable`) para la compensación “tutor ya no está a cargo”.
-10. E‑08 (reinicio del ORQ): hacer el arranque re‑entrante (`CREATE TABLE IF NOT EXISTS`, semillas idempotentes, retomar instancias `INICIADA`, persistir secuencia y reloj) y demostrarlo con `RESET_ON_START=0` en local. Ver `04`, “No implementado”.
-11. Página “Acerca de / arquitectura” en el portal que muestre implementado vs. simulado.
+**P1: necesario para la nota**
+1. **Contratos**: `openapi.yaml` (C-01..C-04, C-06, carga de lote, `PATCH /casos/{id}/estado`, `GET /academico/periodos`, `GET /reportes/lotes`, `PATCH /notificaciones/{id}/leida`) y `asyncapi.yaml` (10 eventos con su sobre común). Revisarlos con el agente de coherencia.
+2. **Render**: desplegar, probar el guion completo en la URL pública y anotar la URL en este archivo.
+3. **Evidencias**: script `npm run evidencias` que ejecute los 4 tipos de prueba de la sección 6 y guarde solicitudes, respuestas y logs en `04_Evidencias/`. También sirve como respaldo si falla internet.
+4. **BPMN AS-IS** del proceso manual actual.
+5. **Inventario completo** con “propósito”, “consumidores” y “datos que gestiona” (la tabla de B1 del manual es una base).
+6. Redactar **“fallo confirmado vs. resultado desconocido por timeout”** (pauta 3.6): ya se demuestra con E-06, falta el texto.
+7. **Declarar en el informe** las diferencias con el APF3 listadas en `04_decisiones_prototipo.md` (puntos 1–33).
 
-8b. Ajustar la matriz de permisos a la Tabla 24 (orientación puede escalar y ver reportes agregados; alcance por objeto del docente) o documentar la simplificación.
-8c. `GET /reportes/casos` (SRV-07) o quitarlo del inventario; aviso cuando un estudiante en seguimiento deja de cumplir RN-01.
+**P2: mejora la defensa (si sobra tiempo)**
+1. Reasignar el responsable de un caso (dirección; `PATCH /casos/{id}/responsable`, Tabla 22) y asignar tutor a un estudiante sin tutor.
+2. Devolver un caso ESCALADO → EN_ATENCION (orientación) y cierre propuesto por el tutor y validado por el ORQ (alinea con la Tabla 9), o justificar el cierre automático.
+3. Anular una intervención (`intervencion.anulada`): el ORQ ya la consume, falta el endpoint en SRV-05.
+4. E-08 demostrable: arranque re-entrante (`CREATE TABLE IF NOT EXISTS`, semillas idempotentes, retomar instancias, persistir la secuencia y el reloj) con `RESET_ON_START=0`.
+5. Mínimo de días dictados antes de aplicar RN-03 (por ejemplo, 10), por validar con tutoría.
+6. Matriz de permisos exacta de la Tabla 24 (orientación puede escalar y ver reportes; alcance por objeto del docente) o documentar la simplificación.
+7. Aviso cuando un estudiante en seguimiento deja de cumplir RN-01 (retiro).
 
-**P3 — opcional**
-12. Docker Compose con `MODO=separado` por contenedor; adaptador AMQP real (CloudAMQP) detrás de la misma interfaz del BUS.
-
-## Cronograma sugerido (entrega jueves 10/12, 1:30 p. m.)
-
-| Fecha | Meta |
-|---|---|
-| Dom 29/11 – Lun 30/11 | Repo en GitHub (privado); despliegue en Render; cada integrante corre `npm start` y `npm test` en su PC y recorre el guion de demo |
-| Mar 01/12 – Mié 02/12 | Contratos OpenAPI/AsyncAPI, script de evidencias, BPMN AS‑IS |
-| Jue 03/12 – Sáb 05/12 | Informe final (capítulos I–VIII) con diagramas actualizados |
-| Dom 06/12 – Lun 07/12 | Presentación y guion de demo; reparto de partes |
-| Mar 08/12 – Mié 09/12 | Ensayo completo con preguntas; auditoría final con agentes; empaquetado |
-| Jue 10/12 | Entrega antes de la 1:30 p. m. |
+**P3: después del curso (evolución hacia el diseño objetivo)**
+- Flowable en lugar del ORQ ligero, RabbitMQ (o CloudAMQP) detrás de la misma interfaz del BUS, Keycloak (OIDC + PKCE, RS256, MFA), PostgreSQL con un esquema por servicio.
+- Docker Compose con un contenedor por componente (`MODO=separado`).
+- Loki, Prometheus, Grafana y Jaeger en lugar de OBS.
+- Integración con la API de Cubicol y SIAGIE (requiere autorización), correo SMTP real y TLS interno.
+- Calendario escolar real tomado de Cubicol en lugar de las fechas referenciales de `calendario.js`.
 
 ## Preguntas probables del docente (preparar respuesta)
 
-- ¿Qué está implementado y qué simulado? ¿Por qué no usaron Flowable/RabbitMQ/Keycloak reales?
-- Muestre el contrato de C‑04 y la solicitud real en la traza. ¿Qué pasa si la respuesta se pierde?
-- ¿Cómo saben si un timeout es fallo o éxito desconocido? (E‑06: misma Idempotency‑Key; SRV‑04 devuelve el mismo caso).
-- ¿Por qué híbrido y no solo coreografía?
-- Reconstruyan la operación de un estudiante con el Correlation ID.
-- ¿Qué impide que un tutor vea casos de otra sección? (rol en gateway + objeto en SRV‑04; prueba 2b).
-- ¿Qué pasa si el BUS se cae? (outbox, E‑07).
+| Pregunta | Respuesta corta | Dónde mostrarlo |
+|---|---|---|
+| ¿Qué está implementado y qué simulado? ¿Por qué no Flowable, RabbitMQ o Keycloak reales? | Componentes propios ligeros que conservan lo esencial; plan gratuito de Render (512 MB, sin red privada). Simulados: Cubicol (CSV), correo, reloj, datos | Manual B3 y B9; `04` |
+| Muestre el contrato de C-04 y la solicitud real. ¿Qué pasa si la respuesta se pierde? | Misma Idempotency-Key = alertaId; SRV-04 devuelve el mismo caso | Falla “Respuesta perdida” + Trazabilidad (WARN) |
+| ¿Cómo distinguen un fallo de un resultado desconocido por timeout? | Solo se reintenta lo transitorio; el reintento con la misma clave es seguro | E-06, `shared/cliente.js` |
+| ¿Por qué híbrido y no solo coreografía? | Camino principal con orden, plazos y compensación → orquestación; avisos, reportes y auditoría → eventos | Manual B3 |
+| Reconstruyan la operación de un estudiante | Correlation ID `<lote>.<código>` | Administración → Trazabilidad |
+| ¿Qué impide que un tutor vea otra sección? | Rol en el gateway + autorización por objeto en SRV-04/05 | Prueba 2b; iniciar sesión con `tutor020` |
+| ¿Y si se cae el BUS? | Outbox: los eventos esperan y salen al volver | Falla “Mensajería caída” |
+| ¿Quién es el orquestador y qué decide? | ORQ (`services/orq`, :4109): instancia por estudiante, C-01..C-04, temporizadores RN-08/09/10, compensación | Manual B2 |
+| ¿Cómo detectan el riesgo a tiempo si un alumno falta mucho a inicios de mes? | % sobre días dictados hasta la fecha de corte + envíos semanales acumulados | Docente → ayuda de días; `04`, punto 29 |

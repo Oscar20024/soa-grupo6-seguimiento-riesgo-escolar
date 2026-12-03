@@ -17,6 +17,7 @@ Carpeta de contexto del **Proyecto Final de Arquitectura Orientada al Servicio (
 | `07_auditoria_portal_2026-11-29.md` | Auditoría del portal con agentes y cambios derivados | Si se repite la auditoría |
 | `08_ejecucion_por_tunel.md` | Cómo compartir el prototipo por túnel (`npm run tunel`), comandos, pautas y problemas vistos | Si cambia el procedimiento |
 | `manual/` | Manual de usuario y técnico (PDF) con capturas anotadas, y su fuente HTML | Si cambia el portal |
+| `fuentes/` | Texto extraído del APF3 y de las indicaciones del Proyecto Final (fuente de verdad del diseño) | No se modifica |
 | `agentes/` | Prompts de agentes auditores reutilizables (rúbrica, coherencia, código/seguridad) | Si se ajusta el criterio de auditoría |
 
 El código está en `../prototipo/` (su `README.md` es la guía de instalación y ejecución).
@@ -34,5 +35,5 @@ El código está en `../prototipo/` (su `README.md` es la guía de instalación 
 - **Caso:** plataforma SOA para identificar, atender y dar seguimiento a estudiantes en riesgo escolar en la I.E. Mayor FAP René García Castellano (Ica, 2026). Proceso **P-01**.
 - **Diseño (APF3):** 8 servicios (SRV-01..08) + orquestador (ORQ) + broker (BUS) + API Gateway; coordinación **híbrida** (orquestación del camino principal, coreografía para avisos/reportes/auditoría).
 - **Proyecto Final:** consolidar APF1-3 + **prototipo verificable** del flujo principal con interacción entre servicios, un escenario de error y evidencia de trazabilidad. Entrega hasta el **jueves 10/12/2026, 1:30 p. m.**
-- **Prototipo v0.1 (hecho):** Node 22 sin dependencias; 11 componentes HTTP independientes con su propia base SQLite; flujo P-01 completo, 7 escenarios de error, trazabilidad por Correlation ID, portal por rol; 11 pruebas automáticas en verde; desplegable en Render (un Web Service gratuito).
-- **Siguiente:** contratos OpenAPI/AsyncAPI coherentes con el código, despliegue en Render, captura de evidencias, diagramas actualizados, informe y presentación.
+- **Prototipo (hecho, portal v0.3):** Node 22 sin dependencias; 11 componentes HTTP independientes con su propia base SQLite; flujo P-01 completo, 7 escenarios de error, trazabilidad por Correlation ID, 12 pantallas en 5 perfiles, calendario escolar, botón de reinicio de datos; 11 pruebas en verde; se comparte por túnel (`npm run tunel`) y está listo para Render. Manual en PDF de 36 páginas en `manual/`.
+- **Siguiente (02/12):** Render, contratos OpenAPI/AsyncAPI desde el código, evidencias, BPMN AS-IS, informe y presentación. Plan día por día en `05_estado_y_plan.md`.

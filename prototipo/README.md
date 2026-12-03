@@ -20,7 +20,10 @@ cd prototipo
 npm start                 # modo único (igual que en Render) → http://localhost:3000 (con datos de demostración)
 npm run start:separado    # cada componente en su propio proceso del sistema operativo (funciona en Windows, macOS y Linux)
 npm test                  # 11 pruebas de extremo a extremo (≈ 25 s)
+npm run tunel             # Windows: comparte el portal por Internet (sección 2.1)
 ```
+
+Manual de usuario y técnico con capturas anotadas: [`contexto/manual/Manual_SOA_P01_Grupo6.pdf`](../contexto/manual/Manual_SOA_P01_Grupo6.pdf).
 
 Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env start.js`). Si no se definen, los secretos se generan al azar al arrancar. Las bases SQLite se recrean con datos semilla en cada inicio.
 
@@ -28,12 +31,12 @@ Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env star
 
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
-| `docente01` | DOCENTE | Cargar lotes académicos |
-| `tutor014` | TUTOR (3.° B, TUT‑014) | Ver sus casos, registrar intervenciones, derivar |
+| `docente01` | DOCENTE | Registrar los datos del periodo (tabla o CSV) y ver el resultado |
+| `tutor014` | TUTOR (3.° B, TUT‑014) | Mi sección, atender casos, derivar a orientación, avisos |
 | `tutor020` | TUTOR (3.° C, TUT‑020) | Ídem para 3.° C (sirve para probar la autorización por objeto) |
-| `orienta01` | ORIENTACION | Casos escalados |
-| `director01` | DIRECTIVO | Indicadores, todos los casos, instancias, auditoría |
-| `admin01` | ADMIN | Escenarios de error, trazabilidad, monitoreo, reloj simulado |
+| `orienta01` | ORIENTACION | Casos derivados a orientación y atención especializada |
+| `director01` | DIRECTIVO | Panel institucional, todos los casos, derivar, avisos |
+| `admin01` | ADMIN | Centro de control (diagrama en vivo, fallas simuladas, reloj, DLQ), trazabilidad y auditoría; no ve datos de estudiantes |
 
 ### 2.1 Compartir la ejecución local por túnel (Cloudflare Quick Tunnel)
 
@@ -86,7 +89,7 @@ Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 | OBS | **Implementado (simplificado)** | Colector en memoria. Diseño objetivo: Loki + Prometheus + Grafana + Jaeger |
 | Servidor de correo | **Simulado (mock)** | `services/srv06-notificaciones/adaptadorCorreo.js`; no envía correos reales |
 | Fuente académica Cubicol | **Simulada** con archivos CSV | Adaptador `srv02-academico/adaptadorCsv.js` |
-| Datos de matrícula | **Semilla ficticia** | 15 estudiantes en 3.° B y 3.° C |
+| Datos de matrícula | **Semilla ficticia** | 20 estudiantes: 3.° B (10, uno retirado) y 3.° C (10, uno sin tutor) |
 | Reloj del proceso | **Simulado** | Permite adelantar días para RN-08/09/10 |
 | Cubicol API, SIAGIE, PostgreSQL por esquema, TLS interno, MFA | **Evolución futura** | |
 

@@ -126,3 +126,16 @@ Pedido del equipo: “muchas opciones son de relleno; simplificado, visual y fun
   - Parte A: uso del portal por rol, con 28 capturas reales anotadas (recuadros y flechas rojas numeradas, con su leyenda), reglas de riesgo, plazos, avisos y preguntas frecuentes.
   - Parte B: guía técnica (arquitectura con puertos, quién es el ORQ y sus estados, por qué orquestación + coreografía y por qué componentes ligeros, recorrido de una carga, contratos y eventos, patrones de confiabilidad, seguridad, E-01..E-08, operación, túnel, Render y límites).
   - La fuente y los scripts para regenerarlo están en `contexto/manual/fuente/`.
+
+## 2026-12-02 · Sesión 5 — Verificación antes del último commit
+
+- **Carpeta del equipo (PC de Oscar):** árbol de trabajo limpio y al día con `origin/main` (commit `066f0b0`). Los 96 archivos de código y contexto coinciden con la versión de trabajo.
+- **Ejecución en una PC nueva:** se copió solo lo que está en el repositorio y se ejecutó con Node 22. `npm start` levanta los 11 componentes y la semilla carga 5 casos; `/health` responde OK; la ayuda de contraseña queda oculta con `DEMO_PASSWORD`. `npm test`: 11/11 en verde (~20 s).
+- **Contexto actualizado:**
+  - `05_estado_y_plan.md` reescrito: dónde nos quedamos, estado por entregable de la pauta, plan del 02/12 al 10/12, backlog P1/P2/P3 (incluye la evolución al diseño objetivo) y tabla de preguntas probables con dónde mostrar cada respuesta.
+  - `04_decisiones_prototipo.md`: puntos 30–33 (reinicio de datos, túnel, ayuda de contraseña, manual).
+  - `00_LEEME.md`: resumen al día y carpeta `fuentes/` en el índice.
+  - `README.md` de la raíz: cómo ejecutar en otra computadora, comandos, estado y cómo continuar con un asistente.
+  - `prototipo/README.md`: tabla de usuarios según el portal v0.3, 20 estudiantes en la semilla, `npm run tunel` y enlace al manual.
+- **Limpieza:** la carpeta `Claude outputs/` (8 capturas antiguas del portal v0.2, generadas por la app de Claude) estaba en el repositorio. Se agregó a `.gitignore` y se sale del repositorio con `git rm -r --cached "Claude outputs"`; las capturas vigentes están en `contexto/manual/fuente/img/`.
+- **Pendiente:** ver `05_estado_y_plan.md` (Render, contratos, evidencias, BPMN AS-IS, informe y presentación).
