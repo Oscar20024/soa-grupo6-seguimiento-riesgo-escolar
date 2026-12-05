@@ -151,3 +151,22 @@ Pedido del equipo: “muchas opciones son de relleno; simplificado, visual y fun
 - **Pendiente:** regenerar el manual PDF con el portal v0.4; commit y push (no se hizo en esta sesión).
 - 2026-12-02 · **Se quitó el botón Guion** y su panel lateral del portal (pedido del equipo). El guion de la exposición queda en `10_guion_exposicion_web.md`. Sin cambios en la API.
 - 2026-12-02 · **Varios roles por persona** (decisión 42): los tutores también son docentes y cambian de rol con “Trabajar como” sin volver a ingresar; `docente01` sigue siendo solo docente. `POST /auth/rol` en SRV-08 y gateway. Prueba nueva → **15/15**.
+
+## 2026-12-04 · Sesión 7 — Carpeta completa y autoexplicativa
+
+Pedido del equipo: “que otra IA u otra persona que vea por primera vez la carpeta entienda dónde nos quedamos, con toda la documentación”.
+
+- **Carpeta del proyecto:** ahora está en `C:\Users\lenovo\Videos\SOA_Grupo6_contexto_y_prototipo_v0.1` (antes en Descargas). Al empezar estaba limpia y al día con `origin/main` (`9da1fdd`, portal v0.4); 15/15 pruebas en verde.
+- **Nuevo `documentacion/DOCUMENTACION_COMPLETA.md` y `.pdf`:** todo el proyecto en un documento. Incluye:
+  - mapa de la carpeta, alcance y restricciones, pauta y rúbrica;
+  - requerimientos funcionales (RF-01..19) y no funcionales, reglas RN-01..10 con su ubicación en el código, roles y permisos;
+  - inventario de componentes (puerto, datos, llama a, publica, consume), matriz BPMN ↔ servicio, recorrido de punta a punta, estados;
+  - contratos y eventos, confiabilidad y E-01..E-08, seguridad, portal, datos de demostración, pruebas, operación;
+  - implementado/simulado/futuro, limitaciones, decisiones, estado, historial y glosario.
+  - El PDF se genera con `python3 documentacion/fuente/generar_pdf.py`.
+- **Contratos** `prototipo/contratos/openapi.yaml` (OpenAPI 3.1, 43 rutas) y `asyncapi.yaml` (AsyncAPI 3.0, 11 eventos), extraídos del código y verificados (referencias internas válidas). Decisión 43: C-07 y C-08 propuestos.
+- **Manual regenerado con el portal v0.4** (39 páginas, 30 capturas): ruta del caso, “Trabajar como”, cierre por orientación, pantalla Estudiantes con asignar tutor, descargas, reinicio en la cabecera, plazos vencidos (+6 días) y E-01 en rojo. Copia en `documentacion/`. Los scripts de captura y generación son ahora portables (`CHROME_PATH`, Playwright local o global).
+- **`CLAUDE.md` y `AGENTS.md`** en la raíz: orden de lectura y reglas del equipo para cualquier asistente de IA.
+- **Originales del curso** en `contexto/fuentes/originales/`: APF3 (.docx), indicaciones del Proyecto Final (.pdf) y 5 capturas de la plataforma con las indicaciones de la tarea.
+- Actualizados `README.md` (raíz), `00_LEEME.md`, `04` (decisiones 43–44), `05` (estado al 04/12, contratos hechos, plan) y `contexto/manual/README.md`.
+- **Pendiente:** commit y push; Render; evidencias; BPMN AS-IS; informe y presentación.

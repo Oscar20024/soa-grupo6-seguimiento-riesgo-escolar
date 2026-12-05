@@ -8,6 +8,9 @@ Carpeta de contexto del **Proyecto Final de Arquitectura Orientada al Servicio (
 
 | Archivo | Contenido | Cuándo actualizar |
 |---|---|---|
+| **`../documentacion/DOCUMENTACION_COMPLETA.md`** (y `.pdf`) | **Todo el proyecto en un documento**: mapa de la carpeta, alcance, requerimientos RF/RNF, reglas, roles, componentes y conexiones, flujo, estados, contratos, errores E-01..E-08, seguridad, portal, pruebas, operación, implementado/simulado/futuro, limitaciones, estado y glosario | Si cambia el sistema (regenerar el PDF) |
+| `../CLAUDE.md` / `../AGENTS.md` | Instrucciones para asistentes de IA (orden de lectura y reglas del equipo) | Si cambian las reglas |
+| `../prototipo/contratos/` | `openapi.yaml` (43 rutas) y `asyncapi.yaml` (11 eventos), extraídos del código | Si cambia una ruta o un evento |
 | `01_proyecto.md` | Organización, problema, objetivos, actores, equipo, fechas | Si cambia el alcance o hay observaciones del docente |
 | `02_pauta_y_rubrica.md` | Qué pide el Proyecto Final (Semana 18), rúbrica de 20 puntos, entregables, pruebas mínimas e interpretación | Si el docente da nuevas indicaciones |
 | `03_diseno_apf3.md` | Resumen del diseño APF3: servicios SRV-01..08, contratos C-01..06, eventos, reglas RN-01..10, estados, errores E-01..08, seguridad, indicadores | Si se corrige el diseño |
@@ -18,13 +21,13 @@ Carpeta de contexto del **Proyecto Final de Arquitectura Orientada al Servicio (
 | `09_auditoria_web_2026-12-02.md` | Auditoría del portal (requisitos, funciones, diseño, eficiencia, seguridad) y cambios v0.4 | Si se repite la auditoría |
 | `10_guion_exposicion_web.md` | **Cómo exponer la web**: preparación, guion de 9 pasos con tiempos, qué decir, real vs. simulado, plan B y preguntas | Si cambia el portal o el reparto |
 | `08_ejecucion_por_tunel.md` | Cómo compartir el prototipo por túnel (`npm run tunel`), comandos, pautas y problemas vistos | Si cambia el procedimiento |
-| `manual/` | Manual de usuario y técnico (PDF) con capturas anotadas, y su fuente HTML | Si cambia el portal |
-| `fuentes/` | Texto extraído del APF3 y de las indicaciones del Proyecto Final (fuente de verdad del diseño) | No se modifica |
+| `manual/` | Manual de usuario y técnico (PDF, 39 páginas, portal v0.4) con capturas anotadas, y su fuente (HTML, capturas y scripts) | Si cambia el portal |
+| `fuentes/` | Texto extraído del APF3 y de las indicaciones del Proyecto Final; en `fuentes/originales/` el APF3 (.docx), la pauta (.pdf) y las capturas de las indicaciones de la plataforma | No se modifica |
 | `agentes/` | Prompts de agentes auditores reutilizables (rúbrica, coherencia, código/seguridad) | Si se ajusta el criterio de auditoría |
 
 El código está en `../prototipo/` (su `README.md` es la guía de instalación y ejecución).
 
-**Repositorio:** `soa-grupo6-seguimiento-riesgo-escolar` en GitHub (privado; el docente se agrega como colaborador). Raíz: `README.md`, `render.yaml`, `.gitignore`, `.gitattributes`, `contexto/`, `prototipo/`. Despliegue: Render Blueprint → servicio `soa-grupo6-p01`.
+**Repositorio:** `soa-grupo6-seguimiento-riesgo-escolar` en GitHub (privado; el docente se agrega como colaborador). Raíz: `README.md`, `CLAUDE.md`, `AGENTS.md`, `render.yaml`, `.gitignore`, `.gitattributes`, `documentacion/`, `contexto/`, `prototipo/`. Despliegue: Render Blueprint → servicio `soa-grupo6-p01`.
 
 ## Cómo retomar en un chat nuevo
 
@@ -37,5 +40,5 @@ El código está en `../prototipo/` (su `README.md` es la guía de instalación 
 - **Caso:** plataforma SOA para identificar, atender y dar seguimiento a estudiantes en riesgo escolar en la I.E. Mayor FAP René García Castellano (Ica, 2026). Proceso **P-01**.
 - **Diseño (APF3):** 8 servicios (SRV-01..08) + orquestador (ORQ) + broker (BUS) + API Gateway; coordinación **híbrida** (orquestación del camino principal, coreografía para avisos/reportes/auditoría).
 - **Proyecto Final:** consolidar APF1-3 + **prototipo verificable** del flujo principal con interacción entre servicios, un escenario de error y evidencia de trazabilidad. Entrega hasta el **jueves 10/12/2026, 1:30 p. m.**
-- **Prototipo (hecho, portal v0.4):** Node 22 sin dependencias; 11 componentes HTTP independientes con su propia base SQLite; flujo P-01 completo, 7 escenarios de error, trazabilidad por Correlation ID, 13 pantallas en 5 perfiles, ruta del caso, asignación de tutor, cierre por orientación, calendario escolar, botón de reinicio de datos; 15 pruebas en verde; se comparte por túnel (`npm run tunel`) y está listo para Render. Manual en PDF de 36 páginas en `manual/`.
-- **Siguiente (02/12):** Render, contratos OpenAPI/AsyncAPI desde el código, evidencias, BPMN AS-IS, informe y presentación. Plan día por día en `05_estado_y_plan.md`.
+- **Prototipo (hecho, portal v0.4):** Node 22 sin dependencias; 11 componentes HTTP independientes con su propia base SQLite; flujo P-01 completo, 7 escenarios de error, trazabilidad por Correlation ID, 13 pantallas en 5 perfiles, ruta del caso, asignación de tutor, cierre por orientación, calendario escolar, botón de reinicio de datos; 15 pruebas en verde; se comparte por túnel (`npm run tunel`) y está listo para Render. Contratos OpenAPI/AsyncAPI, manual de 39 páginas, guía no técnica, guion de exposición y documentación completa en `../documentacion/`.
+- **Siguiente (04/12):** Render, evidencias, BPMN AS-IS, informe y presentación. Plan día por día en `05_estado_y_plan.md`.

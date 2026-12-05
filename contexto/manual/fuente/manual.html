@@ -54,9 +54,9 @@
   <h3>¿Quién hace qué?</h3>
   <div class="roles-grid">
     <div class="rol docente"><h4>Docente</h4><code>docente01</code><ul><li>Registra los datos del periodo.</li><li>Ve el resultado de sus envíos.</li></ul></div>
-    <div class="rol tutor"><h4>Tutor</h4><code>tutor014</code> (3.° B) · <code>tutor020</code> (3.° C)<ul><li>Atiende los casos de su sección.</li><li>Deriva a orientación si hace falta.</li></ul></div>
-    <div class="rol orient"><h4>Orientación</h4><code>orienta01</code><ul><li>Recibe casos derivados.</li><li>Registra la atención especializada.</li></ul></div>
-    <div class="rol dir"><h4>Equipo directivo</h4><code>director01</code><ul><li>Ve el panel de toda la institución.</li><li>Vigila plazos y deriva casos.</li></ul></div>
+    <div class="rol tutor"><h4>Tutor</h4><code>tutor014</code> (3.° B) · <code>tutor020</code> (3.° C)<ul><li>Atiende los casos de su sección.</li><li>Deriva a orientación si hace falta.</li><li>También es docente: cambia de rol con “Trabajar como”.</li></ul></div>
+    <div class="rol orient"><h4>Orientación</h4><code>orienta01</code><ul><li>Recibe casos derivados.</li><li>Registra la atención especializada.</li><li>Cierra el caso al terminar.</li></ul></div>
+    <div class="rol dir"><h4>Equipo directivo</h4><code>director01</code><ul><li>Ve el panel de toda la institución.</li><li>Vigila plazos y deriva casos.</li><li>Asigna tutor a quien no lo tiene.</li></ul></div>
     <div class="rol admin"><h4>Administración</h4><code>admin01</code><ul><li>Supervisa el funcionamiento técnico.</li><li>No ve datos personales.</li></ul></div>
     <div class="rol todos" style="--color:var(--dorado)"><h4>Contraseña</h4>La que el equipo comparte para la demostración. En una PC local sin configurar es <code>demo2026</code>.</div>
   </div>
@@ -77,7 +77,7 @@
     <div style="--color:var(--ok)"><b>Cada 15 días</b>Revisión: se cierra tras 2 revisiones sin riesgo y al menos 1 atención; se deriva si no mejora.</div>
   </div>
   <div class="caja detalle"><h4>Las situaciones de un caso</h4>
-    <b>Sin atender</b> (espera la primera atención) → <b>En atención</b> (el tutor ya registró algo) → <b>En seguimiento</b> (pasó la primera revisión) → <b>Cerrado</b> (mejora sostenida). En cualquier momento puede pasar a <b>Derivado</b> (orientación se hace cargo).
+    <b>Sin atender</b> (espera la primera atención) → <b>En atención</b> (el tutor ya registró algo) → <b>En seguimiento</b> (pasó la primera revisión) → <b>Cerrado</b> (mejora sostenida). En cualquier momento puede pasar a <b>Derivado</b> (orientación se hace cargo y lo cierra al terminar su atención). La ficha muestra este avance como la <b>ruta del caso</b>.
   </div>
 </section>
 
@@ -103,15 +103,15 @@
     <li data-n="1"><b>Hoy</b>Fecha del proceso. Si administración adelantó el reloj, muestra “(+4 d)”.</li>
     <li data-n="2"><b>Ver como</b>Cambia de perfil sin cerrar sesión. Pensado para la demostración.</li>
     <li data-n="3"><b>Vista técnica</b>Muestra códigos de servicios, contratos y Correlation ID. Para la sustentación.</li>
-    <li data-n="4"><b>Salir</b>Cierra la sesión. Por seguridad, la sesión vence a los 15 minutos.</li>
+    <li data-n="4"><b>Salir</b>Cierra la sesión. La sesión se renueva sola mientras se usa el portal.</li>
     <li data-n="5"><b>Menú</b>Solo las pantallas de su perfil. La activa se marca en azul.</li>
-    <li data-n="6"><b>Reiniciar datos</b>Vuelve a los datos iniciales. Pide confirmación (ver abajo).</li>
+    <li data-n="6"><b>↺ Reiniciar</b>Vuelve a los datos iniciales. Pide confirmación (ver abajo).</li>
   </ol>
   <div class="dos" style="align-items:start">
     <figure class="baja" style="margin-top:0"><img src="img/28_reiniciar.jpg"></figure>
     <div>
       <ol class="ley una">
-        <li data-n="3"><b>↺ Reiniciar datos</b>Abre la confirmación.</li>
+        <li data-n="3"><b>↺ Reiniciar</b>En la cabecera. Abre la confirmación.</li>
         <li data-n="1"><b>Reiniciar</b>Borra cargas, atenciones y derivaciones; apaga las fallas simuladas; la fecha vuelve a hoy. Tarda unos 2 segundos.</li>
         <li data-n="2"><b>Cancelar</b>Cierra sin cambiar nada.</li>
       </ol>
@@ -212,6 +212,7 @@
     <li data-n="4"><b>Leyenda</b>Qué significa cada color de las fichas.</li>
     <li data-n="5"><b>Fichas de la sección</b>Todos los estudiantes vigentes. Las fichas con caso se pueden abrir.</li>
     <li data-n="6"><b>Avisos</b>El número rojo indica avisos sin leer.</li>
+    <li data-n="7"><b>Trabajar como</b>El tutor también es docente: cambia de rol sin volver a ingresar. Cada rol ve solo sus pantallas.</li>
   </ol>
 </section>
 
@@ -225,6 +226,8 @@
     <li data-n="4"><b>Los números</b>Faltas sobre días dictados, tardanzas y cursos con C.</li>
     <li data-n="5"><b>Plazo</b>Hasta cuándo debe registrar la primera atención.</li>
     <li data-n="6"><b>Historial</b>Cada cambio: cuándo, quién y por qué.</li>
+    <li data-n="7"><b>Ruta del caso</b>En qué punto del proceso está: abierto → primera atención → seguimiento → cerrado (o derivado), con fechas.</li>
+    <li data-n="8"><b>Imprimir ficha</b>Imprime o guarda en PDF solo el contenido de la ficha.</li>
   </ol>
 
 </section>
@@ -300,6 +303,17 @@
   <div class="caja tecnico"><h4>Privacidad</h4>El detalle de las sesiones de orientación es confidencial; tutor y dirección solo ven los acuerdos.</div>
 </section>
 
+<section class="salto orient">
+  <h3 style="margin-top:0">Cerrar el caso derivado</h3>
+  <figure class="media"><img src="img/17b_orientacion_cerrar.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Cerrar caso</b>Pestaña para terminar el caso cuando la atención especializada concluyó.</li>
+    <li data-n="2"><b>Resultado de la atención</b>Obligatorio (al menos 10 caracteres). Queda en el historial.</li>
+    <li data-n="3"><b>Cerrar caso</b>El caso pasa a “Cerrado”; el tutor y la dirección reciben un aviso.</li>
+  </ol>
+  <div class="caja detalle"><h4>Reglas del cierre</h4>Solo orientación puede cerrar un caso derivado, y antes debe haber registrado al menos una atención. Tutor y dirección no pueden hacerlo (el sistema responde “Sin permiso”).</div>
+</section>
+
 <!-- A6 DIRECTIVO -->
 <section class="salto dir">
   <div class="sec dir"><h2>A6. Equipo directivo</h2><span class="pill">director01</span></div>
@@ -311,6 +325,7 @@
     <li data-n="3"><b>Por sección y situación</b>Dónde se concentran los casos.</li>
     <li data-n="4"><b>Requieren atención</b>Casos vencidos o que vencen en 2 días.</li>
     <li data-n="5"><b>Últimos avisos</b>Lo más reciente que pasó.</li>
+    <li data-n="6"><b>Estudiantes sin tutor</b>Aviso con enlace: lleva a la pantalla Estudiantes para asignarlo.</li>
   </ol>
 </section>
 
@@ -318,7 +333,7 @@
   <h3>Cuando los plazos vencen</h3>
   <figure class="alta"><img src="img/24_directivo_vencidos.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Fecha del proceso</b>En la demostración se adelantó 4 días (+4 d).</li>
+    <li data-n="1"><b>Fecha del proceso</b>En la demostración se adelantó 6 días (+6 d).</li>
     <li data-n="2"><b>Vencidos sin atender</b>Se pinta en rojo.</li>
     <li data-n="3"><b>Requieren atención</b>Estudiante, nivel, tutor responsable y plazo. Clic para abrir.</li>
   </ol>
@@ -332,8 +347,25 @@
     <li data-n="2"><b>Sección</b>Solo dirección ve todas las secciones.</li>
     <li data-n="3"><b>Banda de color</b>Rojo alto, naranja medio.</li>
     <li data-n="4"><b>Situación</b>En qué etapa está el caso.</li>
+    <li data-n="5"><b>Descargar lista (Excel)</b>Descarga la lista filtrada; abre bien en Excel en español.</li>
   </ol>
-  <h3>Derivar un caso</h3>
+</section>
+
+<section class="salto dir">
+  <h3 style="margin-top:0">Estudiantes: asignar tutor</h3>
+  <figure class="alta"><img src="img/19b_directivo_estudiantes.jpg" style="max-height:150mm"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Buscar</b>Por nombre o código.</li>
+    <li data-n="2"><b>Sección</b>Filtra 3.° B o 3.° C.</li>
+    <li data-n="3"><b>Descargar lista (Excel)</b>Directorio con tutor y situación.</li>
+    <li data-n="4"><b>Asignar tutor</b>Solo aparece en estudiantes sin tutor. Se elige el tutor de su sección y se confirma.</li>
+    <li data-n="5"><b>Fila del estudiante</b>Matrícula, tutor y situación. Clic para abrir su caso si tiene uno.</li>
+  </ol>
+  <div class="caja detalle"><h4>¿Por qué importa?</h4>Sin tutor no se evalúa el riesgo (regla RN-01). Al asignarlo, el estudiante se evalúa en la siguiente carga de datos. El cambio queda en la bitácora.</div>
+</section>
+
+<section class="salto dir">
+  <h3 style="margin-top:0">Derivar un caso</h3>
   <figure class="baja"><img src="img/20_directivo_derivar.jpg"></figure>
   <ol class="ley">
     <li data-n="1"><b>Motivo</b>Obligatorio.</li>
@@ -389,7 +421,7 @@
   <ol class="ley">
     <li data-n="1"><b>Resumen</b>Cuántos registros y de cuántos componentes.</li>
     <li data-n="2"><b>Cada paso</b>Milisegundos desde el inicio, componente, nivel y mensaje.</li>
-    <li data-n="3"><b>Advertencias</b>Aquí, una solicitud repetida que SRV-04 respondió sin duplicar (idempotencia).</li>
+    <li data-n="3"><b>Llamadas entre servicios</b>Cada contrato (C-01, C-02…) con su resultado y duración. Las líneas WARN muestran, por ejemplo, una solicitud repetida que SRV-04 respondió sin duplicar.</li>
   </ol>
 </section>
 
@@ -417,13 +449,14 @@
     <tr><td class="n">Me equivoqué en un número y ya envié.</td><td>Corríjalo y envíe de nuevo. Los datos nuevos reemplazan a los anteriores y el sistema vuelve a evaluar.</td></tr>
     <tr><td class="n">Se suspendieron clases un día.</td><td>Reste ese día en “Días de clase dictados”. El porcentaje se recalcula.</td></tr>
     <tr><td class="n">¿Cada cuánto envío datos?</td><td>Lo ideal es cada semana, con los datos acumulados del periodo.</td></tr>
-    <tr><td class="n">Un estudiante dice “Sin tutor asignado”.</td><td>No se evalúa hasta que dirección le asigne tutor. Es la regla de solo evaluar a estudiantes vigentes y con tutor.</td></tr>
+    <tr><td class="n">Un estudiante dice “Sin tutor asignado”.</td><td>No se evalúa hasta tener tutor (RN-01). La dirección lo asigna en Estudiantes y se evalúa en la siguiente carga.</td></tr>
     <tr><td class="n">Un estudiante retirado no aparece.</td><td>Correcto: solo aparecen los estudiantes con matrícula vigente.</td></tr>
     <tr><td class="n">No veo los casos de otra sección.</td><td>Cada tutor ve solo su sección. Dirección ve todas.</td></tr>
-    <tr><td class="n">¿Puedo cerrar un caso?</td><td>No. Se cierra solo tras dos revisiones sin riesgo y al menos una atención.</td></tr>
+    <tr><td class="n">¿Puedo cerrar un caso?</td><td>El tutor no: se cierra solo tras dos revisiones sin riesgo y al menos una atención. Orientación sí cierra los casos derivados.</td></tr>
     <tr><td class="n">¿Qué es “Derivado”?</td><td>Orientación (psicología) se hace cargo con atención especializada.</td></tr>
     <tr><td class="n">Riesgo bajo: ¿por qué no hay caso?</td><td>Queda en observación. Solo riesgo medio o alto abre un caso.</td></tr>
-    <tr><td class="n">La pantalla dice “La sesión venció”.</td><td>Vuelva a ingresar. Por seguridad, la sesión vence a los 15 minutos.</td></tr>
+    <tr><td class="n">La pantalla dice “La sesión venció”.</td><td>Vuelva a ingresar. Pasa si la computadora estuvo inactiva mucho tiempo; mientras se usa, la sesión se renueva sola.</td></tr>
+    <tr><td class="n">Soy tutor y también dicto clases.</td><td>Use “Trabajar como” en el menú para pasar de Tutor a Docente sin volver a ingresar.</td></tr>
     <tr><td class="n">Los campos del periodo aparecen vacíos.</td><td>El servidor quedó con una versión antigua. Ciérrelo (Ctrl + C) y vuelva a iniciarlo.</td></tr>
   </table>
 </section>
@@ -506,7 +539,7 @@
   </div>
   <table>
     <tr><th>Componente</th><th>Responsabilidad</th><th>Lo que NO hace</th></tr>
-    <tr><td class="n">SRV-01 Estudiantes</td><td>Matrícula vigente, sección y tutor</td><td>No decide el riesgo</td></tr>
+    <tr><td class="n">SRV-01 Estudiantes</td><td>Matrícula vigente, sección y tutor; asignación de tutor</td><td>No decide el riesgo</td></tr>
     <tr><td class="n">SRV-02 Académico</td><td>Valida e importa lotes; indicadores; calendario y fecha de corte</td><td>No interpreta indicadores</td></tr>
     <tr><td class="n">SRV-03 Riesgo</td><td>Aplica reglas RN-03 a RN-06 y genera alertas</td><td>No crea casos ni conoce al tutor</td></tr>
     <tr><td class="n">SRV-04 Casos</td><td>Crea, asigna, deriva y cierra; estados y plazos</td><td>No decide cuándo reevaluar</td></tr>
@@ -643,6 +676,7 @@
     <tr><td class="n">caso.escalado / caso.cerrado</td><td>SRV-04</td><td>ORQ, SRV-06, SRV-07, SRV-08</td></tr>
     <tr><td class="n">asignacion.pendiente</td><td>ORQ</td><td>SRV-06, SRV-07, SRV-08</td></tr>
     <tr><td class="n">notificacion.fallida</td><td>SRV-06</td><td>SRV-08</td></tr>
+    <tr><td class="n">estudiante.tutor_asignado</td><td>SRV-01</td><td>SRV-08</td></tr>
   </table>
   <div class="caja tecnico"><h4>Sobre común de los eventos</h4><code>eventoId</code>, <code>tipo</code>, <code>version</code>, <code>ocurridoEn</code>, <code>correlationId</code> y <code>datos</code>. El <code>eventoId</code> permite a cada consumidor ignorar duplicados.</div>
 </section>
@@ -673,6 +707,8 @@
     <li>Bitácora de solo agregado: triggers de la base impiden modificar o borrar.</li>
     <li>Token del usuario solo en memoria del navegador; secretos por variables de entorno, nunca en el código.</li>
     <li>Logs técnicos con códigos, no con nombres.</li>
+    <li>Sesión de 15 minutos que el portal <b>renueva</b> mientras se usa (<code>POST /auth/renovar</code>).</li>
+    <li><b>Varios roles por persona</b>: el token lleva un rol activo, el único que autoriza; <code>POST /auth/rol</code> lo cambia validando contra los roles guardados.</li>
   </ul>
   <div class="caja tecnico"><h4>Correlation ID</h4>Lo genera el gateway (o el ORQ en los temporizadores), viaja en HTTP y en los eventos, se guarda en la bitácora y se devuelve en cada respuesta y error. OBS reúne los logs de los 11 componentes para reconstruir cualquier operación.</div>
 </section>
@@ -691,7 +727,8 @@
     <tr><td class="n">E-08</td><td>Reinicio del ORQ</td><td>Diseño: retomar desde el último paso</td><td><b>Aún no demostrable</b>: las bases se recrean al arrancar</td></tr>
   </table>
   <h3>Pruebas automáticas</h3>
-  <p><code>npm test</code> ejecuta 11 pruebas de extremo a extremo (~25 s): flujo exitoso, validación (422, 400, 401, 403, 409), fallas E-01, E-03, E-04, E-05, E-06, E-07 y trazabilidad de 9 componentes por Correlation ID.</p>
+  <p><code>npm test</code> ejecuta 15 pruebas de extremo a extremo (~25 s): flujo exitoso, validación (422, 400, 401, 403, 409), fallas E-01, E-03, E-04, E-05, E-06, E-07, trazabilidad de 9 componentes por Correlation ID, cierre RN-09, cierre por orientación, asignación de tutor (RN-01), renovación de sesión y varios roles por persona.</p>
+  <p>Los contratos completos están en <code>prototipo/contratos/openapi.yaml</code> (43 rutas) y <code>asyncapi.yaml</code> (11 eventos).</p>
 </section>
 
 <section class="salto tec">
@@ -700,7 +737,7 @@
 <pre><span class="c"># dentro de la carpeta prototipo</span>
 npm start                 <span class="c"># todo en un proceso → http://localhost:3000</span>
 npm run start:separado    <span class="c"># cada componente en su propio proceso</span>
-npm test                  <span class="c"># 11 pruebas de extremo a extremo</span>
+npm test                  <span class="c"># 15 pruebas de extremo a extremo</span>
 npm run tunel             <span class="c"># compartir por Internet (Windows), ver abajo</span></pre>
   <p>Al arrancar, las bases se recrean y la semilla carga los datos iniciales <b>pasando por el flujo real</b>: 3.° B y 3.° C, 5 casos, uno atendido y uno derivado. Busque la línea <code>[semilla] Datos de demostración cargados…</code>.</p>
 
@@ -748,6 +785,7 @@ cloudflared tunnel --url http://localhost:3000</pre>
 ├─ shared/             mini-framework HTTP, cliente con reintentos y circuito, JWT, outbox, logs
 ├─ services/           gateway, srv01…srv08, orq, bus, obs
 ├─ public/             portal web (index.html, app.js, styles.css)
+├─ contratos/          openapi.yaml y asyncapi.yaml
 ├─ datos/              CSV con errores para E-02
 ├─ test/e2e.test.js    pruebas
 └─ compartir_tunel.ps1 túnel de Cloudflare</pre>
@@ -767,13 +805,13 @@ cloudflared tunnel --url http://localhost:3000</pre>
     </ul></div>
     <div class="caja detalle"><h4>Pendiente</h4><ul>
       <li>E-08: retomar instancias tras reiniciar el ORQ.</li>
-      <li>Reasignar el responsable de un caso y asignar tutor a un estudiante sin tutor.</li>
+      <li>Reasignar el responsable de un caso.</li>
       <li>Anular una atención (<code>intervencion.anulada</code>).</li>
-      <li>Contratos OpenAPI y AsyncAPI.</li>
+      <li>Render, evidencias, BPMN AS-IS, informe y presentación.</li>
       <li>Mínimo de días dictados antes de aplicar RN-03 (por validar con tutoría).</li>
     </ul></div>
   </div>
-  <div class="caja tecnico"><h4>Más información</h4><code>prototipo/README.md</code> (guía de ejecución), <code>contexto/04_decisiones_prototipo.md</code> (decisiones y diferencias con el APF3) y <code>contexto/03_diseno_apf3.md</code> (diseño de referencia).</div>
+  <div class="caja tecnico"><h4>Más información</h4><code>documentacion/DOCUMENTACION_COMPLETA.md</code> (todo el proyecto en un documento), <code>prototipo/contratos/</code> (OpenAPI y AsyncAPI), <code>prototipo/README.md</code> (guía de ejecución), <code>contexto/04_decisiones_prototipo.md</code> (decisiones y diferencias con el APF3) y <code>contexto/03_diseno_apf3.md</code> (diseño de referencia).</div>
 </section>
 
 </body></html>

@@ -1,6 +1,8 @@
 'use strict';
 // Capturas anotadas del portal para el manual (recuadros y flechas rojas numeradas).
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+// Playwright: instalado en el proyecto (npm i -D playwright) o global. CHROME_PATH permite usar el Chrome del sistema.
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
 const path = require('path');
 const fs = require('fs');
 
@@ -81,7 +83,7 @@ function anotar(items) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--lang=es-PE'], env: { ...process.env, LANG: 'es_PE.UTF-8', LANGUAGE: 'es' } });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--lang=es-PE'], env: { ...process.env, LANG: 'es_PE.UTF-8', LANGUAGE: 'es' } });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.6, locale: 'es-PE', timezoneId: 'America/Lima' });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') console.log('[pagina]', m.text()); });
@@ -89,7 +91,7 @@ async function main() {
   const FUENTE = ':root{--texto:"Fira Sans",sans-serif !important;--titulo:"Fira Sans",sans-serif !important}h1,h2,h3,.titulo-seccion,.kpi b,.tira .codigo,.plazo-grande{letter-spacing:-.01em}#toast{display:none!important}';
 
   async function foto(nombre, items, { clip, full, vclip, css = '', conReiniciar } = {}) {
-    const tag = await page.addStyleTag({ content: FUENTE + css + (conReiniciar ? '' : '#reiniciar{display:none!important}') });
+    const tag = await page.addStyleTag({ content: FUENTE + css + '' });
     await sleep(120);
     await page.evaluate(anotar, items || []);
     await sleep(150);
@@ -153,8 +155,8 @@ async function main() {
     { sel: '.switch-cab', n: 3, lado: 'b', d: 50 },
     { sel: '#salir', n: 4, lado: 'b', d: 50, dx: -20 },
     { sel: '#menu', n: 5, lado: 'r', d: 40, pad: 2 },
-    { sel: '#reiniciar', n: 6, lado: 't', d: 50, dx: -30 },
-  ], { conReiniciar: true });
+    { sel: '#reiniciar', n: 6, lado: 'b', d: 50 },
+  ]);
   await foto('03_docente_paso1', [
     { sel: 'label:has(#sec)', n: 1, lado: 't', d: 30 },
     { sel: 'label:has(#per)', n: 2, lado: 't', d: 30 },
@@ -207,7 +209,7 @@ async function main() {
     { sel: '.boton-archivo', n: 2, lado: 'b', d: 40 },
     { sel: '#plantilla', n: 3, lado: 'b', d: 40 },
   ], { clip: ['.pasos-lote > li:nth-child(2)'] });
-  await page.setInputFiles('#arch', path.join(__dirname, '../soa-grupo6/prototipo/datos/lote_con_errores_E-02.csv'));
+  await page.setInputFiles('#arch', path.resolve(__dirname, '../../../prototipo/datos/lote_con_errores_E-02.csv'));
   await sleep(500);
   await page.click('#enviar');
   const conf = await page.waitForSelector('#confirmar', { timeout: 4000 }).catch(() => null);
@@ -222,22 +224,25 @@ async function main() {
   await verComo('tutor014', '.grilla-est');
   await foto('10_tutor_seccion', [
     { sel: '.kpis', n: 1, lado: 'esq', pad: 4 },
-    { sel: '.tiras .tira', n: 2, lado: 'l', d: 36 },
+    { sel: '.tiras .tira', n: 2, lado: 't', d: 22, dx: 140 },
     { sel: '.tiras .tira .plazo', n: 3, lado: 'esq' },
     { sel: '.leyenda', n: 4, lado: 'l', d: 36 },
     { sel: '.grilla-est', n: 5, lado: 'l', d: 36 },
-    { sel: '#menu button[data-v="bandeja"]', n: 6, lado: 'b', d: 40 },
+    { sel: '#menu button[data-v="bandeja"]', n: 6, lado: 'b', d: 34 },
+    { sel: '#menu .roles', n: 7, lado: 'r', d: 40, pad: 3 },
   ], { full: true });
   await page.click('.tiras .tira');
   await esperar('.cabeza-caso');
   await sleep(500);
   await foto('11_tutor_caso', [
     { sel: '#volver', n: 1, lado: 'r', d: 40 },
-    { sel: '.estado-caso', n: 2, lado: 'b', d: 36 },
+    { sel: '.estado-caso', n: 2, lado: 'l', d: 40 },
     { sel: '.motivos', n: 3, lado: 'l', d: 34 },
     { sel: '.mini-cifras', n: 4, lado: 'l', d: 34 },
     { sel: '.plazo-grande', n: 5, lado: 'r', d: 40 },
     { sel: '.dos .panel', n: 6, lado: 'l', d: 34, i: 2 },
+    { sel: 'ol.ruta', n: 7, lado: 'l', d: 34, pad: 4 },
+    { sel: '#imprimir', n: 8, lado: 'b', d: 34 },
   ], { clip: ['#volver', '.dos*'] });
   await page.fill('#id', 'Entrevista con el estudiante: indica que falta por problemas de transporte desde su casa.');
   await page.fill('#ia', 'Coordinar con la familia el horario de movilidad; control semanal de asistencia.');
@@ -293,10 +298,22 @@ async function main() {
     { sel: '#it', n: 3, lado: 'l', d: 40 },
   ], { clip: ['.dos*', '#acciones'] });
 
+  if (await page.$('#t-der')) {
+    await page.click('#t-der');
+    if (await page.$('#cm')) await page.fill('#cm', 'Tras cuatro sesiones el estudiante retomó la asistencia regular y la familia acompaña el proceso.');
+    await sleep(200);
+    await foto('17b_orientacion_cerrar', [
+      { sel: '#t-der', n: 1, lado: 't', d: 30 },
+      { sel: '#cm', n: 2, lado: 'l', d: 40 },
+      { sel: '#cerrar', n: 3, lado: 'r', d: 40 },
+    ], { clip: ['#acciones'], css: '#acciones h3{margin-bottom:44px}' });
+  }
+
   // ===== Equipo directivo =====
   await verComo('director01', '.embudo');
   await foto('18_directivo_panel', [
     { sel: '.kpis', n: 1, lado: 'l', d: 36, pad: 4 },
+    { sel: '#ir-sin-tutor', n: 6, lado: 'esq' },
     { sel: '.dos .panel', n: 2, lado: 'l', d: 34, i: 0 },
     { sel: '.dos .panel', n: 3, lado: 'esq', i: 1 },
     { sel: '.dos .panel', n: 4, lado: 'l', d: 34, i: 2 },
@@ -310,7 +327,22 @@ async function main() {
     { sel: '#fs', n: 2, lado: 'esq', dy: -10 },
     { sel: '.tira .banda', n: 3, lado: 'l', d: 36, pad: 2 },
     { sel: '.tira .dato', n: 4, lado: 'esq', i: 1 },
+    { sel: '#exportar', n: 5, lado: 'esq' },
   ], { clip: ['#vista h2', '.tiras .tira:nth-child(3)'] });
+  // Estudiantes (asignar tutor)
+  await page.click('#menu button[data-v="estudiantes"]');
+  await esperar('#filas tr');
+  await sleep(500);
+  await foto('19b_directivo_estudiantes', [
+    { sel: 'label:has(#q)', n: 1, lado: 't', d: 30 },
+    { sel: 'label:has(#fs)', n: 2, lado: 't', d: 30 },
+    { sel: '#exportar', n: 3, lado: 't', d: 30 },
+    { sel: '.asignar', n: 4, lado: 'l', d: 40, pad: 4 },
+    { sel: '#filas tr', n: 5, lado: 'l', d: 40, pad: 1 },
+  ], { clip: ['#vista h2', '#filas tr:nth-child(12)'], css: '.filtros{margin-top:44px}' });
+  await page.click('#menu button[data-v="casos"]');
+  await esperar('.tiras .tira');
+  await sleep(300);
   // un caso sin atender para mostrar "Derivar caso"
   const idSin = await page.evaluate(() => { const t = [...document.querySelectorAll('.tira')].find((x) => /Sin atender/.test(x.textContent)); return t && t.dataset.c; });
   if (idSin) {
@@ -353,7 +385,7 @@ async function main() {
   // E-01: fuente académica caída
   await page.check('#fallas input[data-k="consultaIndicadoresCaida"]');
   await sleep(500);
-  await cargarLote('3B', [['E2026-0451', 0.4, 2, 1], ['E2026-0453', 0.15, 0, 0], ['E2026-0455', 0, 1, 0]]);
+  await cargarLote('3B', ['0451', '0452', '0453', '0454', '0455', '0456', '0457', '0458', '0459'].map((n) => [`E2026-${n}`, 0.03, 1, 0]));
   await sleep(9000);
   await foto('23_admin_falla_e01', [
     { sel: '#fallas label.falla', n: 1, lado: 'l', d: 36 },
@@ -366,6 +398,10 @@ async function main() {
 
   // Reloj: +4 días → plazos vencidos
   await page.click('[data-d="4"]');
+  await sleep(2500);
+  await page.click('[data-d="1"]');
+  await sleep(2000);
+  await page.click('[data-d="1"]');
   await sleep(4000);
   await verComo('director01', '.embudo');
   await sleep(1500);
@@ -390,7 +426,7 @@ async function main() {
   await foto('26_admin_traza', [
     { sel: '#res .panel h3', n: 1, lado: 'esq' },
     { sel: '#res .linea', n: 2, lado: 'l', d: 30, pad: 2 },
-    { sel: '#res .linea.WARN', n: 3, lado: 'l', d: 30, pad: 2 },
+    { sel: '#res .linea', n: 3, lado: 'l', d: 30, pad: 2, i: 3 },
   ], { clip: ['#vista h2', '#res .linea:nth-of-type(10)'] });
   await page.click('#menu button[data-v="auditoria"]');
   await esperar('#vista table tr:nth-child(3)');

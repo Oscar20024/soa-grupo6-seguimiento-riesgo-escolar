@@ -1,17 +1,17 @@
 # 05 · Estado actual y plan
 
-_Última actualización: miércoles 02/12/2026, verificación antes del último commit. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 8 días)._
+_Última actualización: viernes 04/12/2026, documentación completa. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 6 días)._
 
 ## Dónde nos quedamos
 
 - **El prototipo está terminado y estable** (portal v0.4, paquete 0.2.0). Flujo P-01 completo, 7 escenarios de error demostrables, trazabilidad por Correlation ID y 13 pantallas en 5 perfiles. **15/15 pruebas en verde**.
 - **Auditoría del 02/12 (noche)** aplicada: 5 defectos corregidos y 6 huecos cerrados (ver `09_auditoria_web_2026-12-02.md`). Guion de exposición en `10_guion_exposicion_web.md`.
-- ⚠️ El **manual PDF** muestra el portal v0.3: regenerarlo (`contexto/manual/fuente/`) para incluir la ruta del caso, Estudiantes y cierre por orientación.
+- **Documentación completa (04/12):** `documentacion/DOCUMENTACION_COMPLETA.md` y `.pdf` (todo el proyecto en un documento), contratos `prototipo/contratos/openapi.yaml` y `asyncapi.yaml`, manual regenerado con el portal v0.4 (39 páginas), instrucciones para IA (`CLAUDE.md`, `AGENTS.md`) y originales de la pauta y del APF3 en `contexto/fuentes/originales/`.
 - **Arranque verificado en una PC nueva** (02/12): solo con los archivos del repositorio y Node 22, `npm start` levanta los 11 componentes y la semilla carga 5 casos por el flujo real.
-- **Repositorio en GitHub actualizado:** rama `main`, último commit `066f0b0` (“Túnel con npm run tunel, manual PDF y contexto actualizado”). Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
+- **Repositorio en GitHub:** rama `main`, último commit subido `9da1fdd` (“Portal v0.4…”, 03/12). La documentación del 04/12 está en la carpeta local (`C:\Users\lenovo\Videos\SOA_Grupo6_contexto_y_prototipo_v0.1`) y falta su commit. Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
 - **Se puede compartir** por túnel de Cloudflare (`npm run tunel`, probado el 29/11) mientras no esté en Render.
-- **Manual de usuario y técnico en PDF** (36 páginas, 28 capturas anotadas): `contexto/manual/Manual_SOA_P01_Grupo6.pdf`.
-- **Lo que falta son entregables de documentación**: informe, presentación, contratos OpenAPI/AsyncAPI, evidencias, BPMN AS-IS. Además falta publicar en Render.
+- **Manual de usuario y técnico en PDF** (39 páginas, 30 capturas anotadas del portal v0.4): `documentacion/Manual_SOA_P01_Grupo6.pdf` (fuente en `contexto/manual/`).
+- **Lo que falta**: informe, presentación, evidencias, BPMN AS-IS y publicar en Render.
 
 ## Estado por entregable de la pauta
 
@@ -19,13 +19,14 @@ _Última actualización: miércoles 02/12/2026, verificación antes del último 
 |---|---|---|---|
 | 3 · Prototipo y código | ✅ Hecho | `prototipo/` | Solo mejoras opcionales (P2) |
 | 5 · Guía de ejecución | ✅ Hecho | `prototipo/README.md` + `README.md` raíz + manual, Parte B8 | Exportarla a PDF si se entrega como `05_Guia_de_Ejecucion.pdf` |
-| Manual de usuario y técnico | ✅ Hecho (extra) | `contexto/manual/` | Regenerarlo si cambia el portal |
-| Contratos (pauta 3.4: “adjuntar OpenAPI/AsyncAPI”) | ⏳ Pendiente | `prototipo/contratos/` (vacía, solo README) | `openapi.yaml` y `asyncapi.yaml` sacados del código |
+| Manual de usuario y técnico | ✅ Hecho (extra), v0.4 | `documentacion/` y `contexto/manual/` | Regenerarlo si cambia el portal |
+| Documentación completa | ✅ Hecho (04/12) | `documentacion/DOCUMENTACION_COMPLETA.md` y `.pdf` | Base para el informe final |
+| Contratos (pauta 3.4: “adjuntar OpenAPI/AsyncAPI”) | ✅ Hecho (04/12) | `prototipo/contratos/openapi.yaml` (43 rutas), `asyncapi.yaml` (11 eventos) | Revisarlos con el agente de coherencia; citarlos en el capítulo V |
 | 4 · Evidencias (sección 6: éxito, validación, fallo, trazabilidad) | ⏳ Parcial | Capturas del manual; salida de `npm test` | Carpeta `04_Evidencias/` con solicitudes y respuestas, logs y salida de pruebas; script `npm run evidencias` |
 | Despliegue público | ⏳ Pendiente | `render.yaml` listo | Blueprint en Render + `DEMO_PASSWORD`; probar el guion y anotar la URL aquí |
 | BPMN AS-IS (pauta 3.2) | ⏳ Pendiente | — | Diagrama del proceso manual actual (el APF3 solo tiene el TO-BE) |
 | Diagramas actualizados | ⏳ Parcial | Arquitectura y estados del ORQ en el manual (B1, B2) | Secuencia real a partir de una traza; arquitectura implementado/simulado/futuro para el informe |
-| 1 · Informe final (PDF) | ⏳ No iniciado | — | Capítulos I–VIII (ver `02_pauta_y_rubrica.md`). Reusar `03`, `04`, el manual y la bitácora |
+| 1 · Informe final (PDF) | ⏳ No iniciado | — | Capítulos I–VIII (ver `02_pauta_y_rubrica.md`). Base: `documentacion/DOCUMENTACION_COMPLETA.md`, `03`, `04`, el manual y la bitácora |
 | 2 · Presentación | ⏳ No iniciada | — | Hilo: problema → proceso → arquitectura → integración → demo → resultados |
 | Colaboradores en GitHub | ❓ Por confirmar | Settings → Collaborators | Invitar al docente y a los 2 integrantes |
 
@@ -33,9 +34,8 @@ _Última actualización: miércoles 02/12/2026, verificación antes del último 
 
 | Fecha | Meta | Responsable sugerido |
 |---|---|---|
-| Mié 02/12 | Último commit con contexto actualizado; cada integrante clona y corre `npm start` y `npm test` | Todos |
-| Jue 03/12 | Render en línea + contratos OpenAPI/AsyncAPI desde el código | Oscar (Render) · por definir (contratos) |
-| Vie 04/12 | Evidencias (`04_Evidencias/`) y BPMN AS-IS | por definir |
+| Mié 02/12 – Vie 04/12 | ✅ Portal v0.4, contratos, documentación completa, manual v0.4 | Hecho |
+| Vie 04/12 – Sáb 05/12 | Commit y push; Render en línea; evidencias (`04_Evidencias/`) y BPMN AS-IS | Oscar (Render) · por definir |
 | Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
 | Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
 | Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |
@@ -46,7 +46,7 @@ Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Infor
 ## Backlog
 
 **P1: necesario para la nota**
-1. **Contratos**: `openapi.yaml` (C-01..C-04, C-06, carga de lote, `PATCH /casos/{id}/estado`, `GET /academico/periodos`, `GET /reportes/lotes`, `PATCH /notificaciones/{id}/leida`, y los nuevos `PATCH /estudiantes/{codigo}/tutor`, `GET /tutores`, `POST /auth/renovar`; evento `estudiante.tutor_asignado`) y `asyncapi.yaml` (10 eventos con su sobre común). Revisarlos con el agente de coherencia.
+1. ~~Contratos~~ ✅ hechos el 04/12 (`prototipo/contratos/`). Pendiente solo revisarlos con el agente de coherencia.
 2. **Render**: desplegar, probar el guion completo en la URL pública y anotar la URL en este archivo.
 3. **Evidencias**: script `npm run evidencias` que ejecute los 4 tipos de prueba de la sección 6 y guarde solicitudes, respuestas y logs en `04_Evidencias/`. También sirve como respaldo si falla internet.
 4. **BPMN AS-IS** del proceso manual actual.

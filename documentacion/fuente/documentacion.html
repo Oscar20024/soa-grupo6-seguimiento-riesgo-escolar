@@ -1,0 +1,1598 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Documentación completa · Prototipo SOA P-01</title><style>@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Fira Sans", sans-serif; font-size: 9.6pt; line-height: 1.45; color: #1c2633; }
+h1 { font-size: 21pt; color: #14325c; margin: 0 0 6px; padding-bottom: 8px; border-bottom: 4px solid #b38b3a; }
+h1 + p { margin-top: 10px; }
+h2 { font-size: 14.5pt; color: #14325c; margin: 22px 0 8px; padding: 5px 0 5px 10px; border-left: 5px solid #b38b3a; background: #e3ecf6; break-after: avoid; }
+h3 { font-size: 11.5pt; color: #1d4a85; margin: 14px 0 6px; break-after: avoid; }
+p { margin: 0 0 7px; }
+a { color: #1d4a85; text-decoration: none; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; background: #f3f5f8; border: 1px solid #d8dfe8; border-radius: 3px; padding: 0 3px; }
+pre { background: #0f2442; color: #e6edf7; border-radius: 6px; padding: 9px 11px; font-size: 7.6pt; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; border: 0; color: inherit; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 8.4pt; }
+th { text-align: left; background: #14325c; color: #fff; padding: 5px 6px; font-weight: 600; }
+td { padding: 4px 6px; border-bottom: 1px solid #d8dfe8; vertical-align: top; }
+tr { break-inside: avoid; }
+tr:nth-child(even) td { background: #f7f9fb; }
+hr { border: 0; border-top: 1px solid #d8dfe8; margin: 16px 0; }
+ol, ul { padding-left: 20px; margin: 4px 0 8px; }
+li { margin-bottom: 2px; }
+strong { color: #14325c; }
+</style></head><body><h1 id="documentacion-completa-del-proyecto-prototipo-soa-del-proceso-p-01">Documentación completa del proyecto · Prototipo SOA del proceso P-01</h1>
+<p><strong>Seguimiento de estudiantes en riesgo escolar · I.E. Mayor FAP René García Castellano, Ica 2026</strong>
+Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian Max · <strong>Grupo 6:</strong> Bustamante Pillaca, Mayra Carolina · Gutierrez Rojas, Oscar Antonio · Ramirez Gutierrez, Diego Kevin.</p>
+<p><em>Versión del documento: 04/12/2026 · Portal v0.4 · paquete 0.2.0 · 15/15 pruebas en verde · Entrega del Proyecto Final: jueves 10/12/2026, 1:30 p. m.</em></p>
+<p>Este documento reúne en un solo lugar todo lo que hay que saber del proyecto: qué problema resuelve, qué se pide, qué se construyó, cómo está conectado, qué errores maneja, qué está simulado, qué falta y cómo ejecutarlo. Está pensado para una persona o una IA que abre la carpeta por primera vez. El detalle de cada tema está en los archivos que se citan.</p>
+<hr />
+<h2 id="contenido">Contenido</h2>
+<ol>
+<li><a href="#1-mapa-de-la-carpeta">Mapa de la carpeta</a></li>
+<li><a href="#2-el-proyecto-en-una-página">El proyecto en una página</a></li>
+<li><a href="#3-qué-pide-el-curso-pauta-y-rúbrica">Qué pide el curso (pauta y rúbrica)</a></li>
+<li><a href="#4-requerimientos">Requerimientos</a></li>
+<li><a href="#5-reglas-de-negocio-rn-01-a-rn-10">Reglas de negocio RN-01 a RN-10</a></li>
+<li><a href="#6-actores-roles-y-permisos">Actores, roles y permisos</a></li>
+<li><a href="#7-arquitectura-componentes-y-conexiones">Arquitectura: componentes y conexiones</a></li>
+<li><a href="#8-recorrido-del-proceso-de-punta-a-punta">Recorrido del proceso de punta a punta</a></li>
+<li><a href="#9-estados-del-caso-y-de-la-instancia">Estados del caso y de la instancia</a></li>
+<li><a href="#10-contratos-y-eventos">Contratos y eventos</a></li>
+<li><a href="#11-confiabilidad-y-escenarios-de-error-e-01-a-e-08">Confiabilidad y escenarios de error E-01 a E-08</a></li>
+<li><a href="#12-seguridad-auditoría-y-monitoreo">Seguridad, auditoría y monitoreo</a></li>
+<li><a href="#13-portal-web-pantallas-y-características">Portal web: pantallas y características</a></li>
+<li><a href="#14-datos-de-demostración">Datos de demostración</a></li>
+<li><a href="#15-pruebas-automáticas">Pruebas automáticas</a></li>
+<li><a href="#16-operación-ejecutar-compartir-y-publicar">Operación: ejecutar, compartir y publicar</a></li>
+<li><a href="#17-implementado-simulado-y-futuro">Implementado, simulado y futuro</a></li>
+<li><a href="#18-limitaciones-y-consideraciones">Limitaciones y consideraciones</a></li>
+<li><a href="#19-decisiones-de-diseño">Decisiones de diseño</a></li>
+<li><a href="#20-estado-actual-pendientes-y-plan">Estado actual, pendientes y plan</a></li>
+<li><a href="#21-historial-de-versiones">Historial de versiones</a></li>
+<li><a href="#22-glosario">Glosario</a></li>
+</ol>
+<hr />
+<h2 id="1-mapa-de-la-carpeta">1. Mapa de la carpeta</h2>
+<pre><code>SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-seguimiento-riesgo-escolar, privado)
+├─ README.md                    Portada del repositorio: qué es, cómo ejecutarlo, estado
+├─ CLAUDE.md / AGENTS.md        Instrucciones para asistentes de IA que trabajen en la carpeta
+├─ render.yaml                  Blueprint de Render (un Web Service gratuito, raíz prototipo/)
+├─ documentacion/               ← DOCUMENTOS PARA LEER Y ENTREGAR
+│  ├─ DOCUMENTACION_COMPLETA.md / .pdf   Este documento
+│  ├─ Manual_SOA_P01_Grupo6.pdf          Manual de usuario y técnico con capturas anotadas
+│  ├─ Guia_entender_el_sistema_P01.pdf   Guía no técnica (propósito, personas, recorrido, reglas)
+│  └─ Guion_exposicion_web_P01.pdf       Guion visual para exponer la web
+├─ contexto/                    ← MEMORIA DE TRABAJO DEL PROYECTO (para el equipo y para la IA)
+│  ├─ 00_LEEME.md               Índice del contexto y cómo retomar
+│  ├─ 01_proyecto.md            Organización, problema, objetivos, actores, alcance, evolución APF1→Final
+│  ├─ 02_pauta_y_rubrica.md     Qué pide la pauta, rúbrica de 20 puntos, entregables
+│  ├─ 03_diseno_apf3.md         Resumen del diseño APF3 (servicios, contratos, reglas, errores, seguridad)
+│  ├─ 04_decisiones_prototipo.md Decisiones (ADR) y 42 diferencias con el APF3 para el informe
+│  ├─ 05_estado_y_plan.md       Estado por entregable, plan día por día, backlog, preguntas del docente
+│  ├─ 06_bitacora.md            Historia de cambios sesión por sesión
+│  ├─ 07_auditoria_portal_2026-11-29.md  Auditoría del portal v0.2
+│  ├─ 08_ejecucion_por_tunel.md Compartir el portal por Internet (Cloudflare)
+│  ├─ 09_auditoria_web_2026-12-02.md     Auditoría del portal v0.4
+│  ├─ 10_guion_exposicion_web.md          Cómo exponer la web (texto)
+│  ├─ agentes/                  Prompts de agentes auditores (rúbrica, coherencia, código y seguridad)
+│  ├─ fuentes/                  Texto del APF3 y de la pauta + originales/ (APF3 .docx, pauta .pdf, capturas de la plataforma)
+│  └─ manual/                   Fuente del manual (HTML, CSS, capturas y scripts para regenerarlo)
+└─ prototipo/                   ← CÓDIGO EJECUTABLE
+   ├─ README.md                 Guía de ejecución (requisitos, comandos, Render, guion de demo)
+   ├─ start.js, semilla.js      Arranque y datos iniciales
+   ├─ config/                   Puertos y tiempos (Tabla 20 del APF3)
+   ├─ shared/                   Mini-framework HTTP, cliente con reintentos y circuito, JWT, outbox, logs
+   ├─ services/                 gateway, srv01…srv08, orq, bus, obs
+   ├─ public/                   Portal web (HTML + JS sin frameworks)
+   ├─ contratos/                openapi.yaml y asyncapi.yaml
+   ├─ datos/                    CSV con errores para demostrar E-02
+   ├─ test/e2e.test.js          15 pruebas de extremo a extremo
+   └─ compartir_tunel.ps1       Script del túnel (npm run tunel)
+</code></pre>
+<p><strong>Por dónde empezar:</strong> una persona, por <code>README.md</code> y luego <code>documentacion/</code>. Una IA, por <code>CLAUDE.md</code> → <code>contexto/00_LEEME.md</code> → <code>05_estado_y_plan.md</code> → <code>06_bitacora.md</code>.</p>
+<hr />
+<h2 id="2-el-proyecto-en-una-pagina">2. El proyecto en una página</h2>
+<table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Organización</strong></td>
+<td>I.E. Mayor FAP René García Castellano (Ica), colegio de la Fuerza Aérea del Perú. Usa <strong>Cubicol</strong> como plataforma académica.</td>
+</tr>
+<tr>
+<td><strong>Problema</strong></td>
+<td>Asistencia, notas, alertas, casos e intervenciones se registran en medios separados y manuales: duplicidad, demoras, <strong>alertas sin responsable ni plazo</strong>, sin historial centralizado, reportes manuales. Problema tecnológico: falta de interoperabilidad entre capacidades.</td>
+</tr>
+<tr>
+<td><strong>Proceso</strong></td>
+<td><strong>P-01 · Identificación, atención y seguimiento de estudiantes en riesgo escolar.</strong> Empieza con la carga del lote académico (corte semanal) y termina cuando la evaluación sale sin riesgo, el caso se cierra por mejora sostenida o se deriva a orientación.</td>
+</tr>
+<tr>
+<td><strong>Objetivo</strong></td>
+<td>Diseñar una arquitectura orientada a servicios que integre la información académica con la alerta, la gestión de casos, la intervención y el seguimiento. Principio: <strong>ninguna alerta sin responsable</strong>.</td>
+</tr>
+<tr>
+<td><strong>Solución</strong></td>
+<td>8 servicios de negocio (SRV-01..08) + orquestador (ORQ) + mensajería (BUS) + API Gateway + observabilidad (OBS). Coordinación <strong>híbrida</strong>: orquestación para el camino principal, coreografía (eventos) para avisos, reportes y auditoría.</td>
+</tr>
+<tr>
+<td><strong>Proyecto Final</strong></td>
+<td>Consolidar APF1-APF3 y <strong>demostrar con un prototipo funcional</strong> que el problema, el BPMN, la arquitectura, los contratos y el código describen la misma solución.</td>
+</tr>
+<tr>
+<td><strong>Alcance</strong></td>
+<td>Proceso P-01 completo y los servicios que lo soportan; 5 perfiles; datos ficticios de 2 secciones (3.° B y 3.° C).</td>
+</tr>
+<tr>
+<td><strong>Fuera de alcance</strong></td>
+<td>Integración real con Cubicol o SIAGIE (requiere autorización), acceso de estudiantes y familias, la atención psicológica en sí, procesos distintos de P-01.</td>
+</tr>
+<tr>
+<td><strong>Supuestos</strong></td>
+<td>Datos ficticios; umbrales de RN-03 a RN-10 preliminares (validar con tutoría y orientación); fechas de bimestre referenciales.</td>
+</tr>
+<tr>
+<td><strong>Restricciones</strong></td>
+<td>Costo cero (plan gratuito de Render: 512 MB, sin red privada, se duerme a los 15 min, disco efímero); sin dependencias de terceros; datos de menores (Ley 29733 y D. S. 016-2024-JUS).</td>
+</tr>
+<tr>
+<td><strong>Indicadores del proceso</strong></td>
+<td>Tiempo de la alerta a la primera atención; % de casos atendidos en plazo; % cerrados con mejora; casos derivados por periodo.</td>
+</tr>
+</tbody>
+</table>
+<p>Evolución del trabajo: APF1 (problema y propuesta, 7 servicios) → APF2 (diseño detallado, 8 servicios, ORQ + BUS) → APF3 (integración BPM-SOA, contratos, confiabilidad, seguridad; el prototipo quedó como recomendación) → <strong>Final (prototipo verificable)</strong>. Detalle en <code>contexto/01_proyecto.md</code>.</p>
+<hr />
+<h2 id="3-que-pide-el-curso-pauta-y-rubrica">3. Qué pide el curso (pauta y rúbrica)</h2>
+<p>Fuente original: <code>contexto/fuentes/originales/Indicaciones_Proyecto_Final_SOA_Semana_18.pdf</code> y las capturas <code>plataforma_indicaciones_*.png</code>. Resumen en <code>contexto/02_pauta_y_rubrica.md</code>.</p>
+<p><strong>Interpretación:</strong> el docente pide un <strong>backend funcional con datos simulados</strong> y varios servicios que interactúan de verdad. No sirve una maqueta visual ni un monolito. Los sistemas externos (Cubicol, correo) pueden ser simulados si se declaran.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Pts</th>
+<th>Cómo lo cubrimos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Problema y continuidad APF1-2-3</td>
+<td>2</td>
+<td><code>01_proyecto.md</code>; capítulos I-II del informe</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BPMN y relación BPM-SOA</td>
+<td>2</td>
+<td>BPMN APF3 (TO-BE) + <strong>AS-IS pendiente</strong> + matriz actividad-servicio (sección 8)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Diseño y arquitectura SOA</td>
+<td>4</td>
+<td>Sección 7, manual B1, inventario completo</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Contratos e integración</td>
+<td>3</td>
+<td><code>prototipo/contratos/openapi.yaml</code> y <code>asyncapi.yaml</code>; secuencia real en Trazabilidad</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Implementación y demostración</td>
+<td>3</td>
+<td>Prototipo + 15 pruebas + guion de exposición</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Confiabilidad y errores</td>
+<td>2</td>
+<td>E-01 a E-07 demostrables desde el Centro de control</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Seguridad, auditoría, monitoreo</td>
+<td>2</td>
+<td>JWT, rol por ruta y por objeto, cifrado, bitácora inmutable, Correlation ID</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Sustentación y defensa</td>
+<td>2</td>
+<td><code>10_guion_exposicion_web.md</code>, preguntas probables en <code>05</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Entregables:</strong> 1) Informe final PDF (capítulos I-VIII, conclusiones, referencias). 2) Presentación PPTX/PDF. 3) Prototipo y código (ZIP o repositorio). 4) Evidencias. 5) Guía de instalación y ejecución.</p>
+<hr />
+<h2 id="4-requerimientos">4. Requerimientos</h2>
+<h3 id="41-funcionales">4.1 Funcionales</h3>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Requerimiento</th>
+<th>Quién</th>
+<th>Dónde se cumple</th>
+<th>Prueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF-01</td>
+<td>Registrar los datos del periodo por sección: faltas sin justificar, tardanzas y cursos con nota C, en tabla o archivo CSV</td>
+<td>Docente</td>
+<td>Portal → Datos del periodo; SRV-02 <code>POST /academico/lotes</code></td>
+<td>Prueba 1, 2</td>
+</tr>
+<tr>
+<td>RF-02</td>
+<td>Validar el lote fila por fila y rechazarlo si más del 5 % tiene errores (E-02), explicando cada error</td>
+<td>Sistema</td>
+<td>SRV-02 + SRV-01 (C-01)</td>
+<td>Prueba 2</td>
+</tr>
+<tr>
+<td>RF-03</td>
+<td>Calcular la fecha de corte y los días de clase dictados automáticamente según el calendario escolar</td>
+<td>Sistema</td>
+<td>SRV-02 <code>GET /academico/periodos</code></td>
+<td>— (manual)</td>
+</tr>
+<tr>
+<td>RF-04</td>
+<td>Evaluar el riesgo de cada estudiante vigente y con tutor con las reglas RN-03 a RN-06</td>
+<td>Sistema</td>
+<td>ORQ → SRV-03 (C-03)</td>
+<td>Prueba 1</td>
+</tr>
+<tr>
+<td>RF-05</td>
+<td>Abrir un caso con responsable (tutor de la sección) y plazo de primera atención para riesgo medio o alto</td>
+<td>Sistema</td>
+<td>ORQ → SRV-04 (C-04)</td>
+<td>Prueba 1</td>
+</tr>
+<tr>
+<td>RF-06</td>
+<td>Avisar al tutor (y a dirección si el riesgo es alto) por bandeja y correo</td>
+<td>Sistema</td>
+<td>SRV-06 (evento <code>caso.asignado</code>)</td>
+<td>Prueba 1, 3e</td>
+</tr>
+<tr>
+<td>RF-07</td>
+<td>Mostrar al docente el resultado de su carga (quién quedó en riesgo alto, medio o bajo)</td>
+<td>Docente</td>
+<td>SRV-07 <code>GET /reportes/lotes</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>RF-08</td>
+<td>Ver los casos de la sección ordenados por plazo y la ficha de cada estudiante con el motivo del riesgo y la ruta del caso</td>
+<td>Tutor</td>
+<td>Portal → Mi sección; SRV-04</td>
+<td>Prueba 1</td>
+</tr>
+<tr>
+<td>RF-09</td>
+<td>Registrar una atención (entrevista, llamada, tutoría, reunión con la familia) sin duplicarla</td>
+<td>Tutor, orientación</td>
+<td>SRV-05 (C-06, Idempotency-Key)</td>
+<td>Prueba 1, 2</td>
+</tr>
+<tr>
+<td>RF-10</td>
+<td>Derivar un caso a orientación con motivo</td>
+<td>Tutor, dirección</td>
+<td>SRV-04 <code>PATCH /casos/{id}/estado</code></td>
+<td>Prueba 2b</td>
+</tr>
+<tr>
+<td>RF-11</td>
+<td>Controlar plazos: recordatorio al vencer, aviso a dirección y derivación automática 24 h después</td>
+<td>Sistema</td>
+<td>ORQ (RN-10)</td>
+<td>E-05</td>
+</tr>
+<tr>
+<td>RF-12</td>
+<td>Revisar cada 15 días y cerrar tras 2 revisiones sin riesgo con al menos 1 atención, o derivar si no mejora</td>
+<td>Sistema</td>
+<td>ORQ (RN-09)</td>
+<td>RN-09</td>
+</tr>
+<tr>
+<td>RF-13</td>
+<td>Atender y cerrar los casos derivados</td>
+<td>Orientación</td>
+<td>Portal → Casos derivados; SRV-04 ESCALADO → CERRADO</td>
+<td>Orientación cierra</td>
+</tr>
+<tr>
+<td>RF-14</td>
+<td>Ver un panel institucional: embudo del proceso, casos por sección y situación, vencidos, últimos avisos</td>
+<td>Dirección</td>
+<td>SRV-07 <code>GET /reportes/indicadores</code></td>
+<td>Prueba de sesión</td>
+</tr>
+<tr>
+<td>RF-15</td>
+<td>Asignar tutor a un estudiante que no lo tiene</td>
+<td>Dirección</td>
+<td>Portal → Estudiantes; SRV-01 <code>PATCH /estudiantes/{codigo}/tutor</code></td>
+<td>RN-01</td>
+</tr>
+<tr>
+<td>RF-16</td>
+<td>Descargar listas para Excel e imprimir la ficha del caso</td>
+<td>Dirección, tutor</td>
+<td>Portal</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RF-17</td>
+<td>Supervisar el funcionamiento técnico, simular fallas, adelantar el reloj y reenviar mensajes fallidos</td>
+<td>Administración</td>
+<td>Centro de control; gateway, ORQ, BUS</td>
+<td>Pruebas 3a-3e</td>
+</tr>
+<tr>
+<td>RF-18</td>
+<td>Reconstruir cualquier operación por Correlation ID y consultar la bitácora</td>
+<td>Administración, dirección</td>
+<td>OBS, SRV-08</td>
+<td>Prueba 4</td>
+</tr>
+<tr>
+<td>RF-19</td>
+<td>Una persona con varios roles cambia de rol sin volver a ingresar</td>
+<td>Tutor-docente</td>
+<td>SRV-08 <code>POST /auth/rol</code></td>
+<td>Varios roles</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-no-funcionales">4.2 No funcionales</h3>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Requerimiento</th>
+<th>Cómo se cumple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RNF-01 Interoperabilidad</td>
+<td>Servicios independientes con contratos REST/JSON y eventos</td>
+<td>11 servidores HTTP, cada uno con su base; <code>contratos/</code></td>
+</tr>
+<tr>
+<td>RNF-02 Bajo acoplamiento</td>
+<td>Ningún servicio lee la base de otro</td>
+<td>Comunicación solo por HTTP y eventos</td>
+</tr>
+<tr>
+<td>RNF-03 Confiabilidad</td>
+<td>Timeouts, reintentos, circuito, idempotencia, outbox, DLQ, compensación</td>
+<td>Sección 11</td>
+</tr>
+<tr>
+<td>RNF-04 Seguridad</td>
+<td>Autenticación, autorización en dos niveles, cifrado, mínimo privilegio</td>
+<td>Sección 12</td>
+</tr>
+<tr>
+<td>RNF-05 Trazabilidad</td>
+<td>Correlation ID de punta a punta; bitácora inmutable</td>
+<td>Sección 12</td>
+</tr>
+<tr>
+<td>RNF-06 Rendimiento</td>
+<td>p95 &lt; 1 s en consultas (Tabla 26 del APF3)</td>
+<td>Medido: p95 &lt; 5 ms local (<code>09</code>)</td>
+</tr>
+<tr>
+<td>RNF-07 Usabilidad</td>
+<td>Docentes no técnicos</td>
+<td>Lenguaje simple, validación inmediata, 3 pasos, botón de ejemplo</td>
+</tr>
+<tr>
+<td>RNF-08 Portabilidad</td>
+<td>Ejecutar en cualquier PC y en Render gratis</td>
+<td>Node 22 sin dependencias; modo único y separado</td>
+</tr>
+<tr>
+<td>RNF-09 Privacidad</td>
+<td>Datos de menores</td>
+<td>Datos ficticios; administración no ve nombres; detalle de orientación reservado</td>
+</tr>
+<tr>
+<td>RNF-10 Mantenibilidad</td>
+<td>Umbrales configurables</td>
+<td><code>srv03-riesgo/reglas.js</code>, <code>config/tiempos.js</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-reglas-de-negocio-rn-01-a-rn-10">5. Reglas de negocio RN-01 a RN-10</h2>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Contenido</th>
+<th>Dónde está en el código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RN-01</td>
+<td>Solo se evalúa a estudiantes con matrícula vigente y con tutor asignado</td>
+<td>ORQ (C-01) → <code>FINALIZADA_NO_APLICA</code></td>
+</tr>
+<tr>
+<td>RN-02</td>
+<td>No se evalúa con datos incompletos ni con fecha de corte de más de 7 días → “en espera de datos”</td>
+<td>ORQ (C-02) → <code>EN_ESPERA_DATOS</code>; SRV-03 exige los 4 indicadores</td>
+</tr>
+<tr>
+<td>RN-03</td>
+<td>Faltas sin justificar: 10 % a menos de 20 % → medio; 20 % o más → alto (sobre los días dictados hasta la fecha de corte)</td>
+<td><code>srv03-riesgo/reglas.js</code></td>
+</tr>
+<tr>
+<td>RN-04</td>
+<td>6 o más tardanzas → bajo</td>
+<td><code>reglas.js</code></td>
+</tr>
+<tr>
+<td>RN-05</td>
+<td>2 cursos con nota C → medio; 3 o más → alto</td>
+<td><code>reglas.js</code></td>
+</tr>
+<tr>
+<td>RN-06</td>
+<td>El nivel final es el más grave; 2 o más indicadores medios → alto</td>
+<td><code>reglas.js</code></td>
+</tr>
+<tr>
+<td>RN-07</td>
+<td>Una alerta genera como máximo un caso; un estudiante tiene como máximo un caso abierto</td>
+<td>SRV-04: Idempotency-Key = alertaId + índice único (409)</td>
+</tr>
+<tr>
+<td>RN-08</td>
+<td>Plazo de primera atención: 3 días hábiles (alto), 5 (medio)</td>
+<td>ORQ <code>sumarDiasHabiles</code></td>
+</tr>
+<tr>
+<td>RN-09</td>
+<td>Revisión cada 15 días; 2 revisiones seguidas sin riesgo y al menos 1 atención → cierre; 2 sin disminución → derivación</td>
+<td>ORQ <code>REVISION_PROGRAMADA</code></td>
+</tr>
+<tr>
+<td>RN-10</td>
+<td>Vence RN-08 sin atención → recordatorio al tutor y aviso a dirección; 24 h después → derivación automática</td>
+<td>ORQ <code>PLAZO_VENCIDO</code> → <code>caso.escalado</code></td>
+</tr>
+</tbody>
+</table>
+<p>Los umbrales son <strong>preliminares</strong> y se cambian en un solo archivo sin tocar el proceso. Riesgo bajo no abre caso (queda en observación).</p>
+<hr />
+<h2 id="6-actores-roles-y-permisos">6. Actores, roles y permisos</h2>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Usuario de prueba</th>
+<th>Pantallas</th>
+<th>Puede</th>
+<th>No puede</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOCENTE</td>
+<td><code>docente01</code> (y los tutores, que también son docentes)</td>
+<td>Datos del periodo</td>
+<td>Cargar datos de sus secciones; ver el resultado de sus cargas</td>
+<td>Ver casos</td>
+</tr>
+<tr>
+<td>TUTOR</td>
+<td><code>tutor014</code> (3.° B, TUT-014) · <code>tutor020</code> (3.° C, TUT-020)</td>
+<td>Mi sección, Avisos</td>
+<td>Ver y atender casos <strong>de su sección</strong>; derivar</td>
+<td>Ver otra sección (403); cerrar casos</td>
+</tr>
+<tr>
+<td>ORIENTACION</td>
+<td><code>orienta01</code></td>
+<td>Casos derivados, Avisos</td>
+<td>Atender y <strong>cerrar</strong> casos derivados; ver el detalle de sus sesiones</td>
+<td>Ver casos no derivados</td>
+</tr>
+<tr>
+<td>DIRECTIVO</td>
+<td><code>director01</code></td>
+<td>Panel, Casos, Estudiantes, Avisos</td>
+<td>Ver todo; derivar; asignar tutor; bitácora</td>
+<td>Pasar casos a En atención o Cerrado (lo hace el ORQ)</td>
+</tr>
+<tr>
+<td>ADMIN</td>
+<td><code>admin01</code></td>
+<td>Centro de control, Trazabilidad, Auditoría</td>
+<td>Simular fallas, adelantar el reloj, reenviar DLQ, ver logs</td>
+<td>Ver nombres o datos de estudiantes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Contraseña:</strong> en una PC sin configurar, <code>demo2026</code> (la pantalla de ingreso la muestra como ayuda). Con <code>DEMO_PASSWORD</code> definida (túnel, Render) es la que elija el equipo y no se muestra.</p>
+<p><strong>Dos niveles de autorización:</strong> 1) el gateway aplica el <strong>rol por ruta</strong> (tabla <code>RUTAS</code> de <code>services/gateway/index.js</code>); 2) cada servicio aplica la <strong>regla por objeto</strong> (por ejemplo, SRV-04 compara <code>responsableId</code> con el <code>tutorId</code> del token). Entre servicios se usan <strong>tokens de servicio</strong> con alcances mínimos: ORQ (<code>estudiantes:leer</code>, <code>academico:leer</code>, <code>riesgo:evaluar</code>, <code>casos:crear</code>, <code>casos:estado</code>, <code>casos:leer</code>), SRV-02 (<code>estudiantes:leer</code>), gateway (<code>auditoria:escribir</code>).</p>
+<hr />
+<h2 id="7-arquitectura-componentes-y-conexiones">7. Arquitectura: componentes y conexiones</h2>
+<pre><code>                         Portal web (navegador, HTML + JS)
+                                      │ HTTPS + JWT
+                                      ▼
+                     API Gateway :3000 (único público) ── rol por ruta, límite de tasa, Correlation ID
+                    │            │             │                                  │
+          C-06 ▼    │  login ▼   │   consultas ▼                                  ▼
+   SRV-05 Intervenciones   SRV-08 Identidad     SRV-01, 02, 04, 06, 07, ORQ, BUS, OBS
+         │ C-07                                         ▲
+         ▼                                              │ C-01..C-04, C-08 (REST síncrono: timeout, reintentos, circuito)
+   SRV-04 Casos ◄───────────────────────── ORQ Orquestador :4109 (BPMN P-01 en código, temporizadores)
+                                                ▲  │
+                     eventos (outbox) ──►  BUS :4110  ── cola durable por consumidor, reintentos, DLQ
+                                                │
+                                ▼               ▼               ▼
+                      SRV-06 Notificaciones  SRV-07 Reportes  SRV-08 Bitácora
+   Todos ──► OBS :4111 (logs JSON con Correlation ID, métricas)
+   Externos simulados: Cubicol → archivo CSV (adaptador en SRV-02) · Correo → adaptador SMTP simulado (SRV-06)
+</code></pre>
+<h3 id="inventario-de-componentes">Inventario de componentes</h3>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Nombre</th>
+<th>Puerto</th>
+<th>Responsabilidad</th>
+<th>Datos que gestiona (SQLite propia)</th>
+<th>Llama a</th>
+<th>Publica</th>
+<th>Consume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway</td>
+<td>API Gateway</td>
+<td>3000 (público)</td>
+<td>Entrada única; JWT; rol por ruta; límite de tasa; Correlation ID; sirve el portal; ayudas de demo</td>
+<td>—</td>
+<td>Todos</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV-01</td>
+<td>Estudiantes</td>
+<td>4101</td>
+<td>Matrícula, sección y tutor</td>
+<td><code>estudiantes</code>, <code>historial_tutor</code></td>
+<td>—</td>
+<td><code>estudiante.tutor_asignado</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV-02</td>
+<td>Académico</td>
+<td>4102</td>
+<td>Valida e importa lotes; indicadores; calendario y fecha de corte</td>
+<td><code>lotes</code>, <code>indicadores</code></td>
+<td>SRV-01 (C-01)</td>
+<td><code>lote.procesado</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV-03</td>
+<td>Riesgo y Alertas</td>
+<td>4103</td>
+<td>Aplica RN-03 a RN-06; genera alertas</td>
+<td><code>evaluaciones</code></td>
+<td>—</td>
+<td><code>alerta.generada</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV-04</td>
+<td>Casos</td>
+<td>4104</td>
+<td>Crea, asigna, deriva y cierra casos; estados, plazos, historial</td>
+<td><code>casos</code>, <code>historial</code>, <code>idempotencia</code></td>
+<td>—</td>
+<td><code>caso.asignado</code>, <code>caso.escalado</code>, <code>caso.cerrado</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV-05</td>
+<td>Intervenciones</td>
+<td>4105</td>
+<td>Atenciones y acuerdos, cifrados con AES-256-GCM</td>
+<td><code>intervenciones</code>, <code>idempotencia</code></td>
+<td>SRV-04 (C-07)</td>
+<td><code>intervencion.registrada</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV-06</td>
+<td>Notificaciones</td>
+<td>4106</td>
+<td>Bandeja interna y correo a partir de eventos</td>
+<td><code>bandeja</code>, <code>correos</code></td>
+<td>SMTP simulado</td>
+<td><code>notificacion.fallida</code></td>
+<td><code>caso.asignado</code>, <code>recordatorio.plazo</code>, <code>caso.escalado</code>, <code>caso.cerrado</code>, <code>asignacion.pendiente</code></td>
+</tr>
+<tr>
+<td>SRV-07</td>
+<td>Reportes</td>
+<td>4107</td>
+<td>Indicadores del proceso (proyección de lectura, consistencia eventual)</td>
+<td><code>alertas</code>, <code>casos</code>, <code>lotes</code>, <code>contadores</code></td>
+<td>—</td>
+<td>—</td>
+<td>8 eventos de negocio</td>
+</tr>
+<tr>
+<td>SRV-08</td>
+<td>Identidad y Auditoría</td>
+<td>4108</td>
+<td>Login, tokens de usuario y de servicio, roles, bloqueo, bitácora inmutable</td>
+<td><code>usuarios</code>, <code>clientes</code>, <code>intentos</code>, <code>bitacora</code></td>
+<td>—</td>
+<td>—</td>
+<td>Todos los eventos (bitácora)</td>
+</tr>
+<tr>
+<td>ORQ</td>
+<td>Orquestador</td>
+<td>4109</td>
+<td>Ejecuta el BPMN P-01: una instancia por estudiante, C-01..C-04, temporizadores RN-08/09/10, compensación</td>
+<td><code>instancias</code>, <code>historial</code></td>
+<td>SRV-01, 02, 03, 04</td>
+<td><code>recordatorio.plazo</code>, <code>asignacion.pendiente</code></td>
+<td><code>lote.procesado</code>, <code>intervencion.registrada</code>, <code>caso.escalado</code>, <code>caso.cerrado</code></td>
+</tr>
+<tr>
+<td>BUS</td>
+<td>Mensajería</td>
+<td>4110</td>
+<td>Recibe eventos, cola durable por consumidor, FIFO, reintentos 1-5-15-30-60, DLQ</td>
+<td><code>cola</code></td>
+<td>Consumidores (<code>POST /eventos</code>)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>OBS</td>
+<td>Observabilidad</td>
+<td>4111</td>
+<td>Recibe logs de todos; búsqueda por Correlation ID; métricas 4xx/5xx/p95</td>
+<td>En memoria</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Modos de ejecución:</strong> <code>npm start</code> (modo único: un proceso Node con los 11 servidores; es el de Render) y <code>npm run start:separado</code> (cada componente en su propio proceso del sistema operativo; demuestra que se despliegan por separado). En ambos se hablan solo por HTTP.</p>
+<p><strong>Por qué coordinación híbrida:</strong> el camino principal (evaluar y abrir el caso) tiene orden, plazos y compensación, así que conviene un responsable que sepa en qué paso está cada estudiante (<strong>orquestación</strong>). Avisos, reportes y auditoría solo reaccionan a hechos; si uno falla, el proceso no se detiene (<strong>coreografía</strong>).</p>
+<h3 id="matriz-actividad-bpmn-servicio">Matriz actividad BPMN ↔ servicio</h3>
+<table>
+<thead>
+<tr>
+<th>Actividad del BPMN P-01</th>
+<th>Componente</th>
+<th>Contrato o evento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cargar lote académico / corte semanal</td>
+<td>Docente → SRV-02</td>
+<td><code>POST /academico/lotes</code> → <code>lote.procesado</code></td>
+</tr>
+<tr>
+<td>Validar matrícula y tutor (RN-01)</td>
+<td>ORQ → SRV-01</td>
+<td>C-01</td>
+</tr>
+<tr>
+<td>Obtener indicadores (RN-02)</td>
+<td>ORQ → SRV-02</td>
+<td>C-02</td>
+</tr>
+<tr>
+<td>Evaluar riesgo (RN-03..06)</td>
+<td>ORQ → SRV-03</td>
+<td>C-03 → <code>alerta.generada</code></td>
+</tr>
+<tr>
+<td>¿Nivel de riesgo? (compuerta)</td>
+<td>ORQ</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Registrar caso y asignar responsable (RN-07, RN-08)</td>
+<td>ORQ → SRV-04</td>
+<td>C-04 → <code>caso.asignado</code></td>
+</tr>
+<tr>
+<td>Notificar al tutor</td>
+<td>SRV-06</td>
+<td>consume <code>caso.asignado</code></td>
+</tr>
+<tr>
+<td>Registrar intervención</td>
+<td>Tutor → SRV-05</td>
+<td>C-06 → <code>intervencion.registrada</code></td>
+</tr>
+<tr>
+<td>Esperar primera atención / vencimiento (RN-10)</td>
+<td>ORQ (temporizador)</td>
+<td><code>recordatorio.plazo</code>, C-08 → <code>caso.escalado</code></td>
+</tr>
+<tr>
+<td>Revisar cada 15 días (RN-09)</td>
+<td>ORQ → SRV-02, SRV-03, SRV-04</td>
+<td>C-02, C-03, C-08 → <code>caso.cerrado</code></td>
+</tr>
+<tr>
+<td>Derivar a orientación</td>
+<td>Tutor, dirección u ORQ → SRV-04</td>
+<td><code>caso.escalado</code></td>
+</tr>
+<tr>
+<td>Atender y cerrar el caso derivado</td>
+<td>Orientación → SRV-05, SRV-04</td>
+<td>C-06, <code>caso.cerrado</code></td>
+</tr>
+<tr>
+<td>Registrar en la bitácora</td>
+<td>SRV-08</td>
+<td>consume todos los eventos</td>
+</tr>
+<tr>
+<td>Actualizar indicadores</td>
+<td>SRV-07</td>
+<td>consume eventos</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-recorrido-del-proceso-de-punta-a-punta">8. Recorrido del proceso de punta a punta</h2>
+<ol>
+<li><strong>Portal → Gateway:</strong> el docente envía el lote. El gateway valida JWT y rol DOCENTE y genera el Correlation ID <code>c-xxxx-xxxx-xxxx</code>.</li>
+<li><strong>Gateway → SRV-02:</strong> valida las filas y consulta a SRV-01 que los códigos sean de la sección. Más del 5 % de errores → 422 con detalle por fila.</li>
+<li><strong>SRV-02 → BUS:</strong> guarda el lote y el evento <code>lote.procesado</code> en la misma transacción (outbox) y lo publica.</li>
+<li><strong>BUS → ORQ, SRV-07, SRV-08:</strong> cada consumidor recibe el evento por su propia cola.</li>
+<li><strong>ORQ:</strong> crea una instancia por estudiante con Correlation ID <code>&lt;lote&gt;.&lt;código&gt;</code>.</li>
+<li><strong>ORQ → SRV-01 (C-01):</strong> matrícula vigente y tutor. Sin tutor → la instancia termina como “no aplica”.</li>
+<li><strong>ORQ → SRV-02 (C-02):</strong> indicadores. Si faltan o la fecha de corte es vieja → en espera de datos.</li>
+<li><strong>ORQ → SRV-03 (C-03):</strong> nivel de riesgo. Sin riesgo o bajo → la instancia termina sin caso.</li>
+<li><strong>ORQ → SRV-04 (C-04):</strong> caso con responsable y plazo (<code>Idempotency-Key = alertaId</code>). Si ya había un caso abierto → la instancia termina como “caso existente”.</li>
+<li><strong>SRV-04 → BUS → SRV-06, SRV-07, SRV-08:</strong> <code>caso.asignado</code>: aviso al tutor, indicadores y bitácora.</li>
+<li><strong>Tutor → Gateway → SRV-05 (C-06):</strong> registra la atención. SRV-05 consulta el caso en SRV-04 (C-07) para autorizar por objeto.</li>
+<li><strong>SRV-05 → BUS → ORQ:</strong> <code>intervencion.registrada</code>. El ORQ pasa el caso a En atención (C-08) y programa la revisión de 15 días.</li>
+<li><strong>Revisiones (RN-09):</strong> el ORQ vuelve a pedir indicadores y a evaluar; cierra, sigue o deriva.</li>
+<li><strong>Sin atención a tiempo (RN-10):</strong> recordatorio y aviso a dirección; 24 h después, derivación automática.</li>
+<li><strong>Orientación:</strong> atiende el caso derivado y lo cierra con el resultado.</li>
+</ol>
+<p>Para verlo en vivo: <em>Administración → Centro de control</em> en una pestaña; en otra, <em>Docente → Llenar con datos de ejemplo → Enviar</em>. Luego <em>Trazabilidad</em> con el Correlation ID.</p>
+<hr />
+<h2 id="9-estados-del-caso-y-de-la-instancia">9. Estados del caso y de la instancia</h2>
+<p><strong>Caso (SRV-04, lo que ve la gente):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>En el portal</th>
+<th>Pasa a</th>
+<th>Quién lo cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PENDIENTE_ASIGNACION</td>
+<td>Pendiente de asignación</td>
+<td>ASIGNADO</td>
+<td>ORQ al recuperarse SRV-04, o dirección</td>
+</tr>
+<tr>
+<td>ASIGNADO</td>
+<td>Sin atender</td>
+<td>EN_ATENCION, ESCALADO</td>
+<td>ORQ (atención registrada o RN-10); tutor o dirección (derivar)</td>
+</tr>
+<tr>
+<td>EN_ATENCION</td>
+<td>En atención</td>
+<td>EN_SEGUIMIENTO, ESCALADO</td>
+<td>ORQ (primera revisión); tutor o dirección</td>
+</tr>
+<tr>
+<td>EN_SEGUIMIENTO</td>
+<td>En seguimiento</td>
+<td>CERRADO, ESCALADO</td>
+<td>ORQ (RN-09)</td>
+</tr>
+<tr>
+<td>ESCALADO</td>
+<td>Derivado</td>
+<td>CERRADO</td>
+<td>Orientación, con motivo</td>
+</tr>
+<tr>
+<td>CERRADO</td>
+<td>Cerrado</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Instancia del ORQ (en qué paso del proceso está un estudiante):</strong> INICIADA → EN_ESPERA_DATOS / PENDIENTE_ASIGNACION / ESPERANDO_ATENCION → PLAZO_VENCIDO / REVISION_PROGRAMADA → FINALIZADA_CERRADO, FINALIZADA_ESCALADO, FINALIZADA_SIN_CASO, FINALIZADA_NO_APLICA o FINALIZADA_CASO_EXISTENTE. El estado de la instancia no es el estado del caso: por eso existe <code>REVISION_PROGRAMADA</code> y no <code>EN_SEGUIMIENTO</code>.</p>
+<hr />
+<h2 id="10-contratos-y-eventos">10. Contratos y eventos</h2>
+<p>Archivos completos: <code>prototipo/contratos/openapi.yaml</code> (43 rutas) y <code>prototipo/contratos/asyncapi.yaml</code> (11 eventos).</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Quién → a quién</th>
+<th>Operación</th>
+<th>Timeout</th>
+<th>Reintentos</th>
+<th>Idempotencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-01</td>
+<td>ORQ → SRV-01</td>
+<td><code>GET /estudiantes/{codigo}</code></td>
+<td>3 s</td>
+<td>3 (2-4-8 s + azar)</td>
+<td>GET</td>
+</tr>
+<tr>
+<td>C-02</td>
+<td>ORQ → SRV-02</td>
+<td><code>GET /academico/indicadores?estudiante=&amp;periodo=</code></td>
+<td>5 s</td>
+<td>3</td>
+<td>GET</td>
+</tr>
+<tr>
+<td>C-03</td>
+<td>ORQ → SRV-03</td>
+<td><code>POST /riesgo/evaluaciones</code></td>
+<td>5 s</td>
+<td>2</td>
+<td><code>evaluacionId</code> (código + periodo + fecha + huella)</td>
+</tr>
+<tr>
+<td>C-04</td>
+<td>ORQ → SRV-04</td>
+<td><code>POST /casos</code></td>
+<td>3 s</td>
+<td>3</td>
+<td><code>Idempotency-Key = alertaId</code> + índice único</td>
+</tr>
+<tr>
+<td>C-05</td>
+<td>SRV-04 → BUS</td>
+<td>evento <code>caso.asignado</code></td>
+<td>—</td>
+<td>BUS 1-5-15-30-60</td>
+<td><code>eventoId</code></td>
+</tr>
+<tr>
+<td>C-06</td>
+<td>Tutor → Gateway → SRV-05</td>
+<td><code>POST /casos/{id}/intervenciones</code></td>
+<td>5 s</td>
+<td>ninguno automático</td>
+<td>Idempotency-Key del formulario</td>
+</tr>
+<tr>
+<td>C-07*</td>
+<td>SRV-05 → SRV-04</td>
+<td><code>GET /casos/{id}</code></td>
+<td>—</td>
+<td>ninguno</td>
+<td>GET</td>
+</tr>
+<tr>
+<td>C-08*</td>
+<td>ORQ → SRV-04</td>
+<td><code>PATCH /casos/{id}/estado</code></td>
+<td>3 s</td>
+<td>2</td>
+<td><code>If-Match</code> + transiciones válidas</td>
+</tr>
+</tbody>
+</table>
+<p>* Propuestos por el prototipo (no estaban numerados en el APF3).</p>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Publica</th>
+<th>Consumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lote.procesado</code></td>
+<td>SRV-02</td>
+<td>ORQ, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>alerta.generada</code></td>
+<td>SRV-03</td>
+<td>SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>caso.asignado</code></td>
+<td>SRV-04</td>
+<td>SRV-06, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>intervencion.registrada</code></td>
+<td>SRV-05</td>
+<td>ORQ, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>recordatorio.plazo</code></td>
+<td>ORQ</td>
+<td>SRV-06, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>caso.escalado</code></td>
+<td>SRV-04</td>
+<td>ORQ, SRV-06, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>caso.cerrado</code></td>
+<td>SRV-04</td>
+<td>ORQ, SRV-06, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>asignacion.pendiente</code></td>
+<td>ORQ</td>
+<td>SRV-06, SRV-07, SRV-08</td>
+</tr>
+<tr>
+<td><code>notificacion.fallida</code></td>
+<td>SRV-06</td>
+<td>SRV-08</td>
+</tr>
+<tr>
+<td><code>estudiante.tutor_asignado</code></td>
+<td>SRV-01</td>
+<td>SRV-08</td>
+</tr>
+<tr>
+<td><code>intervencion.anulada</code></td>
+<td>(reservado: falta la operación en SRV-05)</td>
+<td>ORQ, SRV-07, SRV-08</td>
+</tr>
+</tbody>
+</table>
+<p>Sobre común de todos los eventos: <code>eventoId</code>, <code>tipo</code>, <code>version</code>, <code>ocurridoEn</code>, <code>correlationId</code>, <code>publicador</code>, <code>datos</code>. Errores HTTP en formato RFC 9457 (<code>application/problem+json</code>) con <code>correlationId</code>.</p>
+<hr />
+<h2 id="11-confiabilidad-y-escenarios-de-error-e-01-a-e-08">11. Confiabilidad y escenarios de error E-01 a E-08</h2>
+<h3 id="patrones">Patrones</h3>
+<table>
+<thead>
+<tr>
+<th>Patrón</th>
+<th>Dónde</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timeout + reintento con backoff exponencial y azar</td>
+<td><code>shared/cliente.js</code></td>
+<td>Espera 2 s × 2^(n-1) + 0-1 s; solo ante timeout, 503, 429 o error de conexión</td>
+</tr>
+<tr>
+<td>Interruptor de circuito</td>
+<td><code>shared/cliente.js</code></td>
+<td>5 fallos seguidos → abierto 60 s → semiabierto; por llamante → proveedor</td>
+</tr>
+<tr>
+<td>Idempotency-Key</td>
+<td>C-04, C-06</td>
+<td>Repetir no duplica; devuelve la respuesta original (<code>Idempotent-Replayed: true</code>)</td>
+</tr>
+<tr>
+<td>Índice único</td>
+<td>SRV-04</td>
+<td>Un caso abierto por estudiante (RN-07)</td>
+</tr>
+<tr>
+<td>Outbox transaccional</td>
+<td><code>shared/outbox.js</code></td>
+<td>El evento se guarda con el dato; si el BUS cae, sale después</td>
+</tr>
+<tr>
+<td>Consumidor idempotente</td>
+<td><code>shared/consumidor.js</code></td>
+<td>Registra <code>eventoId</code>; ignora duplicados; 409 si ya se está procesando</td>
+</tr>
+<tr>
+<td>Cola por consumidor + DLQ</td>
+<td>BUS</td>
+<td>La falla de un consumidor no afecta a otros; tras 5 reintentos, DLQ con reenvío manual</td>
+</tr>
+<tr>
+<td>Compensación</td>
+<td>ORQ</td>
+<td>SRV-04 caído → PENDIENTE_ASIGNACION + aviso a dirección + reintento</td>
+</tr>
+<tr>
+<td>Concurrencia optimista</td>
+<td>SRV-04</td>
+<td><code>If-Match</code> con la versión; 409 si cambió</td>
+</tr>
+<tr>
+<td>Proyección tolerante al desorden</td>
+<td>SRV-07</td>
+<td>Eventos de publicadores distintos pueden llegar en otro orden</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fallo confirmado vs. resultado desconocido (pauta 3.6):</strong> un 4xx es un fallo confirmado y no se reintenta. Un timeout es un resultado desconocido: el servicio pudo haber hecho el cambio. Por eso C-04 se repite con la <strong>misma</strong> Idempotency-Key. Si el caso ya se creó, SRV-04 devuelve la respuesta original y no duplica nada (E-06).</p>
+<h3 id="escenarios">Escenarios</h3>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Qué falla</th>
+<th>Detección</th>
+<th>Respuesta del sistema</th>
+<th>Cómo demostrarlo</th>
+<th>Prueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E-01</td>
+<td>La fuente académica (SRV-02) no responde</td>
+<td>503 / timeout en C-02</td>
+<td>Reintentos, circuito, instancia en espera; se reanuda sola (30 s en demo) o con “Reintentar ahora”</td>
+<td>Centro de control → <em>Fuente académica caída</em> + cargar datos</td>
+<td>3a</td>
+</tr>
+<tr>
+<td>E-02</td>
+<td>Lote con errores</td>
+<td>Validación de SRV-02</td>
+<td>Más del 5 % → rechazo con detalle por fila; si no, acepta las válidas</td>
+<td>Subir <code>datos/lote_con_errores_E-02.csv</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>E-03</td>
+<td>SRV-04 caído al crear el caso</td>
+<td>Fallo transitorio en C-04</td>
+<td>Compensación: pendiente de asignación + aviso a dirección; crea el caso al recuperarse</td>
+<td><em>Servicio de casos caído</em> + cargar datos</td>
+<td>3c</td>
+</tr>
+<tr>
+<td>E-04</td>
+<td>No se entrega una notificación</td>
+<td>Error del consumidor o del SMTP</td>
+<td>Reintentos del BUS, DLQ, reenvío manual; el aviso queda en la bandeja; <code>notificacion.fallida</code></td>
+<td><em>Notificaciones caídas</em> o <em>Correo caído</em></td>
+<td>3e</td>
+</tr>
+<tr>
+<td>E-05</td>
+<td>El tutor no atiende a tiempo</td>
+<td>Temporizador del ORQ</td>
+<td>Recordatorio + aviso a dirección; 24 h después, derivación</td>
+<td>Reloj +4 días, luego +1</td>
+<td>E-05</td>
+</tr>
+<tr>
+<td>E-06</td>
+<td>Se pierde la respuesta de C-04</td>
+<td>Timeout</td>
+<td>Reintento con la misma clave; no duplica</td>
+<td><em>Respuesta perdida</em> + cargar datos; ver WARN en Trazabilidad</td>
+<td>3b</td>
+</tr>
+<tr>
+<td>E-07</td>
+<td>BUS caído</td>
+<td>Error al publicar</td>
+<td>Los eventos esperan en la outbox de cada servicio</td>
+<td><em>Mensajería caída</em> + cargar datos; desactivar</td>
+<td>3d</td>
+</tr>
+<tr>
+<td>E-08</td>
+<td>Reinicio del ORQ</td>
+<td>—</td>
+<td>Diseño: retomar desde el último paso</td>
+<td><strong>No demostrable aún</strong> (las bases se recrean al arrancar)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="12-seguridad-auditoria-y-monitoreo">12. Seguridad, auditoría y monitoreo</h2>
+<ul>
+<li><strong>Autenticación:</strong> SRV-08 emite JWT HS256. Usuario: 15 minutos, renovación automática cuando faltan 4 (<code>POST /auth/renovar</code>). Servicio: 5 minutos, <code>client_credentials</code>. Contraseñas con <strong>scrypt</strong>; bloqueo de 5 minutos tras 5 fallos por usuario e IP.</li>
+<li><strong>Autorización:</strong> rol por ruta en el gateway + regla por objeto en cada servicio. El rol activo es el único que autoriza; <code>POST /auth/rol</code> lo cambia validando contra los roles guardados.</li>
+<li><strong>Protección de datos:</strong> descripción y acuerdos de las atenciones cifrados con <strong>AES-256-GCM</strong> en SRV-05. El detalle de orientación solo lo ve orientación. Administración no ve nombres. Token solo en memoria del navegador. Secretos por variables de entorno.</li>
+<li><strong>Bitácora inmutable:</strong> SRV-08 registra login, cambios de rol, renovaciones, fallas simuladas, reinicios y todos los eventos de negocio. Triggers de la base impiden modificar o borrar.</li>
+<li><strong>Correlation ID:</strong> lo genera el gateway (o el ORQ en los temporizadores), viaja en HTTP y en eventos, se guarda en la bitácora y se devuelve en cada respuesta y error.</li>
+<li><strong>Monitoreo:</strong> logs JSON de los 11 componentes en OBS; métricas de solicitudes, 4xx, 5xx y p95; Centro de control con diagrama en vivo del último minuto; estado de colas, DLQ y circuitos.</li>
+<li><strong>Límite de tasa:</strong> 300 solicitudes por minuto por usuario e IP (configurable); cuerpo máximo de 2 MB.</li>
+</ul>
+<hr />
+<h2 id="13-portal-web-pantallas-y-caracteristicas">13. Portal web: pantallas y características</h2>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Pantallas (v0.4)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docente</td>
+<td><strong>Datos del periodo</strong>: 3 pasos (sección y periodo → datos por estudiante en tabla o CSV → revisar y enviar), validación inmediata, botón <em>Llenar con datos de ejemplo</em>, plantilla para Excel, resultado de la carga y envíos anteriores</td>
+</tr>
+<tr>
+<td>Tutor</td>
+<td><strong>Mi sección</strong>: cifras, <em>Atender primero</em> ordenado por plazo, fichas de colores de todos los estudiantes. <strong>Avisos</strong> con contador. <strong>Ficha del caso</strong>: motivo del riesgo, <strong>ruta del caso</strong>, plazo, historial, atenciones, registrar atención o derivar, imprimir</td>
+</tr>
+<tr>
+<td>Orientación</td>
+<td><strong>Casos derivados</strong> con filtros; ficha con atención especializada y <strong>cerrar caso</strong></td>
+</tr>
+<tr>
+<td>Equipo directivo</td>
+<td><strong>Panel</strong>: cifras, embudo “del dato a la atención”, casos por sección y situación, requieren atención, últimos avisos. <strong>Casos</strong> con filtros y descarga. <strong>Estudiantes</strong>: directorio, <strong>asignar tutor</strong>, descarga. <strong>Avisos</strong></td>
+</tr>
+<tr>
+<td>Administración</td>
+<td><strong>Centro de control</strong>: indicadores técnicos, diagrama en vivo, últimos intercambios, fallas simuladas, <em>Reintentar ahora</em>, <em>Reenviar DLQ</em>, reloj del proceso. <strong>Trazabilidad</strong> por Correlation ID. <strong>Auditoría</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Ayudas de demostración (declararlas como tales): <strong>Ver como</strong> (cambiar de perfil sin cerrar sesión), <strong>Vista técnica</strong> (muestra servicios, contratos y Correlation ID), <strong>↺ Reiniciar datos</strong> (en la cabecera), <strong>Trabajar como</strong> (cambio de rol activo, es función real).</p>
+<p>Diseño: identidad institucional (azul FAP <code>#14325C</code>, dorado <code>#B38B3A</code>, cielo <code>#E3ECF6</code>; tipografía Barlow), lenguaje simple, foco visible por teclado, versión móvil revisada (390 px).</p>
+<hr />
+<h2 id="14-datos-de-demostracion">14. Datos de demostración</h2>
+<ul>
+<li><strong>20 estudiantes ficticios:</strong> 3.° B (E2026-0451 a 0460, tutor TUT-014; 0460 retirado) y 3.° C (E2026-0461 a 0470, tutor TUT-020; 0465 sin tutor).</li>
+<li><strong>Calendario:</strong> bimestres 2026-B3 (10/08 al 16/10) y 2026-B4 (26/10 al 18/12) con días no laborables (fechas referenciales).</li>
+<li><strong>Semilla por el flujo real</strong> (<code>semilla.js</code>): al arrancar se cargan 3.° B y 3.° C por los mismos servicios que usa el portal. Quedan 5 casos (3 en 3.° B y 2 en 3.° C), uno ya atendido por su tutor y otro derivado a orientación con atención especializada. Cada dato inicial tiene trazabilidad completa.</li>
+<li><strong>Reiniciar:</strong> el botón <em>↺ Reiniciar datos</em> vuelve a este estado en unos 2 segundos.</li>
+</ul>
+<hr />
+<h2 id="15-pruebas-automaticas">15. Pruebas automáticas</h2>
+<p><code>cd prototipo &amp;&amp; npm test</code> → <strong>15 pruebas en ~25 s</strong>, todas en verde.</p>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Qué comprueba</th>
+<th>Prueba mínima de la pauta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRUEBA 1</td>
+<td>Flujo exitoso: lote → evaluación → caso → aviso → intervención → seguimiento</td>
+<td>Flujo exitoso</td>
+</tr>
+<tr>
+<td>PRUEBA 2</td>
+<td>Lote inválido (E-02) e intervención incompleta</td>
+<td>Validación de datos</td>
+</tr>
+<tr>
+<td>PRUEBA 2b</td>
+<td>Sin token, rol no permitido y autorización por objeto (401/403/409)</td>
+<td>Validación / seguridad</td>
+</tr>
+<tr>
+<td>PRUEBA 3a</td>
+<td>E-01: fuente académica caída → en espera → reanuda</td>
+<td>Fallo o indisponibilidad</td>
+</tr>
+<tr>
+<td>PRUEBA 3b</td>
+<td>E-06: respuesta perdida en C-04; no duplica</td>
+<td>Fallo</td>
+</tr>
+<tr>
+<td>PRUEBA 3c</td>
+<td>E-03: SRV-04 caído → compensación y recuperación</td>
+<td>Fallo</td>
+</tr>
+<tr>
+<td>PRUEBA 3d</td>
+<td>E-07: BUS caído → outbox → entrega al volver</td>
+<td>Fallo</td>
+</tr>
+<tr>
+<td>PRUEBA 3e</td>
+<td>E-04: SRV-06 caído → DLQ → reenvío; correo caído → <code>notificacion.fallida</code></td>
+<td>Fallo</td>
+</tr>
+<tr>
+<td>PRUEBA 4</td>
+<td>Reconstrucción por Correlation ID (logs + bitácora + historial)</td>
+<td>Trazabilidad</td>
+</tr>
+<tr>
+<td>E-05 / RN-10</td>
+<td>Plazo vencido → recordatorio → derivación automática</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RN-09</td>
+<td>Dos revisiones sin riesgo con atención → cerrado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Orientación cierra</td>
+<td>ESCALADO → CERRADO con motivo; otros roles no pueden</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RN-01</td>
+<td>Dirección asigna tutor y el siguiente lote lo evalúa</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Sesión</td>
+<td>Renovación del token y coherencia SRV-07 / SRV-04</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Varios roles</td>
+<td>Tutor también docente; un docente que no es tutor no puede actuar como tutor</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="16-operacion-ejecutar-compartir-y-publicar">16. Operación: ejecutar, compartir y publicar</h2>
+<p><strong>Requisitos:</strong> Node.js 22.13 o superior. No hay <code>npm install</code> (cero dependencias). Navegador moderno.</p>
+<pre><code class="language-bash">git clone https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar.git
+cd soa-grupo6-seguimiento-riesgo-escolar/prototipo
+npm start                 # http://localhost:3000 (todo en un proceso)
+npm run start:separado    # cada componente en su propio proceso
+npm test                  # 15 pruebas de extremo a extremo
+npm run tunel             # Windows: compartir por Internet (Cloudflare)
+</code></pre>
+<p>Esperar <code>[semilla] Datos de demostración cargados…</code> antes de abrir el navegador.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEMO_PASSWORD</code></td>
+<td>Contraseña de los usuarios de prueba. Obligatoria en Render. Definirla antes de compartir por túnel</td>
+</tr>
+<tr>
+<td><code>JWT_SECRET</code>, <code>SERVICE_CLIENT_SECRET</code>, <code>DATA_KEY</code></td>
+<td>Firma de tokens, credencial de servicios y clave de cifrado. Si faltan, se generan al azar</td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Puerto del gateway (3000)</td>
+</tr>
+<tr>
+<td><code>MODO</code></td>
+<td><code>unico</code> o <code>separado</code></td>
+</tr>
+<tr>
+<td><code>SEMILLA=0</code></td>
+<td>Arrancar sin datos iniciales</td>
+</tr>
+<tr>
+<td><code>ESCALA_TIEMPO</code></td>
+<td>Acelera timeouts y reintentos (pruebas: 0.05)</td>
+</tr>
+<tr>
+<td><code>RATE_LIMIT_POR_MIN</code></td>
+<td>Límite de solicitudes (300)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Túnel (enlace temporal):</strong> <code>npm run tunel</code>, o manual: <code>$env:DEMO_PASSWORD="..."; npm start</code> y en otra ventana <code>cloudflared tunnel --url http://localhost:3000</code>. El enlace <code>*.trycloudflare.com</code> cambia en cada ejecución. Detalle y problemas vistos: <code>contexto/08_ejecucion_por_tunel.md</code>.</p>
+<p><strong>Render (enlace fijo):</strong> New → Blueprint → repositorio; <code>render.yaml</code> crea <code>soa-grupo6-p01</code> con raíz <code>prototipo</code>; escribir <code>DEMO_PASSWORD</code>. Abrir la URL 2-3 minutos antes de exponer (el plan gratuito se duerme a los 15 minutos). Los datos vuelven a la semilla en cada reinicio.</p>
+<p><strong>Problemas comunes:</strong> campos del periodo vacíos o datos viejos → quedó un servidor antiguo: <code>Get-Process node | Stop-Process -Force</code> y volver a iniciar. <code>cloudflared</code> no se reconoce → recargar el PATH o reiniciar VS Code. Puerto ocupado → cerrar el servidor anterior.</p>
+<hr />
+<h2 id="17-implementado-simulado-y-futuro">17. Implementado, simulado y futuro</h2>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Estado</th>
+<th>Diseño objetivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Gateway, SRV-01 a SRV-08</td>
+<td><strong>Implementado</strong> (código propio, servidores HTTP independientes)</td>
+<td>Igual, en contenedores</td>
+</tr>
+<tr>
+<td>ORQ</td>
+<td><strong>Implementado ligero</strong> (BPMN en código, estado persistente, temporizadores, compensación)</td>
+<td>Flowable</td>
+</tr>
+<tr>
+<td>BUS</td>
+<td><strong>Implementado ligero</strong> (colas durables por consumidor, reintentos, DLQ)</td>
+<td>RabbitMQ</td>
+</tr>
+<tr>
+<td>SRV-08 identidad</td>
+<td><strong>Implementado simplificado</strong> (JWT HS256, scrypt, bloqueo, renovación, roles)</td>
+<td>Keycloak (OIDC + PKCE, RS256, MFA)</td>
+</tr>
+<tr>
+<td>OBS</td>
+<td><strong>Implementado simplificado</strong> (colector en memoria)</td>
+<td>Loki, Prometheus, Grafana, Jaeger</td>
+</tr>
+<tr>
+<td>Base de datos</td>
+<td>SQLite por servicio</td>
+<td>PostgreSQL con un esquema por servicio</td>
+</tr>
+<tr>
+<td>Cubicol</td>
+<td><strong>Simulado</strong> con archivos CSV (adaptador aislado)</td>
+<td>API de Cubicol</td>
+</tr>
+<tr>
+<td>Correo</td>
+<td><strong>Simulado</strong> (adaptador SMTP mock con fallas inyectables)</td>
+<td>SMTP institucional</td>
+</tr>
+<tr>
+<td>Estudiantes, tutores, calendario</td>
+<td><strong>Datos ficticios y referenciales</strong></td>
+<td>Cubicol / SIAGIE</td>
+</tr>
+<tr>
+<td>Reloj del proceso</td>
+<td><strong>Simulado</strong> (se adelanta para demostrar plazos)</td>
+<td>Tiempo real</td>
+</tr>
+<tr>
+<td>TLS interno, MFA, SIAGIE</td>
+<td><strong>Futuro</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="18-limitaciones-y-consideraciones">18. Limitaciones y consideraciones</h2>
+<ul>
+<li><strong>Datos efímeros:</strong> las bases se recrean en cada arranque. Es intencional para la demo, pero impide demostrar E-08.</li>
+<li><strong>E-08 no demostrable:</strong> para retomar tras reiniciar el ORQ faltan tablas <code>IF NOT EXISTS</code>, semillas idempotentes, retomar instancias y persistir la secuencia y el reloj.</li>
+<li><strong>Un solo contenedor en Render</strong> por las limitaciones del plan gratuito; la separación real se demuestra con <code>start:separado</code>.</li>
+<li><strong>Canal del BUS sin credencial</strong> (solo escucha en 127.0.0.1); en el diseño objetivo, usuario por servicio y TLS.</li>
+<li><strong>Escala de tiempo de demo:</strong> reintentos del BUS en “minutos” de 400 ms; reanudación de instancias en espera a los 30 s (APF3: 1 h).</li>
+<li><strong>Reinicio de datos</strong> disponible para cualquier perfil con sesión: aceptable en demo; en Render, usar una contraseña que solo conozca el equipo.</li>
+<li><strong>Umbrales preliminares:</strong> RN-03 a RN-10 deben validarse con tutoría y orientación. Recomendación pendiente: mínimo de días dictados antes de aplicar RN-03 (1 falta en 3 días = 33 %).</li>
+<li><strong>RN-09 trata BAJO como sin riesgo</strong> (el bajo no abre caso); justificar en el informe.</li>
+<li><strong>Sin anular atenciones, sin reasignar responsable de un caso</strong> y sin aviso cuando un estudiante en seguimiento se retira.</li>
+<li><strong>Permisos simplificados</strong> respecto a la Tabla 24 (orientación no puede derivar ni ver reportes agregados; el docente no está limitado a “sus cursos”).</li>
+<li><strong>Logs sin <code>traceId</code></strong> (sin OpenTelemetry); el Correlation ID cumple ese rol.</li>
+<li><strong>Privacidad:</strong> el repositorio es privado porque <code>contexto/</code> y los originales llevan nombres y códigos del equipo.</li>
+<li><strong>No presentar la simulación como integración real:</strong> declarar siempre lo de la sección 17.</li>
+</ul>
+<hr />
+<h2 id="19-decisiones-de-diseno">19. Decisiones de diseño</h2>
+<p>Resumen (detalle completo y las 42 diferencias con el APF3 en <code>contexto/04_decisiones_prototipo.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>ADR</th>
+<th>Decisión</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADR-01</td>
+<td>Node.js 22 sin dependencias</td>
+<td>Cero instalación; el código de reintentos, circuito y outbox queda visible y explicable</td>
+</tr>
+<tr>
+<td>ADR-02</td>
+<td>Un Web Service con 11 servidores HTTP y una base por servicio</td>
+<td>Plan gratuito de Render (512 MB, sin red privada) sin perder la separación SOA</td>
+</tr>
+<tr>
+<td>ADR-03</td>
+<td>Componentes ligeros en lugar de Flowable, RabbitMQ y Keycloak</td>
+<td>Conservan lo esencial con costo y memoria mínimos; declarados como tales</td>
+</tr>
+<tr>
+<td>ADR-04</td>
+<td>Inyección de fallas desde el portal</td>
+<td>Demostrar errores de forma repetible</td>
+</tr>
+<tr>
+<td>ADR-05</td>
+<td>Tiempos del APF3, con escala de demo declarada</td>
+<td>La demo coincide con el informe</td>
+</tr>
+<tr>
+<td>ADR-06</td>
+<td>Correlation ID <code>&lt;lote&gt;.&lt;código&gt;</code></td>
+<td>Ver un estudiante o todo el lote</td>
+</tr>
+<tr>
+<td>34-42</td>
+<td>SRV-07 tolerante al desorden, renovación de sesión, cierre por orientación, asignar tutor, varios roles por persona</td>
+<td>Auditoría del 02/12 (<code>09</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="20-estado-actual-pendientes-y-plan">20. Estado actual, pendientes y plan</h2>
+<p><strong>Hecho:</strong> prototipo completo (portal v0.4, 15/15 pruebas), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, túnel, documentación completa, repositorio en GitHub.</p>
+<p><strong>Pendiente para la nota (P1):</strong>
+1. Publicar en <strong>Render</strong> y anotar la URL en <code>contexto/05_estado_y_plan.md</code>.
+2. <strong>Evidencias</strong> (<code>04_Evidencias/</code>): solicitudes y respuestas, logs y salida de pruebas de las 4 pruebas mínimas; ideal un script <code>npm run evidencias</code>.
+3. <strong>BPMN AS-IS</strong> del proceso manual actual (el APF3 solo tiene el TO-BE).
+4. <strong>Informe final PDF</strong> (capítulos I-VIII): reutilizar este documento, <code>03</code>, <code>04</code> y el manual.
+5. <strong>Presentación</strong> (problema → proceso → arquitectura → integración → demo → resultados).
+6. Invitar al docente y a los integrantes como colaboradores del repositorio.</p>
+<p><strong>Mejoras si sobra tiempo (P2):</strong> reasignar responsable de un caso; anular atenciones; E-08 demostrable; mínimo de días antes de RN-03; permisos exactos de la Tabla 24; aviso por retiro de un estudiante en seguimiento.</p>
+<p><strong>Después del curso (P3):</strong> Flowable, RabbitMQ, Keycloak, PostgreSQL, Docker Compose por componente, Loki/Prometheus/Grafana/Jaeger, API de Cubicol y SIAGIE, SMTP real, TLS interno, calendario real.</p>
+<p>Plan día por día y preguntas probables del docente: <code>contexto/05_estado_y_plan.md</code>.</p>
+<hr />
+<h2 id="21-historial-de-versiones">21. Historial de versiones</h2>
+<table>
+<thead>
+<tr>
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios principales</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>28/11</td>
+<td>11 componentes, flujo P-01 completo, 7 escenarios de error, trazabilidad, portal por rol, 11 pruebas</td>
+</tr>
+<tr>
+<td>v0.2</td>
+<td>29/11</td>
+<td>Portal reescrito tras auditoría con agentes: vocabulario del usuario, Ver como, Vista técnica, Arquitectura en vivo, semilla por el flujo real</td>
+</tr>
+<tr>
+<td>v0.3</td>
+<td>29/11</td>
+<td>Simplificación a 12 pantallas, Centro de control, calendario escolar, reinicio de datos, túnel, manual PDF</td>
+</tr>
+<tr>
+<td>v0.4</td>
+<td>02/12</td>
+<td>Auditoría: SRV-07 coherente, renovación de sesión, asignar tutor, cierre por orientación, ruta del caso, descargas e impresión, varios roles por persona; 15 pruebas; guía y guion en PDF</td>
+</tr>
+<tr>
+<td>Doc</td>
+<td>04/12</td>
+<td>Contratos OpenAPI/AsyncAPI, documentación completa, instrucciones para IA, originales de la pauta y del APF3, manual regenerado</td>
+</tr>
+</tbody>
+</table>
+<p>Historia detallada: <code>contexto/06_bitacora.md</code>.</p>
+<hr />
+<h2 id="22-glosario">22. Glosario</h2>
+<table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOA</td>
+<td>Arquitectura orientada a servicios: la solución se divide en servicios independientes con contratos</td>
+</tr>
+<tr>
+<td>BPMN</td>
+<td>Notación para modelar procesos; P-01 está modelado en BPMN 2.0 en el APF3</td>
+</tr>
+<tr>
+<td>Orquestación</td>
+<td>Un componente (ORQ) dirige el orden de las llamadas y conoce el estado del proceso</td>
+</tr>
+<tr>
+<td>Coreografía</td>
+<td>Los servicios reaccionan a eventos sin un director central</td>
+</tr>
+<tr>
+<td>Outbox</td>
+<td>Tabla donde el servicio guarda el evento junto con su cambio, para no perderlo si el BUS falla</td>
+</tr>
+<tr>
+<td>DLQ</td>
+<td>Cola de mensajes que agotaron sus reintentos; se reenvían a mano</td>
+</tr>
+<tr>
+<td>Idempotencia</td>
+<td>Repetir una operación no cambia el resultado (no duplica)</td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>Deja de llamar a un servicio que falla repetidamente durante un tiempo</td>
+</tr>
+<tr>
+<td>Correlation ID</td>
+<td>Identificador que une todos los registros de una misma operación</td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>Token firmado que prueba quién es el usuario y qué rol tiene</td>
+</tr>
+<tr>
+<td>Caso</td>
+<td>Registro de un estudiante en riesgo con responsable, plazo e historial (SRV-04)</td>
+</tr>
+<tr>
+<td>Instancia</td>
+<td>Ejecución del proceso P-01 para un estudiante en un lote (ORQ)</td>
+</tr>
+<tr>
+<td>Derivar (escalar)</td>
+<td>Pasar el caso a orientación (estado ESCALADO)</td>
+</tr>
+<tr>
+<td>Fecha de corte</td>
+<td>Último día que cubren los datos enviados por el docente</td>
+</tr>
+<tr>
+<td>Lote</td>
+<td>Envío de datos de una sección para un periodo</td>
+</tr>
+</tbody>
+</table></body></html>

@@ -1,0 +1,262 @@
+asyncapi: 3.0.0
+info:
+  title: Prototipo SOA P-01 · Eventos de negocio
+  version: 0.2.0
+  description: |
+    Eventos asíncronos del proceso P-01, extraídos del código del prototipo.
+
+    **Cómo viajan**
+    1. El servicio guarda su cambio de negocio y el evento en la **misma transacción** de su base (tabla `outbox`).
+    2. Un publicador interno envía los pendientes al BUS (`POST /publicar`) cada 300 ms. Si el BUS está caído (E-07), los
+       eventos esperan en la outbox y salen cuando vuelve.
+    3. El BUS guarda una **cola durable por consumidor** (SQLite) y entrega por `POST /eventos` al consumidor, en orden
+       FIFO por consumidor. Reintentos 1-5-15-30-60 “minutos” (un minuto de demo = 400 ms); luego, **DLQ**.
+    4. Cada consumidor registra el `eventoId` procesado (**consumidor idempotente**): un duplicado no tiene efecto.
+
+    Entrega **al menos una vez**. El orden no está garantizado entre publicadores distintos (por eso SRV-07 tolera eventos
+    desordenados, decisión 34).
+
+    Diseño objetivo: RabbitMQ con exchange `seguimiento.eventos` (topic), una cola durable por consumidor, usuario por servicio
+    y TLS. Prototipo: BUS ligero propio (`services/bus`), solo en 127.0.0.1.
+defaultContentType: application/json
+
+servers:
+  bus:
+    host: 127.0.0.1:4110
+    protocol: http
+    description: BUS ligero del prototipo. Publicación en POST /publicar; entrega a cada consumidor en POST /eventos.
+
+channels:
+  lotePro:
+    address: lote.procesado
+    description: Un docente cargó un lote válido. Inicia el proceso P-01 (una instancia del ORQ por estudiante).
+    messages:
+      lote.procesado: { $ref: '#/components/messages/loteProcesado' }
+  alertaGen:
+    address: alerta.generada
+    description: SRV-03 detectó riesgo BAJO, MEDIO o ALTO (C-03).
+    messages:
+      alerta.generada: { $ref: '#/components/messages/alertaGenerada' }
+  casoAsig:
+    address: caso.asignado
+    description: SRV-04 registró un caso con responsable y plazo (C-04 / C-05).
+    messages:
+      caso.asignado: { $ref: '#/components/messages/casoAsignado' }
+  interReg:
+    address: intervencion.registrada
+    description: Un tutor u orientación registró una atención (C-06).
+    messages:
+      intervencion.registrada: { $ref: '#/components/messages/intervencionRegistrada' }
+  interAnul:
+    address: intervencion.anulada
+    description: Reservado. El BUS lo enruta y el ORQ lo consume, pero SRV-05 aún no tiene la operación de anular (pendiente P2).
+    messages:
+      intervencion.anulada: { $ref: '#/components/messages/intervencionAnulada' }
+  recordatorio:
+    address: recordatorio.plazo
+    description: Venció el plazo de primera atención sin atención (RN-10). Aviso al tutor y a dirección.
+    messages:
+      recordatorio.plazo: { $ref: '#/components/messages/recordatorioPlazo' }
+  casoEsc:
+    address: caso.escalado
+    description: El caso se derivó a orientación (tutor, dirección o el ORQ por RN-10 / RN-09).
+    messages:
+      caso.escalado: { $ref: '#/components/messages/casoEscalado' }
+  casoCer:
+    address: caso.cerrado
+    description: El caso se cerró (ORQ por RN-09 o orientación al terminar la atención especializada).
+    messages:
+      caso.cerrado: { $ref: '#/components/messages/casoCerrado' }
+  asigPend:
+    address: asignacion.pendiente
+    description: Compensación E-03. SRV-04 no respondió al crear el caso; aviso a dirección y reintento posterior.
+    messages:
+      asignacion.pendiente: { $ref: '#/components/messages/asignacionPendiente' }
+  notifFall:
+    address: notificacion.fallida
+    description: El correo de un aviso no se pudo enviar tras sus reintentos (E-04). El aviso sigue en la bandeja.
+    messages:
+      notificacion.fallida: { $ref: '#/components/messages/notificacionFallida' }
+  tutorAsig:
+    address: estudiante.tutor_asignado
+    description: La dirección asignó o cambió el tutor de un estudiante (auditoría).
+    messages:
+      estudiante.tutor_asignado: { $ref: '#/components/messages/tutorAsignado' }
+
+operations:
+  # ---- Publicaciones (send)
+  srv02PublicaLote: { action: send, channel: { $ref: '#/channels/lotePro' }, summary: SRV-02 Académico publica, x-publicador: srv02-academico }
+  srv03PublicaAlerta: { action: send, channel: { $ref: '#/channels/alertaGen' }, summary: SRV-03 Riesgo publica, x-publicador: srv03-riesgo }
+  srv04PublicaAsignado: { action: send, channel: { $ref: '#/channels/casoAsig' }, summary: SRV-04 Casos publica, x-publicador: srv04-casos }
+  srv05PublicaIntervencion: { action: send, channel: { $ref: '#/channels/interReg' }, summary: SRV-05 Intervenciones publica, x-publicador: srv05-intervenciones }
+  orqPublicaRecordatorio: { action: send, channel: { $ref: '#/channels/recordatorio' }, summary: ORQ publica, x-publicador: orq }
+  srv04PublicaEscalado: { action: send, channel: { $ref: '#/channels/casoEsc' }, summary: SRV-04 Casos publica, x-publicador: srv04-casos }
+  srv04PublicaCerrado: { action: send, channel: { $ref: '#/channels/casoCer' }, summary: SRV-04 Casos publica, x-publicador: srv04-casos }
+  orqPublicaPendiente: { action: send, channel: { $ref: '#/channels/asigPend' }, summary: ORQ publica (compensación E-03), x-publicador: orq }
+  srv06PublicaFallida: { action: send, channel: { $ref: '#/channels/notifFall' }, summary: SRV-06 Notificaciones publica, x-publicador: srv06-notificaciones }
+  srv01PublicaTutor: { action: send, channel: { $ref: '#/channels/tutorAsig' }, summary: SRV-01 Estudiantes publica, x-publicador: srv01-estudiantes }
+
+  # ---- Suscripciones (receive), según SUSCRIPCIONES de services/bus/index.js
+  orqRecibeLote: { action: receive, channel: { $ref: '#/channels/lotePro' }, summary: 'ORQ crea una instancia por estudiante y ejecuta C-01..C-04' }
+  srv07RecibeLote: { action: receive, channel: { $ref: '#/channels/lotePro' }, summary: SRV-07 registra el lote para el resultado del docente }
+  srv08RecibeLote: { action: receive, channel: { $ref: '#/channels/lotePro' }, summary: SRV-08 deja constancia en la bitácora }
+  srv07RecibeAlerta: { action: receive, channel: { $ref: '#/channels/alertaGen' }, summary: SRV-07 cuenta alertas por nivel }
+  srv08RecibeAlerta: { action: receive, channel: { $ref: '#/channels/alertaGen' }, summary: SRV-08 bitácora }
+  srv06RecibeAsignado: { action: receive, channel: { $ref: '#/channels/casoAsig' }, summary: 'SRV-06 avisa al tutor (y a dirección si el riesgo es alto): bandeja + correo' }
+  srv07RecibeAsignado: { action: receive, channel: { $ref: '#/channels/casoAsig' }, summary: SRV-07 proyección de casos }
+  srv08RecibeAsignado: { action: receive, channel: { $ref: '#/channels/casoAsig' }, summary: SRV-08 bitácora }
+  orqRecibeIntervencion: { action: receive, channel: { $ref: '#/channels/interReg' }, summary: 'ORQ pasa el caso a EN_ATENCION y programa la revisión de 15 días (RN-09)' }
+  srv07RecibeIntervencion: { action: receive, channel: { $ref: '#/channels/interReg' }, summary: SRV-07 primera atención y plazo }
+  srv08RecibeIntervencion: { action: receive, channel: { $ref: '#/channels/interReg' }, summary: SRV-08 bitácora }
+  orqRecibeAnulada: { action: receive, channel: { $ref: '#/channels/interAnul' }, summary: ORQ (reservado) }
+  srv07RecibeAnulada: { action: receive, channel: { $ref: '#/channels/interAnul' }, summary: SRV-07 (reservado) }
+  srv08RecibeAnulada: { action: receive, channel: { $ref: '#/channels/interAnul' }, summary: SRV-08 (reservado) }
+  srv06RecibeRecordatorio: { action: receive, channel: { $ref: '#/channels/recordatorio' }, summary: SRV-06 avisa al tutor y a dirección }
+  srv07RecibeRecordatorio: { action: receive, channel: { $ref: '#/channels/recordatorio' }, summary: SRV-07 marca el plazo vencido }
+  srv08RecibeRecordatorio: { action: receive, channel: { $ref: '#/channels/recordatorio' }, summary: SRV-08 bitácora }
+  srv06RecibeCerrado: { action: receive, channel: { $ref: '#/channels/casoCer' }, summary: SRV-06 avisa al tutor (y a dirección si cerró orientación) }
+  srv07RecibeCerrado: { action: receive, channel: { $ref: '#/channels/casoCer' }, summary: SRV-07 proyección }
+  srv08RecibeCerrado: { action: receive, channel: { $ref: '#/channels/casoCer' }, summary: SRV-08 bitácora }
+  orqRecibeCerrado: { action: receive, channel: { $ref: '#/channels/casoCer' }, summary: ORQ termina la instancia (FINALIZADA_CERRADO) }
+  srv06RecibeEscalado: { action: receive, channel: { $ref: '#/channels/casoEsc' }, summary: SRV-06 avisa a orientación y dirección }
+  srv07RecibeEscalado: { action: receive, channel: { $ref: '#/channels/casoEsc' }, summary: SRV-07 proyección }
+  srv08RecibeEscalado: { action: receive, channel: { $ref: '#/channels/casoEsc' }, summary: SRV-08 bitácora }
+  orqRecibeEscalado: { action: receive, channel: { $ref: '#/channels/casoEsc' }, summary: ORQ termina la instancia (FINALIZADA_ESCALADO) }
+  srv08RecibeFallida: { action: receive, channel: { $ref: '#/channels/notifFall' }, summary: SRV-08 bitácora }
+  srv06RecibePendiente: { action: receive, channel: { $ref: '#/channels/asigPend' }, summary: SRV-06 avisa a dirección }
+  srv07RecibePendiente: { action: receive, channel: { $ref: '#/channels/asigPend' }, summary: SRV-07 proyección }
+  srv08RecibePendiente: { action: receive, channel: { $ref: '#/channels/asigPend' }, summary: SRV-08 bitácora }
+  srv08RecibeTutor: { action: receive, channel: { $ref: '#/channels/tutorAsig' }, summary: SRV-08 bitácora }
+
+components:
+  messageTraits:
+    sobre:
+      headers:
+        type: object
+        description: El sobre común viaja en el cuerpo; estos campos están en todos los eventos.
+        properties:
+          eventoId: { type: string, format: uuid, description: Identificador único; los consumidores lo usan para ignorar duplicados }
+          tipo: { type: string }
+          version: { type: integer, const: 1 }
+          ocurridoEn: { type: string, format: date-time }
+          correlationId: { type: string, description: 'c-xxxx-xxxx-xxxx, o <lote>.<código> en las instancias del ORQ' }
+          publicador: { type: string }
+  messages:
+    loteProcesado:
+      name: lote.procesado
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        required: [loteId, seccion, periodo, codigos]
+        properties:
+          loteId: { type: string, example: LT-0003 }
+          seccion: { type: string, example: 3B }
+          periodo: { type: string, example: 2026-B4 }
+          cargadoPor: { type: string, example: docente01 }
+          codigos: { type: array, items: { type: string }, description: Códigos de las filas válidas }
+    alertaGenerada:
+      name: alerta.generada
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          alertaId: { type: string, example: AL-30117 }
+          codigoEstudiante: { type: string }
+          periodo: { type: string }
+          nivel: { type: string, enum: [BAJO, MEDIO, ALTO] }
+          reglas: { type: array, items: { type: string } }
+    casoAsignado:
+      name: caso.asignado
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          casoId: { type: string, example: CS-1201 }
+          codigoEstudiante: { type: string }
+          seccion: { type: [string, 'null'] }
+          nivel: { type: string, enum: [MEDIO, ALTO] }
+          responsableId: { type: string, example: TUT-014 }
+          plazo: { type: string, format: date-time }
+          alertaId: { type: string }
+    intervencionRegistrada:
+      name: intervencion.registrada
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          intervencionId: { type: string, example: IN-3 }
+          casoId: { type: string }
+          codigoEstudiante: { type: string }
+          tipo: { type: string, enum: [ENTREVISTA, LLAMADA, TUTORIA, REUNION_FAMILIA, DERIVACION] }
+          registradoPor: { type: string }
+    intervencionAnulada:
+      name: intervencion.anulada
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          intervencionId: { type: string }
+          casoId: { type: string }
+          motivo: { type: string }
+    recordatorioPlazo:
+      name: recordatorio.plazo
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          casoId: { type: string }
+          responsableId: { type: string }
+          plazo: { type: string, format: date-time }
+          codigoEstudiante: { type: string }
+    casoEscalado:
+      name: caso.escalado
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          casoId: { type: string }
+          codigoEstudiante: { type: string }
+          motivo: { type: [string, 'null'], description: 'Texto de quien derivó, o RN-10 / RN-09 si lo hizo el ORQ' }
+          responsableId: { type: string }
+    casoCerrado:
+      name: caso.cerrado
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          casoId: { type: string }
+          codigoEstudiante: { type: string }
+          responsableId: { type: string }
+          motivo: { type: [string, 'null'] }
+          cerradoPor: { type: string, enum: [ORQ, ORIENTACION], description: 'ORQ = cierre por RN-09; ORIENTACION = cierre del caso derivado' }
+    asignacionPendiente:
+      name: asignacion.pendiente
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          alertaId: { type: string }
+          codigoEstudiante: { type: string }
+          nivel: { type: string, enum: [MEDIO, ALTO] }
+          motivo: { type: string }
+    notificacionFallida:
+      name: notificacion.fallida
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          correoId: { type: integer }
+          destinatario: { type: string }
+          motivo: { type: string }
+          eventoOrigen: { type: string, description: eventoId que originó el aviso }
+    tutorAsignado:
+      name: estudiante.tutor_asignado
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          codigoEstudiante: { type: string }
+          seccion: { type: string }
+          tutorAnterior: { type: [string, 'null'] }
+          tutorId: { type: string }
+          asignadoPor: { type: string }
