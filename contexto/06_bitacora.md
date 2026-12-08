@@ -170,3 +170,17 @@ Pedido del equipo: “que otra IA u otra persona que vea por primera vez la carp
 - **Originales del curso** en `contexto/fuentes/originales/`: APF3 (.docx), indicaciones del Proyecto Final (.pdf) y 5 capturas de la plataforma con las indicaciones de la tarea.
 - Actualizados `README.md` (raíz), `00_LEEME.md`, `04` (decisiones 43–44), `05` (estado al 04/12, contratos hechos, plan) y `contexto/manual/README.md`.
 - **Pendiente:** commit y push; Render; evidencias; BPMN AS-IS; informe y presentación.
+
+## 2026-12-07 · Sesión 8 — Encendido por túnel (forma oficial) y problemas del 502
+
+- **Carpeta del proyecto:** el repositorio se clonó en `C:\Users\oscos\OneDrive\Imágenes\Documentos\soa-grupo6-seguimiento-riesgo-escolar` (commit `877074a`, ya incluye la documentación del 04/12). `npm test`: **15/15** en verde con Node 22.
+- **Decisión 45:** el prototipo se expone **solo por túnel** desde la PC de Oscar; **no se publica en Render**, porque es una web de demostración para la sustentación y la pauta no exige publicarla (pide demostrar el flujo y tener evidencia alternativa). `render.yaml` queda solo como referencia.
+- **Problemas vistos al encender por túnel:**
+  - `npm run tunel` instaló cloudflared 2026.12.0 y abrió la web en una ventana aparte (la semilla cargó bien), pero se quedó en “Iniciando el portal en una ventana nueva…” sin mostrar el enlace.
+  - Con `cloudflared tunnel --url http://127.0.0.1:3000` el túnel abrió, pero el enlace dio **“Bad gateway” (502)**: `dial tcp 127.0.0.1:3000 … el equipo de destino denegó expresamente dicha conexión`. Causa: la web ya no estaba encendida en el puerto 3000. Solución: encender la web en otra terminal sin cerrar el túnel y recargar el mismo enlace.
+  - El `WARN … Intervención sin instancia activa asociada` (CS-1207) que aparece al arrancar viene de la semilla y no es un error.
+- **Cambios:**
+  - `prototipo/compartir_tunel.ps1`: espera y abre el túnel contra `127.0.0.1` en lugar de `localhost` (en Windows `localhost` puede ir por IPv6 y el portal escucha en IPv4) y, si el enlace empieza a dar 502, avisa que la web se apagó y cómo encenderla. **Sin probar todavía en Windows.**
+  - `08_ejecucion_por_tunel.md` reescrito como procedimiento oficial: idea de las dos ventanas, forma recomendada con dos terminales, forma rápida con el script, lista de control antes de la sustentación y tabla de problemas (502, script detenido, `EADDRINUSE`, WARN de la semilla).
+  - Actualizados `04` (decisión 45 y punto 31), `05` (estado, entregable “Acceso para la demo”, plan y pregunta “¿por qué no está publicado?”), `02` (criterio 5 y evidencia alternativa), `10` (preparación por túnel, plan B del 502, 15/15), `00`, `README.md`, `prototipo/README.md` (sección 2.1 y Render como referencia) y `documentacion/DOCUMENTACION_COMPLETA.md` (+ PDF regenerado).
+- **Pendiente:** probar el script nuevo y el guion completo por el enlace del túnel; commit y push de estos cambios; evidencias, BPMN AS-IS, informe y presentación. El manual PDF (Parte B) todavía menciona Render como opción: corregirlo si se vuelve a generar.

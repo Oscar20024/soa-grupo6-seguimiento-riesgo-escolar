@@ -42,7 +42,7 @@ Este documento reúne en un solo lugar todo lo que hay que saber del proyecto: q
 SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-seguimiento-riesgo-escolar, privado)
 ├─ README.md                    Portada del repositorio: qué es, cómo ejecutarlo, estado
 ├─ CLAUDE.md / AGENTS.md        Instrucciones para asistentes de IA que trabajen en la carpeta
-├─ render.yaml                  Blueprint de Render (un Web Service gratuito, raíz prototipo/)
+├─ render.yaml                  Blueprint de Render (solo referencia: se expone por túnel)
 ├─ documentacion/               ← DOCUMENTOS PARA LEER Y ENTREGAR
 │  ├─ DOCUMENTACION_COMPLETA.md / .pdf   Este documento
 │  ├─ Manual_SOA_P01_Grupo6.pdf          Manual de usuario y técnico con capturas anotadas
@@ -57,14 +57,14 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
 │  ├─ 05_estado_y_plan.md       Estado por entregable, plan día por día, backlog, preguntas del docente
 │  ├─ 06_bitacora.md            Historia de cambios sesión por sesión
 │  ├─ 07_auditoria_portal_2026-11-29.md  Auditoría del portal v0.2
-│  ├─ 08_ejecucion_por_tunel.md Compartir el portal por Internet (Cloudflare)
+│  ├─ 08_ejecucion_por_tunel.md Cómo encender la demo por túnel (forma oficial)
 │  ├─ 09_auditoria_web_2026-12-02.md     Auditoría del portal v0.4
 │  ├─ 10_guion_exposicion_web.md          Cómo exponer la web (texto)
 │  ├─ agentes/                  Prompts de agentes auditores (rúbrica, coherencia, código y seguridad)
 │  ├─ fuentes/                  Texto del APF3 y de la pauta + originales/ (APF3 .docx, pauta .pdf, capturas de la plataforma)
 │  └─ manual/                   Fuente del manual (HTML, CSS, capturas y scripts para regenerarlo)
 └─ prototipo/                   ← CÓDIGO EJECUTABLE
-   ├─ README.md                 Guía de ejecución (requisitos, comandos, Render, guion de demo)
+   ├─ README.md                 Guía de ejecución (requisitos, comandos, túnel, guion de demo)
    ├─ start.js, semilla.js      Arranque y datos iniciales
    ├─ config/                   Puertos y tiempos (Tabla 20 del APF3)
    ├─ shared/                   Mini-framework HTTP, cliente con reintentos y circuito, JWT, outbox, logs
@@ -158,7 +158,7 @@ Fuente original: `contexto/fuentes/originales/Indicaciones_Proyecto_Final_SOA_Se
 | RNF-05 Trazabilidad | Correlation ID de punta a punta; bitácora inmutable | Sección 12 |
 | RNF-06 Rendimiento | p95 < 1 s en consultas (Tabla 26 del APF3) | Medido: p95 < 5 ms local (`09`) |
 | RNF-07 Usabilidad | Docentes no técnicos | Lenguaje simple, validación inmediata, 3 pasos, botón de ejemplo |
-| RNF-08 Portabilidad | Ejecutar en cualquier PC y en Render gratis | Node 22 sin dependencias; modo único y separado |
+| RNF-08 Portabilidad | Ejecutar en cualquier PC con Node 22 y compartirlo por túnel sin costo | Node 22 sin dependencias; modo único y separado |
 | RNF-09 Privacidad | Datos de menores | Datos ficticios; administración no ve nombres; detalle de orientación reservado |
 | RNF-10 Mantenibilidad | Umbrales configurables | `srv03-riesgo/reglas.js`, `config/tiempos.js` |
 
@@ -238,7 +238,7 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
 | BUS | Mensajería | 4110 | Recibe eventos, cola durable por consumidor, FIFO, reintentos 1-5-15-30-60, DLQ | `cola` | Consumidores (`POST /eventos`) | — | — |
 | OBS | Observabilidad | 4111 | Recibe logs de todos; búsqueda por Correlation ID; métricas 4xx/5xx/p95 | En memoria | — | — | — |
 
-**Modos de ejecución:** `npm start` (modo único: un proceso Node con los 11 servidores; es el de Render) y `npm run start:separado` (cada componente en su propio proceso del sistema operativo; demuestra que se despliegan por separado). En ambos se hablan solo por HTTP.
+**Modos de ejecución:** `npm start` (modo único: un proceso Node con los 11 servidores; es el que se usa con el túnel) y `npm run start:separado` (cada componente en su propio proceso del sistema operativo; demuestra que se despliegan por separado). En ambos se hablan solo por HTTP.
 
 **Por qué coordinación híbrida:** el camino principal (evaluar y abrir el caso) tiene orden, plazos y compensación, así que conviene un responsable que sepa en qué paso está cada estudiante (**orquestación**). Avisos, reportes y auditoría solo reaccionan a hechos; si uno falla, el proceso no se detiene (**coreografía**).
 
@@ -442,14 +442,14 @@ cd soa-grupo6-seguimiento-riesgo-escolar/prototipo
 npm start                 # http://localhost:3000 (todo en un proceso)
 npm run start:separado    # cada componente en su propio proceso
 npm test                  # 15 pruebas de extremo a extremo
-npm run tunel             # Windows: compartir por Internet (Cloudflare)
+npm run tunel             # Windows: encender y compartir por Internet (Cloudflare)
 ```
 
 Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegador.
 
 | Variable | Para qué |
 |---|---|
-| `DEMO_PASSWORD` | Contraseña de los usuarios de prueba. Obligatoria en Render. Definirla antes de compartir por túnel |
+| `DEMO_PASSWORD` | Contraseña de los usuarios de prueba. Definirla siempre antes de compartir por túnel (sin ella, el ingreso muestra `demo2026`) |
 | `JWT_SECRET`, `SERVICE_CLIENT_SECRET`, `DATA_KEY` | Firma de tokens, credencial de servicios y clave de cifrado. Si faltan, se generan al azar |
 | `PORT` | Puerto del gateway (3000) |
 | `MODO` | `unico` o `separado` |
@@ -457,11 +457,11 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 | `ESCALA_TIEMPO` | Acelera timeouts y reintentos (pruebas: 0.05) |
 | `RATE_LIMIT_POR_MIN` | Límite de solicitudes (300) |
 
-**Túnel (enlace temporal):** `npm run tunel`, o manual: `$env:DEMO_PASSWORD="..."; npm start` y en otra ventana `cloudflared tunnel --url http://localhost:3000`. El enlace `*.trycloudflare.com` cambia en cada ejecución. Detalle y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
+**Encender para la demo (forma oficial, decisión 45): túnel.** El prototipo se expone **solo por túnel** desde la PC de Oscar; no se publica en internet porque es una web de demostración. Hacen falta dos ventanas abiertas a la vez: terminal 1 `$env:DEMO_PASSWORD="..."; npm start` (la web) y terminal 2 `cloudflared tunnel --url http://127.0.0.1:3000` (el túnel). También `npm run tunel`, que abre la web en otra ventana y muestra el enlace. El enlace `*.trycloudflare.com` cambia cada vez que se abre el túnel. Si da **“Bad gateway” (502)**, la web se apagó: volver a encenderla y recargar el mismo enlace. Procedimiento, lista de control y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
 
-**Render (enlace fijo):** New → Blueprint → repositorio; `render.yaml` crea `soa-grupo6-p01` con raíz `prototipo`; escribir `DEMO_PASSWORD`. Abrir la URL 2-3 minutos antes de exponer (el plan gratuito se duerme a los 15 minutos). Los datos vuelven a la semilla en cada reinicio.
+**Render (no se usa, solo referencia):** `render.yaml` sigue en la raíz por si se quisiera un enlace fijo más adelante (New → Blueprint → repositorio; escribir `DEMO_PASSWORD`). Descartado el 07/12.
 
-**Problemas comunes:** campos del periodo vacíos o datos viejos → quedó un servidor antiguo: `Get-Process node | Stop-Process -Force` y volver a iniciar. `cloudflared` no se reconoce → recargar el PATH o reiniciar VS Code. Puerto ocupado → cerrar el servidor anterior.
+**Problemas comunes:** enlace del túnel con error 502 → la web no está encendida: `npm start` en otra terminal y recargar. Campos del periodo vacíos o datos viejos → quedó un servidor antiguo: `Get-Process node | Stop-Process -Force` y volver a iniciar. `cloudflared` no se reconoce → recargar el PATH o reiniciar VS Code. Puerto ocupado (`EADDRINUSE`) → cerrar el servidor anterior.
 
 ---
 
@@ -487,10 +487,11 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 
 - **Datos efímeros:** las bases se recrean en cada arranque. Es intencional para la demo, pero impide demostrar E-08.
 - **E-08 no demostrable:** para retomar tras reiniciar el ORQ faltan tablas `IF NOT EXISTS`, semillas idempotentes, retomar instancias y persistir la secuencia y el reloj.
-- **Un solo contenedor en Render** por las limitaciones del plan gratuito; la separación real se demuestra con `start:separado`.
+- **Un solo proceso** (`npm start`) por simplicidad y costo cero; la separación real se demuestra con `start:separado`.
+- **Acceso solo por túnel** desde una PC del grupo: el enlace cambia en cada sesión y depende de que esa PC esté encendida (decisión 45).
 - **Canal del BUS sin credencial** (solo escucha en 127.0.0.1); en el diseño objetivo, usuario por servicio y TLS.
 - **Escala de tiempo de demo:** reintentos del BUS en “minutos” de 400 ms; reanudación de instancias en espera a los 30 s (APF3: 1 h).
-- **Reinicio de datos** disponible para cualquier perfil con sesión: aceptable en demo; en Render, usar una contraseña que solo conozca el equipo.
+- **Reinicio de datos** disponible para cualquier perfil con sesión: aceptable en demo; por túnel, usar una contraseña que solo conozca el equipo.
 - **Umbrales preliminares:** RN-03 a RN-10 deben validarse con tutoría y orientación. Recomendación pendiente: mínimo de días dictados antes de aplicar RN-03 (1 falta en 3 días = 33 %).
 - **RN-09 trata BAJO como sin riesgo** (el bajo no abre caso); justificar en el informe.
 - **Sin anular atenciones, sin reasignar responsable de un caso** y sin aviso cuando un estudiante en seguimiento se retira.
@@ -519,10 +520,10 @@ Resumen (detalle completo y las 42 diferencias con el APF3 en `contexto/04_decis
 
 ## 20. Estado actual, pendientes y plan
 
-**Hecho:** prototipo completo (portal v0.4, 15/15 pruebas), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, túnel, documentación completa, repositorio en GitHub.
+**Hecho:** prototipo completo (portal v0.4, 15/15 pruebas, verificadas otra vez el 07/12), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, documentación completa, repositorio en GitHub. **Acceso para la demo: solo por túnel** (decisión 45, 07/12).
 
 **Pendiente para la nota (P1):**
-1. Publicar en **Render** y anotar la URL en `contexto/05_estado_y_plan.md`.
+1. Ensayar el guion completo **por el enlace del túnel** desde otro equipo (lista de control en `contexto/08_ejecucion_por_tunel.md`).
 2. **Evidencias** (`04_Evidencias/`): solicitudes y respuestas, logs y salida de pruebas de las 4 pruebas mínimas; ideal un script `npm run evidencias`.
 3. **BPMN AS-IS** del proceso manual actual (el APF3 solo tiene el TO-BE).
 4. **Informe final PDF** (capítulos I-VIII): reutilizar este documento, `03`, `04` y el manual.
@@ -546,6 +547,7 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | v0.3 | 29/11 | Simplificación a 12 pantallas, Centro de control, calendario escolar, reinicio de datos, túnel, manual PDF |
 | v0.4 | 02/12 | Auditoría: SRV-07 coherente, renovación de sesión, asignar tutor, cierre por orientación, ruta del caso, descargas e impresión, varios roles por persona; 15 pruebas; guía y guion en PDF |
 | Doc | 04/12 | Contratos OpenAPI/AsyncAPI, documentación completa, instrucciones para IA, originales de la pauta y del APF3, manual regenerado |
+| Op | 07/12 | Se expone solo por túnel (decisión 45, sin Render); procedimiento oficial de encendido y problema del 502 documentados; script del túnel con `127.0.0.1` |
 
 Historia detallada: `contexto/06_bitacora.md`.
 

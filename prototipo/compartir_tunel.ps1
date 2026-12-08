@@ -42,15 +42,20 @@ if ($ocupado) {
 # 4. Esperar a que el portal responda.
 $listo = $false
 for ($i = 0; $i -lt 60; $i++) {
-  try { Invoke-WebRequest "http://localhost:$Puerto/health" -UseBasicParsing -TimeoutSec 2 | Out-Null; $listo = $true; break }
+  # 127.0.0.1 y no "localhost": en Windows "localhost" puede ir primero por IPv6 (::1) y el portal escucha en IPv4.
+  try { Invoke-WebRequest "http://127.0.0.1:$Puerto/health" -UseBasicParsing -TimeoutSec 2 | Out-Null; $listo = $true; break }
   catch { Start-Sleep -Seconds 1 }
 }
-if (-not $listo) { Write-Host "El portal no respondió en 60 s. Revise la otra ventana." -ForegroundColor Red; exit 1 }
+if (-not $listo) {
+  Write-Host "El portal no respondió en 60 s. Revise la otra ventana (si se cerró o muestra un error, vuelva a correr este script)." -ForegroundColor Red
+  exit 1
+}
 Write-Host "Portal listo en http://localhost:$Puerto" -ForegroundColor Green
 
 # 5. Abrir el túnel y mostrar solo el enlace (también se copia al portapapeles).
 Write-Host "Abriendo el túnel (tarda unos segundos)..." -ForegroundColor Cyan
-& cloudflared tunnel --url "http://localhost:$Puerto" 2>&1 | ForEach-Object {
+$avisado502 = $false
+& cloudflared tunnel --url "http://127.0.0.1:$Puerto" 2>&1 | ForEach-Object {
   $linea = "$_"
   if ($linea -match '(https://[a-z0-9-]+\.trycloudflare\.com)') {
     $url = $Matches[1]
@@ -63,6 +68,16 @@ Write-Host "Abriendo el túnel (tarda unos segundos)..." -ForegroundColor Cyan
     Write-Host "  Usuarios: docente01, tutor014, tutor020, orienta01, director01, admin01"
     Write-Host "  Si no abre al instante, espere 30 s y recargue. Ctrl+C para cerrar el túnel."
     Write-Host ""
+  } elseif ($linea -match 'Unable to reach the origin service') {
+    # Error 502 en el navegador: el túnel funciona, pero la web ya no está encendida en esta PC.
+    if (-not $avisado502) {
+      Write-Host ""
+      Write-Host "  El enlace da 'Bad gateway' (502): la web no está encendida en el puerto $Puerto." -ForegroundColor Red
+      Write-Host "  No cierre esta ventana. En OTRA terminal:  `$env:DEMO_PASSWORD='$Clave'; npm start" -ForegroundColor Yellow
+      Write-Host "  Cuando diga 'listo en http://localhost:$Puerto', recargue el mismo enlace." -ForegroundColor Yellow
+      Write-Host ""
+      $avisado502 = $true
+    }
   } elseif ($linea -match ' ERR ') {
     Write-Host $linea -ForegroundColor Red
   }

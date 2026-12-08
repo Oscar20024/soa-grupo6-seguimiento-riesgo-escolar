@@ -45,7 +45,7 @@ Interpretación del equipo (basada en el texto de la pauta):
 | 2 | BPMN y relación BPM-SOA | 2 | BPMN APF3 + **AS-IS nuevo** + matriz actividad–servicio, verificada contra el ORQ |
 | 3 | Diseño y arquitectura SOA | 4 | Diagrama actualizado con lo implementado/simulado/futuro, inventario completo |
 | 4 | Contratos e integración | 3 | OpenAPI + AsyncAPI extraídos del código, secuencia real (traza) |
-| 5 | Implementación y demostración | 3 | Prototipo en Render + `npm test` + guion de demo |
+| 5 | Implementación y demostración | 3 | Prototipo en vivo por túnel desde la PC de Oscar (la pauta no exige publicarlo en internet; decisión 45) + `npm test` + guion de demo |
 | 6 | Confiabilidad y errores | 2 | E-01..E-07 demostrables desde el panel de escenarios |
 | 7 | Seguridad, auditoría, monitoreo | 2 | JWT, rol/objeto, cifrado, bitácora inmutable, trazabilidad, métricas |
 | 8 | Sustentación y defensa | 2 | Todos dominan el proyecto completo; ensayo con preguntas probables |
@@ -67,4 +67,4 @@ Organización sugerida: `Grupo_NombreProyecto/ · 01_Informe_Final.pdf · 02_Pre
 - Citar fuentes y reconocer herramientas/bibliotecas.
 - No presentar una simulación como integración real; separar implementado / simulado / futuro.
 - No mencionar tecnologías que no se usan como si estuvieran implementadas (Flowable, RabbitMQ, Keycloak, Grafana están en el **diseño objetivo**, no en el prototipo).
-- Todos los integrantes deben poder explicar cualquier parte; demo preparada con datos de prueba y **evidencia alternativa** si falla internet o Render.
+- Todos los integrantes deben poder explicar cualquier parte; demo preparada con datos de prueba y **evidencia alternativa** si falla internet o el túnel (demo en `localhost`, salida de `npm test`, capturas y video).

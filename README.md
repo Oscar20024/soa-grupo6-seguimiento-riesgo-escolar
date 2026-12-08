@@ -16,7 +16,7 @@ Prototipo **funcional** del proceso P-01 diseñado en APF1–APF3. El docente re
 | [`contexto/`](contexto/00_LEEME.md) | Memoria de trabajo: pauta y rúbrica, diseño APF3, decisiones, **estado y plan**, bitácora, auditorías, guion de exposición, túnel, agentes auditores y documentos originales del curso (`fuentes/originales/`). Empezar por `00_LEEME.md`. |
 | [`documentacion/Guia_entender_el_sistema_P01.pdf`](documentacion/Guia_entender_el_sistema_P01.pdf) | **Guía no técnica** (14 páginas): propósito, personas, recorrido de un caso, reglas, requerimientos y funciones. |
 | [`documentacion/Guion_exposicion_web_P01.pdf`](documentacion/Guion_exposicion_web_P01.pdf) | **Guion para exponer la web** (20 páginas): recorrido pantalla por pantalla con capturas marcadas en rojo y qué decir en cada punto (ingreso y lógica del caso → docente → tutor → orientación → dirección → administrador). |
-| `render.yaml` | Blueprint para publicar en Render (un Web Service gratuito, raíz `prototipo`). |
+| `render.yaml` | Blueprint de Render, **solo de referencia**: el prototipo se expone por túnel (decisión 45). |
 
 ## Ejecutar en otra computadora
 
@@ -36,7 +36,7 @@ Otros comandos (dentro de `prototipo/`):
 |---|---|
 | `npm test` | 15 pruebas de extremo a extremo (~25 s) |
 | `npm run start:separado` | Cada componente en su propio proceso |
-| `npm run tunel` | Windows: compartir por Internet con Cloudflare (ver `contexto/08_ejecucion_por_tunel.md`) |
+| `npm run tunel` | Windows: encender y compartir por Internet con Cloudflare. **Forma oficial para la demo**: `contexto/08_ejecucion_por_tunel.md` |
 
 Si algo no funciona: `node --version` debe decir v22.13 o superior. Si el puerto 3000 está ocupado por un servidor anterior, ciérrelo (`Ctrl + C`, o en Windows `Get-Process node | Stop-Process -Force`) y vuelva a ejecutar `npm start`.
 
@@ -45,7 +45,8 @@ Si algo no funciona: `node --version` debe decir v22.13 o superior. Si el puerto
 - ✅ Prototipo completo y probado (15/15 pruebas), portal v0.4, túnel.
 - ✅ Contratos OpenAPI/AsyncAPI, documentación completa, manual v0.4, guía y guion en PDF.
 - 🔎 Auditoría del portal del 02/12: `contexto/09_auditoria_web_2026-12-02.md`. Cómo exponer la web: `contexto/10_guion_exposicion_web.md`.
-- ⏳ Falta: publicar en Render, evidencias, BPMN AS-IS, informe final y presentación.
+- ✅ Se expone solo por túnel desde la PC de Oscar (no se publica en Render).
+- ⏳ Falta: evidencias, BPMN AS-IS, informe final, presentación y ensayo de la demo por túnel.
 
 El detalle y el plan día por día están en [`contexto/05_estado_y_plan.md`](contexto/05_estado_y_plan.md). La historia de cambios está en [`contexto/06_bitacora.md`](contexto/06_bitacora.md).
 

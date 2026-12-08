@@ -13,12 +13,12 @@ La sensación de que “no es funcional para un escenario real” viene de confu
 ## 2. Preparación
 
 **El día anterior**
-1. `git pull`, `cd prototipo`, `npm test` → deben salir **14/14**. Guarden esa salida en una captura (plan B).
+1. `git pull`, `cd prototipo`, `npm test` → deben salir **15/15**. Guarden esa salida en una captura (plan B).
 2. Ensayen el guion completo una vez con el cronómetro, cada uno su parte.
 3. Graben un video de 3 a 4 minutos del guion (por si falla todo el día de la exposición).
 
 **30 minutos antes**
-1. `npm start` (o `npm run tunel` si el profesor lo abrirá desde su equipo). Esperen `[semilla] Datos de demostración cargados…`.
+1. Encender por túnel con la **forma recomendada** de `08_ejecucion_por_tunel.md`: terminal 1 `npm start` (con `DEMO_PASSWORD`), terminal 2 `cloudflared tunnel --url http://127.0.0.1:3000`. Esperen `[semilla] Datos de demostración cargados…` y el enlace `https://….trycloudflare.com`. Pruébenlo desde el celular con datos móviles antes de pasarlo al profesor. Si el enlace da **502**, la web se apagó: vuelvan a encenderla en la terminal 1 y recarguen el mismo enlace.
 2. Abran **dos ventanas** del navegador:
    - Ventana A (la que se proyecta): perfil que indique cada paso.
    - Ventana B (al costado o en el segundo monitor): **Administración → Centro de control**, para que se vea el diagrama iluminarse mientras se trabaja en la A.
@@ -52,13 +52,14 @@ Cierre (30 s): “Lo que vieron es el proceso P-01 del BPMN funcionando de punta
 | Eventos por el BUS con colas por consumidor, reintentos, DLQ y outbox | Correo → adaptador con fallas inyectables | RabbitMQ en lugar del BUS ligero |
 | Orquestador con estado persistente, temporizadores y compensación | Reloj del proceso adelantable (para ver plazos en minutos) | Keycloak (OIDC, MFA) en lugar de SRV-08 |
 | JWT, rol por ruta + por objeto, cifrado AES-256, bitácora de solo agregado | Fallas activadas desde un panel (para repetirlas a voluntad) | PostgreSQL, Grafana/Loki/Prometheus, TLS interno |
-| 14 pruebas automáticas de extremo a extremo | “Ver como” y Reiniciar: ayudas de sustentación, no funciones del producto | — |
+| 15 pruebas automáticas de extremo a extremo | “Ver como” y Reiniciar: ayudas de sustentación, no funciones del producto | — |
 
 ## 5. Plan B
 
-- **Se cae internet o el túnel:** todo corre en `localhost`, no depende de internet (las fuentes tipográficas caen a las del sistema).
+- **Se cae internet o el túnel:** sigan en `http://localhost:3000` desde la misma PC, proyectando la pantalla; la web no depende de internet (las fuentes tipográficas caen a las del sistema).
+- **El enlace da “Bad gateway” (502):** el túnel está bien y la web se apagó. Enciéndanla otra vez (`npm start`) sin cerrar el túnel y recarguen.
 - **Algo se traba a mitad de la demo:** *↺ Reiniciar* (2 segundos) y retomar desde el paso del guion.
-- **No arranca la PC:** salida de `npm test` (14/14), capturas del manual PDF y el video grabado.
+- **No arranca la PC:** salida de `npm test` (15/15), capturas del manual PDF y el video grabado.
 - **La sesión:** ahora se renueva sola; ya no se cierra a los 15 minutos.
 
 ## 6. Preguntas probables (además de las de `05_estado_y_plan.md`)

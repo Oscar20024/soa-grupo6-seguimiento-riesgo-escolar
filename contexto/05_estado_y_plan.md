@@ -1,6 +1,6 @@
 # 05 · Estado actual y plan
 
-_Última actualización: viernes 04/12/2026, documentación completa. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 6 días)._
+_Última actualización: lunes 07/12/2026, encendido por túnel. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 3 días)._
 
 ## Dónde nos quedamos
 
@@ -8,10 +8,10 @@ _Última actualización: viernes 04/12/2026, documentación completa. **Entrega:
 - **Auditoría del 02/12 (noche)** aplicada: 5 defectos corregidos y 6 huecos cerrados (ver `09_auditoria_web_2026-12-02.md`). Guion de exposición en `10_guion_exposicion_web.md`.
 - **Documentación completa (04/12):** `documentacion/DOCUMENTACION_COMPLETA.md` y `.pdf` (todo el proyecto en un documento), contratos `prototipo/contratos/openapi.yaml` y `asyncapi.yaml`, manual regenerado con el portal v0.4 (39 páginas), instrucciones para IA (`CLAUDE.md`, `AGENTS.md`) y originales de la pauta y del APF3 en `contexto/fuentes/originales/`.
 - **Arranque verificado en una PC nueva** (02/12): solo con los archivos del repositorio y Node 22, `npm start` levanta los 11 componentes y la semilla carga 5 casos por el flujo real.
-- **Repositorio en GitHub:** rama `main`, último commit subido `9da1fdd` (“Portal v0.4…”, 03/12). La documentación del 04/12 está en la carpeta local (`C:\Users\lenovo\Videos\SOA_Grupo6_contexto_y_prototipo_v0.1`) y falta su commit. Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
-- **Se puede compartir** por túnel de Cloudflare (`npm run tunel`, probado el 29/11) mientras no esté en Render.
+- **Repositorio en GitHub:** rama `main`, último commit `877074a` (incluye la documentación del 04/12). El 07/12 se clonó en `C:\Users\oscos\OneDrive\Imágenes\Documentos\soa-grupo6-seguimiento-riesgo-escolar`; los cambios del 07/12 (túnel y contexto) faltan subir. Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
+- **Se expone solo por túnel** de Cloudflare desde la PC de Oscar (decisión 45, 07/12): **no se publica en Render**, porque es una web de demostración. Procedimiento oficial en `08_ejecucion_por_tunel.md` (dos terminales: `npm start` + `cloudflared tunnel --url http://127.0.0.1:3000`). El 07/12 el túnel abrió bien, pero el enlace dio 502 porque la web se había apagado; quedó documentado con su solución. 15/15 pruebas en verde el 07/12.
 - **Manual de usuario y técnico en PDF** (39 páginas, 30 capturas anotadas del portal v0.4): `documentacion/Manual_SOA_P01_Grupo6.pdf` (fuente en `contexto/manual/`).
-- **Lo que falta**: informe, presentación, evidencias, BPMN AS-IS y publicar en Render.
+- **Lo que falta**: informe, presentación, evidencias, BPMN AS-IS y ensayar la demo completa por el túnel.
 
 ## Estado por entregable de la pauta
 
@@ -23,7 +23,7 @@ _Última actualización: viernes 04/12/2026, documentación completa. **Entrega:
 | Documentación completa | ✅ Hecho (04/12) | `documentacion/DOCUMENTACION_COMPLETA.md` y `.pdf` | Base para el informe final |
 | Contratos (pauta 3.4: “adjuntar OpenAPI/AsyncAPI”) | ✅ Hecho (04/12) | `prototipo/contratos/openapi.yaml` (43 rutas), `asyncapi.yaml` (11 eventos) | Revisarlos con el agente de coherencia; citarlos en el capítulo V |
 | 4 · Evidencias (sección 6: éxito, validación, fallo, trazabilidad) | ⏳ Parcial | Capturas del manual; salida de `npm test` | Carpeta `04_Evidencias/` con solicitudes y respuestas, logs y salida de pruebas; script `npm run evidencias` |
-| Despliegue público | ⏳ Pendiente | `render.yaml` listo | Blueprint en Render + `DEMO_PASSWORD`; probar el guion y anotar la URL aquí |
+| Acceso para la demo | ✅ Por túnel (decisión 45) | `08_ejecucion_por_tunel.md`, `prototipo/compartir_tunel.ps1` | Recorrer el guion completo por el enlace del túnel desde otro equipo. Render descartado (`render.yaml` solo de referencia) |
 | BPMN AS-IS (pauta 3.2) | ⏳ Pendiente | — | Diagrama del proceso manual actual (el APF3 solo tiene el TO-BE) |
 | Diagramas actualizados | ⏳ Parcial | Arquitectura y estados del ORQ en el manual (B1, B2) | Secuencia real a partir de una traza; arquitectura implementado/simulado/futuro para el informe |
 | 1 · Informe final (PDF) | ⏳ No iniciado | — | Capítulos I–VIII (ver `02_pauta_y_rubrica.md`). Base: `documentacion/DOCUMENTACION_COMPLETA.md`, `03`, `04`, el manual y la bitácora |
@@ -35,7 +35,8 @@ _Última actualización: viernes 04/12/2026, documentación completa. **Entrega:
 | Fecha | Meta | Responsable sugerido |
 |---|---|---|
 | Mié 02/12 – Vie 04/12 | ✅ Portal v0.4, contratos, documentación completa, manual v0.4 | Hecho |
-| Vie 04/12 – Sáb 05/12 | Commit y push; Render en línea; evidencias (`04_Evidencias/`) y BPMN AS-IS | Oscar (Render) · por definir |
+| Vie 04/12 – Sáb 05/12 | ~~Render~~ (descartado el 07/12); evidencias (`04_Evidencias/`) y BPMN AS-IS | Atrasado: pasa al lun 07/12 – mar 08/12 |
+| Lun 07/12 | ✅ Túnel como forma oficial de encender, documentado. Falta: commit y push de esos cambios | Oscar |
 | Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
 | Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
 | Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |
@@ -47,7 +48,7 @@ Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Infor
 
 **P1: necesario para la nota**
 1. ~~Contratos~~ ✅ hechos el 04/12 (`prototipo/contratos/`). Pendiente solo revisarlos con el agente de coherencia.
-2. **Render**: desplegar, probar el guion completo en la URL pública y anotar la URL en este archivo.
+2. ~~Render~~ → **Túnel** (decisión 45): probar el guion completo por el enlace del túnel desde otro equipo o el celular, siguiendo la lista de control de `08_ejecucion_por_tunel.md`.
 3. **Evidencias**: script `npm run evidencias` que ejecute los 4 tipos de prueba de la sección 6 y guarde solicitudes, respuestas y logs en `04_Evidencias/`. También sirve como respaldo si falla internet.
 4. **BPMN AS-IS** del proceso manual actual.
 5. **Inventario completo** con “propósito”, “consumidores” y “datos que gestiona” (la tabla de B1 del manual es una base).
@@ -74,7 +75,8 @@ Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Infor
 
 | Pregunta | Respuesta corta | Dónde mostrarlo |
 |---|---|---|
-| ¿Qué está implementado y qué simulado? ¿Por qué no Flowable, RabbitMQ o Keycloak reales? | Componentes propios ligeros que conservan lo esencial; plan gratuito de Render (512 MB, sin red privada). Simulados: Cubicol (CSV), correo, reloj, datos | Manual B3 y B9; `04` |
+| ¿Qué está implementado y qué simulado? ¿Por qué no Flowable, RabbitMQ o Keycloak reales? | Componentes propios ligeros que conservan lo esencial; costo cero y sin dependencias externas. Simulados: Cubicol (CSV), correo, reloj, datos | Manual B3 y B9; `04` |
+| ¿Por qué no está publicado en internet? | Es una demostración del proceso, no un producto para lanzar; se comparte por túnel desde una PC del grupo. Lo que se evalúa es la integración, y esa corre igual en local o por túnel | `08_ejecucion_por_tunel.md`; decisión 45 |
 | Muestre el contrato de C-04 y la solicitud real. ¿Qué pasa si la respuesta se pierde? | Misma Idempotency-Key = alertaId; SRV-04 devuelve el mismo caso | Falla “Respuesta perdida” + Trazabilidad (WARN) |
 | ¿Cómo distinguen un fallo de un resultado desconocido por timeout? | Solo se reintenta lo transitorio; el reintento con la misma clave es seguro | E-06, `shared/cliente.js` |
 | ¿Por qué híbrido y no solo coreografía? | Camino principal con orden, plazos y compensación → orquestación; avisos, reportes y auditoría → eventos | Manual B3 |

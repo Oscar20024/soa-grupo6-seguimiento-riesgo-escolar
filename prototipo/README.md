@@ -17,7 +17,7 @@ Prototipo **ejecutable** del flujo principal del proceso P-01 diseñado en APF1�
 
 ```bash
 cd prototipo
-npm start                 # modo único (igual que en Render) → http://localhost:3000 (con datos de demostración)
+npm start                 # modo único (el que se usa con el túnel) → http://localhost:3000 (con datos de demostración)
 npm run start:separado    # cada componente en su propio proceso del sistema operativo (funciona en Windows, macOS y Linux)
 npm test                  # 15 pruebas de extremo a extremo (≈ 25 s)
 npm run tunel             # Windows: comparte el portal por Internet (sección 2.1)
@@ -38,35 +38,40 @@ Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env star
 | `director01` | DIRECTIVO | Panel institucional, todos los casos, derivar, avisos |
 | `admin01` | ADMIN | Centro de control (diagrama en vivo, fallas simuladas, reloj, DLQ), trazabilidad y auditoría; no ve datos de estudiantes |
 
-### 2.1 Compartir la ejecución local por túnel (Cloudflare Quick Tunnel)
+### 2.1 Encender para la demo: túnel (Cloudflare Quick Tunnel) — forma oficial
 
-Sirve para que otros prueben el portal desde su navegador mientras corre en una PC del grupo. No requiere cuenta ni abrir puertos.
+El prototipo se expone **solo por túnel** desde una PC del grupo (decisión 45): es una web de demostración, no se publica en internet. No requiere cuenta ni abrir puertos. Procedimiento completo, lista de control y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
 
-**Forma rápida (Windows):** `npm run tunel` (script `compartir_tunel.ps1`: instala cloudflared si falta, abre el portal en otra ventana con contraseña propia y muestra el enlace). Detalle y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
+Hacen falta **dos ventanas abiertas a la vez**: la web y el túnel.
 
-Forma manual:
-
-1. Instalar una sola vez (PowerShell): `winget install --id Cloudflare.cloudflared`. Cerrar y abrir PowerShell.
-2. Ventana 1, con una contraseña propia **antes** de compartir (así el login no muestra la ayuda con la contraseña por defecto):
+1. Instalar una sola vez (PowerShell): `winget install --id Cloudflare.cloudflared`.
+2. **Terminal 1 · la web**, con una contraseña propia **antes** de compartir (así el login no muestra la ayuda con la contraseña por defecto):
    ```powershell
    cd prototipo
    $env:DEMO_PASSWORD="UnaClaveDelGrupo"
    npm start
    ```
-3. Ventana 2: `cloudflared tunnel --url http://localhost:3000`. Copiar la dirección `https://<palabras-al-azar>.trycloudflare.com` que aparece en el recuadro y compartirla junto con los usuarios y la contraseña.
-4. Mantener ambas ventanas abiertas y la PC encendida y sin suspender. Al cerrar la ventana 2 el enlace deja de funcionar; cada vez que se vuelve a ejecutar, el enlace **cambia**.
+   Esperar `[start] Prototipo SOA P-01 listo en http://localhost:3000`.
+3. **Terminal 2 · el túnel** (otra terminal; no cerrar la 1):
+   ```powershell
+   $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+   cloudflared tunnel --url http://127.0.0.1:3000
+   ```
+   Copiar la dirección `https://<palabras-al-azar>.trycloudflare.com` del recuadro y compartirla junto con los usuarios y la contraseña. Usar `127.0.0.1` y no `localhost` (en Windows `localhost` puede ir por IPv6 y el portal escucha en IPv4). La línea `$env:Path` solo hace falta en VS Code justo después de instalar cloudflared.
+4. Mantener ambas ventanas abiertas y la PC encendida y sin suspender. Si se cierra la terminal 2, el enlace deja de funcionar y al volver a abrirlo **cambia**. Si el enlace da **“Bad gateway” (502)**, se apagó la web: encenderla otra vez en la terminal 1 y recargar el mismo enlace.
 
-Si PowerShell dice que `cloudflared` no se reconoce justo después de instalarlo (pasa en la terminal de VS Code), recargar la ruta: `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`, o reiniciar VS Code.
+**Forma rápida (Windows):** `npm run tunel` (script `compartir_tunel.ps1`: instala cloudflared si falta, abre la web en **otra ventana** con contraseña propia y muestra el enlace). Si se queda en “Iniciando el portal en una ventana nueva…”, usar la forma de dos terminales.
 
-Notas: si existe `%USERPROFILE%\.cloudflared\config.yaml`, renombrarlo temporalmente (los túneles rápidos no funcionan con ese archivo). Cualquier usuario con sesión puede pulsar “↺ Reiniciar datos”, que afecta a todos los que estén probando. El límite de intentos de inicio de sesión usa la IP de `X-Forwarded-For`, que el túnel envía. Para un enlace fijo, usar Render (sección 3).
+Notas: si existe `%USERPROFILE%\.cloudflared\config.yaml`, renombrarlo temporalmente (los túneles rápidos no funcionan con ese archivo). Cualquier usuario con sesión puede pulsar “↺ Reiniciar datos”, que afecta a todos los que estén probando. El límite de intentos de inicio de sesión usa la IP de `X-Forwarded-For`, que el túnel envía.
 
-## 3. Despliegue en Render (plan gratuito)
+## 3. Render (no se usa; solo de referencia)
+
+Desde el 07/12 el prototipo **no se publica en Render** (decisión 45). Se deja `render.yaml` en la raíz por si en el futuro se quisiera un enlace fijo:
 
 1. Subir el repositorio completo a GitHub (la raíz contiene `render.yaml`, `prototipo/` y `contexto/`). Sin `.env`.
 2. En Render: **New → Blueprint**, conectar GitHub y elegir el repositorio. El blueprint crea el servicio `soa-grupo6-p01` con *Root Directory* `prototipo`.
-   - Alternativa manual: **New → Web Service** → repositorio → *Root Directory* `prototipo`, *Runtime* Node, *Build command* `echo ok`, *Start command* `npm start`, *Instance type* Free, *Health check path* `/health`, y crear a mano las variables `JWT_SECRET`, `SERVICE_CLIENT_SECRET`, `DATA_KEY` (valores largos al azar) y `DEMO_PASSWORD`.
-3. En *Environment*, escribir `DEMO_PASSWORD` (obligatorio: en Render el arranque se detiene si falta, para no publicar la contraseña por defecto). `JWT_SECRET`, `SERVICE_CLIENT_SECRET` y `DATA_KEY` los genera el blueprint.
-4. Abrir `https://<servicio>.onrender.com`. **Antes de exponer**, abrir la URL 2–3 minutos antes: el plan gratuito se duerme tras 15 min sin tráfico y tarda ~1 min en despertar. Al reiniciarse, los datos vuelven a la semilla (sistema de archivos efímero).
+3. En *Environment*, escribir `DEMO_PASSWORD` (obligatorio: en Render el arranque se detiene si falta). `JWT_SECRET`, `SERVICE_CLIENT_SECRET` y `DATA_KEY` los genera el blueprint.
+4. El plan gratuito se duerme tras 15 min sin tráfico y, al reiniciarse, los datos vuelven a la semilla.
 
 ¿Por qué un solo Web Service? En el plan gratuito de Render los servicios **no pueden recibir tráfico de red privada** y cada instancia tiene 512 MB. Por eso los 11 componentes corren en el mismo contenedor, **cada uno con su propio servidor HTTP, puerto interno y base de datos**, y se comunican por HTTP igual que si estuvieran separados. Solo el gateway es público.
 
