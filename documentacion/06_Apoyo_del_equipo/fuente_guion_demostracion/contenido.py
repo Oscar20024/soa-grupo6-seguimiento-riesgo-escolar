@@ -5,7 +5,7 @@ ESCENAS = [
   {
     'n': 1, 'titulo': 'Ingreso y perfiles', 'perfil': 'Pantalla de ingreso', 'tiempo': '45 s',
     'laminas': [{
-      'img': '01_ingreso', 'alto': '88mm',
+      'img': '01_ingreso', 'alto': '78mm',
       'hacer': [
         'Muestra el panel azul de la izquierda: es el proceso resumido en cinco pasos.',
         'Señala los seis perfiles. Comenta que el tutor también aparece “también docente”.',
@@ -25,16 +25,16 @@ ESCENAS = [
       'img': '02_control',
       'hacer': [
         'Señala el menú lateral izquierdo: Centro de control, Trazabilidad y Auditoría.',
-        'Lee las cifras de arriba, sobre todo <b>11/11 componentes disponibles</b>.',
+        'Lee las cifras de arriba, sobre todo <b>11/11 partes del sistema funcionando</b>.',
         'Recorre el diagrama de arriba hacia abajo: Portal → API → ORQ y BUS → los ocho recuadros.',
-        'Menciona que “Simular fallas” se usará más adelante.',
+        'Menciona que “Pruebas de contingencia” se usará más adelante.',
         'Menciona que el “Reloj del proceso” sirve para ver los plazos sin esperar días.',
       ],
       'decir': [
         'Esta es la vista que normalmente no ve el usuario final. En el apartado lateral izquierdo tenemos las tres funciones de administración: el centro de control, la trazabilidad y la auditoría. Son las que permiten saber si el sistema está sano y qué pasó en cada operación.',
         'Arriba vemos once de once componentes disponibles. Cada recuadro de abajo es una pieza que se encarga de una sola cosa: estudiantes, información académica, evaluación de riesgo, casos, atenciones, avisos, reportes e identidad. Cada una tiene su propia base de datos; ninguna entra a los datos de otra. Si necesita algo, lo pide.',
         'El portal nunca habla directamente con esas piezas: todo pasa por esta entrada única, la API. Y en el medio hay dos maneras de coordinarse: el orquestador, que lleva el proceso paso a paso tal como está en nuestro diagrama BPMN, y la mensajería, por donde se avisa lo que ya ocurrió para que se entere quien lo necesite.',
-        'A la derecha tenemos dos herramientas para la demostración: simular fallas y adelantar el reloj del proceso.',
+        'A la derecha tenemos dos herramientas de administración: las pruebas de contingencia y el reloj del proceso.',
       ],
       'nota': 'Deja esta ventana abierta al costado (ventana B) durante toda la demostración: las líneas se iluminan con cada acción que se haga en la otra.',
     }],
@@ -151,14 +151,14 @@ ESCENAS = [
     'laminas': [{
       'img': '11_falla_activar',
       'hacer': [
-        'En la ventana B marca <b>Fuente académica caída</b>: aparece arriba una tarjeta roja que late, con “EN VIVO”.',
-        'Lee rápido las tres columnas: qué simula, la respuesta prevista del sistema y cómo recuperarlo.',
-        'Señala el recuadro amarillo “Ahora”: dice qué acción hacer para provocar la falla.',
+        'En la ventana B marca <b>No llegan las notas y asistencia</b>: aparece arriba una tarjeta roja que late, con “EN VIVO”.',
+        'Lee rápido las tres columnas: qué está pasando, qué hace el sistema y cómo se soluciona.',
+        'Señala el recuadro amarillo “Para verlo”: dice qué hacer para provocar el problema.',
         'Muestra que la opción quedó resaltada en la lista de fallas.',
       ],
       'decir': [
-        'Ahora lo importante: ¿qué pasa cuando algo no responde? En un colegio real, la fuente de notas o de asistencia puede caerse justo cuando el docente envía. Vamos a simular eso.',
-        'Apenas la activo, el sistema nos dice qué estamos simulando y, sobre todo, qué debería hacer: reintentar, dejar de insistir si sigue caído y dejar el proceso en espera sin perder nada. Ahora vamos a comprobar que realmente lo hace.',
+        'Ahora lo importante: ¿qué pasa cuando algo no responde? En un colegio real, la fuente de notas o de asistencia puede caerse justo cuando el docente envía. Vamos a provocar esa situación.',
+        'Apenas la activo, el sistema nos dice qué está pasando y, sobre todo, qué debería hacer: reintentar, dejar de insistir si sigue caído y dejar el proceso en espera sin perder nada. Ahora vamos a comprobar que realmente lo hace.',
       ],
     }, {
       'img': '12_falla_docente',
@@ -169,11 +169,11 @@ ESCENAS = [
         'El docente envía normalmente. Fíjense que no ve un error ni pierde lo que registró: el sistema le dice que sus datos quedaron registrados y que algunos estudiantes siguen en evaluación porque un servicio no responde. El problema es interno y lo resuelve el sistema, no el docente.',
       ],
     }, {
-      'img': '13_falla_control', 'alto': '90mm',
+      'img': '13_falla_control', 'alto': '92mm',
       'hacer': [
-        'Vuelve a la ventana B: en “Lo que está pasando ahora” aparecen, uno por uno, los reintentos, el circuito abierto y los reintentos agotados.',
-        'Lee los contadores: reintentos fallidos y circuitos abiertos (sube a 1).',
-        'Señala en el diagrama el componente marcado “FALLA SIMULADA” y la línea roja.',
+        'Vuelve a la ventana B: en “Lo que va ocurriendo” aparecen, uno por uno, los intentos sin respuesta, la pausa para no saturar y “Queda en espera”.',
+        'Lee el contador de intentos sin respuesta.',
+        'Señala en el diagrama el componente marcado “CON FALLA” y la línea roja.',
         'Señala los avisos que entran por la esquina inferior izquierda.',
       ],
       'decir': [
@@ -184,14 +184,13 @@ ESCENAS = [
     }, {
       'img': '14_falla_recupera',
       'hacer': [
-        'Desmarca la falla: la tarjeta pasa a verde (“Falla desactivada”). Pulsa <b>Reintentar ahora</b>.',
-        'Señala el botón que acabas de usar.',
-        'Lee el aviso verde: “N proceso(s) reanudados”.',
+        'Desmarca la falla: la tarjeta pasa a verde (“Incidente resuelto”). Luego pulsa <b>Reintentar ahora</b> (en el panel “Pruebas de contingencia”).',
+        'Lee el aviso verde de abajo a la izquierda: “Se retomaron N evaluaciones pendientes”.',
       ],
       'decir': [
         'Cuando el servicio vuelve, los procesos retoman desde donde se quedaron. Ningún dato se perdió y ningún estudiante quedó sin evaluar. Normalmente esto ocurre solo con un temporizador; el botón es para no hacerles esperar en la demostración.',
       ],
-      'nota': 'Si el profesor pide otra falla: “Mensajería (BUS) caída” y luego registrar una atención como tutor. La tarjeta mostrará que el evento queda guardado en la outbox y sale solo al desmarcarla.',
+      'nota': 'Si el profesor pide otra falla: “Mensajería interna caída” y luego registrar una atención como tutor. La tarjeta mostrará “Aviso guardado para después” y el aviso sale solo al desmarcarla.',
     }],
   },
   {
@@ -307,8 +306,8 @@ PREGUNTAS = [
   ('¿Qué está implementado y qué está simulado?', 'Son reales los 11 componentes con su propia base de datos, las llamadas entre ellos, los reintentos, los avisos por mensajería, la seguridad y la trazabilidad. Están simulados los datos (ficticios por ley), la fuente académica (archivo CSV), el correo y el reloj del proceso.'),
   ('¿Por qué no usaron Flowable, RabbitMQ o Keycloak?', 'Están en el diseño objetivo. En el prototipo usamos componentes propios más ligeros que conservan lo esencial (orquestación, mensajería con reintentos, tokens con roles) para que corra sin costo en cualquier PC.'),
   ('¿Por qué mezclar orquestación y eventos?', 'El camino principal necesita orden, plazos y compensación, por eso lo lleva el orquestador. Los avisos, reportes y auditoría solo necesitan enterarse de lo que pasó, por eso van por eventos.'),
-  ('¿Qué pasa si se pierde la respuesta al crear un caso?', 'Se reintenta con la misma clave (la de la alerta) y el servicio de casos devuelve el mismo caso: no se duplica. Se puede mostrar con la falla “Respuesta perdida al crear caso” (E-06).'),
-  ('¿Y si se cae la mensajería?', 'Los avisos esperan guardados en cada servicio y salen cuando vuelve (falla “Mensajería caída”, E-07).'),
+  ('¿Qué pasa si se pierde la respuesta al crear un caso?', 'Se reintenta con la misma clave (la de la alerta) y el servicio de casos devuelve el mismo caso: no se duplica. Se puede mostrar con la falla “Respuesta lenta al abrir un caso” (E-06).'),
+  ('¿Y si se cae la mensajería?', 'Los avisos esperan guardados en cada servicio y salen cuando vuelve (falla “Mensajería interna caída”, E-07).'),
   ('¿Qué impide que un tutor vea otra sección?', 'Dos controles: el rol en la entrada única y, dentro del servicio, la relación con el caso. Se puede probar ingresando como tutor de 3.° C.'),
   ('¿Por qué no está publicado en internet?', 'Es una demostración del proceso, no un producto para lanzar. Lo que se evalúa es la integración, y esa corre igual en local o por el enlace temporal.'),
 ]

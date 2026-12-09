@@ -115,7 +115,7 @@ El sistema arranca con **datos de demostración** generados por el flujo real (e
 3. **Tutor de 3.° B → Mi sección**: tarjetas de colores, casos por atender con su plazo y avisos con contador. Abrir un caso → *¿Por qué se abrió este caso?* → *Guardar atención*. El caso pasa a **En atención**; presionar dos veces no duplica (Idempotency-Key).
 4. **Equipo directivo → Panel**: el embudo “del dato a la atención” (evaluados → con alerta → con caso → atendidos → derivados) muestra el proceso P-01 completo.
 5. **Orientación → Casos derivados**: el caso que la dirección derivó, con la atención especializada registrada.
-6. **Falla E-01**: Centro de control → *Fuente académica caída*. Docente, 3.° C → *Llenar con datos de ejemplo* → *Enviar*. La línea ORQ → SRV-02 se pone roja y el Panel avisa que hay estudiantes esperando datos. Desactivar la falla → *Reintentar ahora* → el proceso continúa.
+6. **Falla E-01**: Centro de control → *No llegan las notas y asistencia*. Docente, 3.° C → *Llenar con datos de ejemplo* → *Enviar*. La línea ORQ → SRV-02 se pone roja y el Panel avisa que hay estudiantes esperando datos. Desactivar la falla → *Reintentar ahora* → el proceso continúa.
 7. **Validación E-02**: Docente → *Subir archivo de Excel (CSV)* → `prototipo/datos/lote_con_errores_E-02.csv` (también en http://localhost:3000/ejemplos/lote_con_errores_E-02.csv) → *Enviar*. El servidor rechaza la carga y explica cada fila.
 8. **Plazos E-05 y trazabilidad**: Centro de control → *+4 días* → avisos de “Plazo de primera atención vencido”; *+1 día* → los casos sin atender se derivan solos. Con *Vista técnica* activa, clic en un Correlation ID → reconstrucción completa en *Trazabilidad*.
 

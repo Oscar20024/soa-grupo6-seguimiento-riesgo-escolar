@@ -197,7 +197,7 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
 | TUTOR | `tutor014` (3.° B, TUT-014) · `tutor020` (3.° C, TUT-020) | Mi sección, Avisos | Ver y atender casos **de su sección**; derivar | Ver otra sección (403); cerrar casos |
 | ORIENTACION | `orienta01` | Casos derivados, Avisos | Atender y **cerrar** casos derivados; ver el detalle de sus sesiones | Ver casos no derivados |
 | DIRECTIVO | `director01` | Panel, Casos, Estudiantes, Avisos | Ver todo; derivar; asignar tutor; bitácora | Pasar casos a En atención o Cerrado (lo hace el ORQ) |
-| ADMIN | `admin01` | Centro de control, Trazabilidad, Auditoría | Simular fallas, adelantar el reloj, reenviar DLQ, ver logs | Ver nombres o datos de estudiantes |
+| ADMIN | `admin01` | Centro de control, Trazabilidad, Auditoría | Provocar fallas (Pruebas de contingencia), adelantar el reloj, reenviar DLQ, ver logs | Ver nombres o datos de estudiantes |
 
 **Contraseña:** en una PC sin configurar, `demo2026` (la pantalla de ingreso la muestra como ayuda). Con `DEMO_PASSWORD` definida (túnel, Render) es la que elija el equipo y no se muestra.
 
@@ -366,16 +366,16 @@ Sobre común de todos los eventos: `eventoId`, `tipo`, `version`, `ocurridoEn`, 
 
 | Id | Qué falla | Detección | Respuesta del sistema | Cómo demostrarlo | Prueba |
 |---|---|---|---|---|---|
-| E-01 | La fuente académica (SRV-02) no responde | 503 / timeout en C-02 | Reintentos, circuito, instancia en espera; se reanuda sola (30 s en demo) o con “Reintentar ahora” | Centro de control → *Fuente académica caída* + cargar datos | 3a |
+| E-01 | La fuente académica (SRV-02) no responde | 503 / timeout en C-02 | Reintentos, circuito, instancia en espera; se reanuda sola (30 s en demo) o con “Reintentar ahora” | Centro de control → *No llegan las notas y asistencia* + cargar datos | 3a |
 | E-02 | Lote con errores | Validación de SRV-02 | Más del 5 % → rechazo con detalle por fila; si no, acepta las válidas | Subir `datos/lote_con_errores_E-02.csv` | 2 |
-| E-03 | SRV-04 caído al crear el caso | Fallo transitorio en C-04 | Compensación: pendiente de asignación + aviso a dirección; crea el caso al recuperarse | *Servicio de casos caído* + cargar datos | 3c |
-| E-04 | No se entrega una notificación | Error del consumidor o del SMTP | Reintentos del BUS, DLQ, reenvío manual; el aviso queda en la bandeja; `notificacion.fallida` | *Notificaciones caídas* o *Correo caído* | 3e |
+| E-03 | SRV-04 caído al crear el caso | Fallo transitorio en C-04 | Compensación: pendiente de asignación + aviso a dirección; crea el caso al recuperarse | *Registro de casos no disponible* + cargar datos | 3c |
+| E-04 | No se entrega una notificación | Error del consumidor o del SMTP | Reintentos del BUS, DLQ, reenvío manual; el aviso queda en la bandeja; `notificacion.fallida` | *Avisos no disponibles* o *Correo no disponible* | 3e |
 | E-05 | El tutor no atiende a tiempo | Temporizador del ORQ | Recordatorio + aviso a dirección; 24 h después, derivación | Reloj +4 días, luego +1 | E-05 |
-| E-06 | Se pierde la respuesta de C-04 | Timeout | Reintento con la misma clave; no duplica | *Respuesta perdida* + cargar datos; ver WARN en Trazabilidad | 3b |
-| E-07 | BUS caído | Error al publicar | Los eventos esperan en la outbox de cada servicio | *Mensajería caída* + cargar datos; desactivar | 3d |
+| E-06 | Se pierde la respuesta de C-04 | Timeout | Reintento con la misma clave; no duplica | *Respuesta lenta al abrir un caso* + cargar datos; ver WARN en Trazabilidad | 3b |
+| E-07 | BUS caído | Error al publicar | Los eventos esperan en la outbox de cada servicio | *Mensajería interna caída* + cargar datos; desactivar | 3d |
 | E-08 | Reinicio del ORQ | — | Diseño: retomar desde el último paso | **No demostrable aún** (las bases se recrean al arrancar) | — |
 
-Al marcar una falla en el Centro de control aparece la tarjeta **“Falla simulada activa”** (qué simula, respuesta prevista, cómo recuperarlo y las reacciones del sistema en vivo), avisos animados por cada reintento, circuito abierto, evento guardado en outbox, DLQ o recuperación, y el componente afectado se marca en el diagrama.
+Al marcar una falla en el Centro de control (panel **“Pruebas de contingencia”**) aparece la tarjeta **“Incidente en curso”** en lenguaje simple, pensada para un administrador que no es de sistemas: qué está pasando, qué hace el sistema, cómo se soluciona, qué hacer para verlo y lo que va ocurriendo (intentos sin respuesta, pausa para no saturar, queda en espera, aviso guardado para después). También aparecen avisos animados y el componente afectado se marca en el diagrama. Los nombres técnicos de los indicadores (5xx, DLQ, circuitos) se ven al pasar el mouse. Al quitar la falla, la tarjeta pasa a **“Incidente resuelto”**. En pantalla no se repite la palabra “simulación”, porque en la sustentación ya se sabe que la falla se provoca a propósito; lo que sí es una prueba queda declarado en la sección 17.
 
 ---
 
@@ -487,6 +487,7 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 | Correo | **Simulado** (adaptador SMTP mock con fallas inyectables) | SMTP institucional |
 | Estudiantes, tutores, calendario | **Datos ficticios y referenciales** | Cubicol / SIAGIE |
 | Reloj del proceso | **Simulado** (se adelanta para demostrar plazos) | Tiempo real |
+| Fallas del Centro de control (“Pruebas de contingencia”, E-01, E-03, E-04, E-06, E-07) | **Provocadas a propósito** para la demostración; en pantalla se muestran como “Incidente en curso / resuelto”. La reacción del sistema (reintentos, espera, outbox, DLQ, reanudación) es real | Fallas reales de red o de servicios |
 | TLS interno, MFA, SIAGIE | **Futuro** | — |
 
 ---
@@ -559,6 +560,7 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | Fix | 08/12 | Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba `(r.data \|\| []).sort is not a function` con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`) |
 | Doc | 08/12 | `documentacion/` ordenada en secciones 01–06 con índice (decisión 46): todos los PDF del proyecto en un solo lugar, sin duplicados en `contexto/`. Guion de demostración rehecho para estudiar (A4 vertical, letra grande, 31 páginas) en `06_Apoyo_del_equipo/` con su fuente |
 | Portal | 08/12 | Centro de control: las fallas simuladas se ven explícitamente (tarjeta “Falla simulada activa” con qué simula, respuesta prevista, recuperación y reacciones en vivo; avisos animados por reintento, circuito, outbox, DLQ y recuperación; componente marcado en el diagrama). Ayuda en el reloj del proceso y en “Últimos intercambios” (registro resumido de logs). Decisión 47 |
+| Portal | 09/12 | Textos del Centro de control en lenguaje simple (fallas, avisos, indicadores, ayudas) para un administrador que no es de sistemas; nombres de las fallas más claros (p. ej. “No llegan las notas y asistencia” = E-01). Sin la palabra “simulación” en pantalla: panel “Pruebas de contingencia”, tarjeta “Incidente en curso / resuelto”, etiqueta “CON FALLA” en el diagrama |
 
 Historia detallada: `contexto/06_bitacora.md`.
 

@@ -537,7 +537,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 <td>ADMIN</td>
 <td><code>admin01</code></td>
 <td>Centro de control, Trazabilidad, Auditoría</td>
-<td>Simular fallas, adelantar el reloj, reenviar DLQ, ver logs</td>
+<td>Provocar fallas (Pruebas de contingencia), adelantar el reloj, reenviar DLQ, ver logs</td>
 <td>Ver nombres o datos de estudiantes</td>
 </tr>
 </tbody>
@@ -1089,7 +1089,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 <td>La fuente académica (SRV-02) no responde</td>
 <td>503 / timeout en C-02</td>
 <td>Reintentos, circuito, instancia en espera; se reanuda sola (30 s en demo) o con “Reintentar ahora”</td>
-<td>Centro de control → <em>Fuente académica caída</em> + cargar datos</td>
+<td>Centro de control → <em>No llegan las notas y asistencia</em> + cargar datos</td>
 <td>3a</td>
 </tr>
 <tr>
@@ -1105,7 +1105,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 <td>SRV-04 caído al crear el caso</td>
 <td>Fallo transitorio en C-04</td>
 <td>Compensación: pendiente de asignación + aviso a dirección; crea el caso al recuperarse</td>
-<td><em>Servicio de casos caído</em> + cargar datos</td>
+<td><em>Registro de casos no disponible</em> + cargar datos</td>
 <td>3c</td>
 </tr>
 <tr>
@@ -1113,7 +1113,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 <td>No se entrega una notificación</td>
 <td>Error del consumidor o del SMTP</td>
 <td>Reintentos del BUS, DLQ, reenvío manual; el aviso queda en la bandeja; <code>notificacion.fallida</code></td>
-<td><em>Notificaciones caídas</em> o <em>Correo caído</em></td>
+<td><em>Avisos no disponibles</em> o <em>Correo no disponible</em></td>
 <td>3e</td>
 </tr>
 <tr>
@@ -1129,7 +1129,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 <td>Se pierde la respuesta de C-04</td>
 <td>Timeout</td>
 <td>Reintento con la misma clave; no duplica</td>
-<td><em>Respuesta perdida</em> + cargar datos; ver WARN en Trazabilidad</td>
+<td><em>Respuesta lenta al abrir un caso</em> + cargar datos; ver WARN en Trazabilidad</td>
 <td>3b</td>
 </tr>
 <tr>
@@ -1137,7 +1137,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 <td>BUS caído</td>
 <td>Error al publicar</td>
 <td>Los eventos esperan en la outbox de cada servicio</td>
-<td><em>Mensajería caída</em> + cargar datos; desactivar</td>
+<td><em>Mensajería interna caída</em> + cargar datos; desactivar</td>
 <td>3d</td>
 </tr>
 <tr>
@@ -1150,7 +1150,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 </tr>
 </tbody>
 </table>
-<p>Al marcar una falla en el Centro de control aparece la tarjeta <strong>“Falla simulada activa”</strong> (qué simula, respuesta prevista, cómo recuperarlo y las reacciones del sistema en vivo), avisos animados por cada reintento, circuito abierto, evento guardado en outbox, DLQ o recuperación, y el componente afectado se marca en el diagrama.</p>
+<p>Al marcar una falla en el Centro de control (panel <strong>“Pruebas de contingencia”</strong>) aparece la tarjeta <strong>“Incidente en curso”</strong> en lenguaje simple, pensada para un administrador que no es de sistemas: qué está pasando, qué hace el sistema, cómo se soluciona, qué hacer para verlo y lo que va ocurriendo (intentos sin respuesta, pausa para no saturar, queda en espera, aviso guardado para después). También aparecen avisos animados y el componente afectado se marca en el diagrama. Los nombres técnicos de los indicadores (5xx, DLQ, circuitos) se ven al pasar el mouse. Al quitar la falla, la tarjeta pasa a <strong>“Incidente resuelto”</strong>. En pantalla no se repite la palabra “simulación”, porque en la sustentación ya se sabe que la falla se provoca a propósito; lo que sí es una prueba queda declarado en la sección 17.</p>
 <hr />
 <h2 id="12-seguridad-auditoria-y-monitoreo">12. Seguridad, auditoría y monitoreo</h2>
 <ul>
@@ -1407,6 +1407,11 @@ npm run tunel             # Windows: encender y compartir por Internet (Cloudfla
 <td>Tiempo real</td>
 </tr>
 <tr>
+<td>Fallas del Centro de control (“Pruebas de contingencia”, E-01, E-03, E-04, E-06, E-07)</td>
+<td><strong>Provocadas a propósito</strong> para la demostración; en pantalla se muestran como “Incidente en curso / resuelto”. La reacción del sistema (reintentos, espera, outbox, DLQ, reanudación) es real</td>
+<td>Fallas reales de red o de servicios</td>
+</tr>
+<tr>
 <td>TLS interno, MFA, SIAGIE</td>
 <td><strong>Futuro</strong></td>
 <td>—</td>
@@ -1548,6 +1553,11 @@ npm run tunel             # Windows: encender y compartir por Internet (Cloudfla
 <td>Portal</td>
 <td>08/12</td>
 <td>Centro de control: las fallas simuladas se ven explícitamente (tarjeta “Falla simulada activa” con qué simula, respuesta prevista, recuperación y reacciones en vivo; avisos animados por reintento, circuito, outbox, DLQ y recuperación; componente marcado en el diagrama). Ayuda en el reloj del proceso y en “Últimos intercambios” (registro resumido de logs). Decisión 47</td>
+</tr>
+<tr>
+<td>Portal</td>
+<td>09/12</td>
+<td>Textos del Centro de control en lenguaje simple (fallas, avisos, indicadores, ayudas) para un administrador que no es de sistemas; nombres de las fallas más claros (p. ej. “No llegan las notas y asistencia” = E-01). Sin la palabra “simulación” en pantalla: panel “Pruebas de contingencia”, tarjeta “Incidente en curso / resuelto”, etiqueta “CON FALLA” en el diagrama</td>
 </tr>
 </tbody>
 </table>

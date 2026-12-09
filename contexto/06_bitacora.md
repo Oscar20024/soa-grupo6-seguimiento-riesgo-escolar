@@ -215,3 +215,24 @@ Pedido del equipo: “que otra IA u otra persona que vea por primera vez la carp
 - **Verificación:** E-01 (reintentos 2-4-8 s, circuito abierto, espera, “8 procesos reanudados”) y E-07 (outbox, 10/11 componentes, recuperación) probados con Playwright; `npm test` **15/15**.
 - **Guion de demostración:** escena 7 reescrita para la tarjeta y los avisos, capturas nuevas (todas las del recorrido) y PDF regenerado (31 páginas) en `documentacion/06_Apoyo_del_equipo/`.
 - **Pendiente:** el manual (`documentacion/05_Guia_de_Ejecucion/`) todavía muestra el Centro de control anterior; regenerarlo si da tiempo. Commit y push.
+
+## 2026-12-09 · Sesión 12 — Centro de control en lenguaje simple
+
+- **Pedido de Oscar:** al simular una falla había demasiada información técnica para un administrador del colegio que no es de sistemas (incluso para el profesor de informática).
+- **Portal (`public/app.js`):**
+  - Fallas con nombres claros (el código E-xx sigue al costado): *No llegan las notas y asistencia* (E-01), *Respuesta lenta al abrir un caso* (E-06), *Registro de casos no disponible* (E-03), *Mensajería interna caída* (E-07), *Avisos no disponibles* y *Correo no disponible* (E-04).
+  - Tarjeta “Simulación activa”: **Qué está pasando / Qué hace el sistema / Cómo se soluciona**, “Para verlo” y “Lo que va ocurriendo”, sin códigos, sin nombres de servicios y sin términos como circuito, outbox, DLQ, HTTP o idempotencia. Solo un contador sencillo (intentos sin respuesta, avisos esperando o sin entregar). Al terminar: “Simulación terminada” (LISTO).
+  - Avisos animados en lenguaje simple: “Intento N: no se pudo acceder a las notas y asistencia”, “Pausa para no saturar”, “Queda en espera”, “Aviso guardado para después”, “Se retomaron N evaluaciones pendientes”.
+  - Indicadores con nombres simples (Partes del sistema funcionando, Operaciones atendidas, Operaciones con error, Avisos esperando envío, Avisos no entregados, Pausas de protección); el nombre técnico aparece al pasar el mouse. Botón “Reenviar DLQ” → “Reenviar avisos no entregados”. Descripción de la pantalla y ayudas del reloj y de los intercambios más simples.
+- **Verificación:** `npm test` **15/15**; E-01 y E-07 revisados con capturas.
+- **Documentos:** guion de demostración (escena 7 y escena 2) con los nombres nuevos y capturas nuevas (las del Centro de control recortadas hasta el diagrama); nombres de fallas actualizados en `DOCUMENTACION_COMPLETA.md` (+ PDF), `prototipo/README.md` y `10_guion_exposicion_web.md`.
+- **Pendiente:** regenerar el manual (todavía muestra el Centro de control anterior); commit y push.
+
+## 2026-12-09 · Sesión 13 — Sin la palabra “simulación” en pantalla
+
+- **Pedido de Oscar:** quitar “simulación” de la pantalla para que se vea real; en la sustentación ya todos saben que la falla se provoca a propósito.
+- **Portal (`public/app.js`, `public/index.html`):** panel “Simular fallas” → **“Pruebas de contingencia”**; tarjeta y avisos “Simulación activa / activada / terminada” → **“Incidente en curso” / “Incidente resuelto”**; etiqueta del diagrama “FALLA SIMULADA” → **“CON FALLA”**; en Auditoría “Falla simulada (demostración)” → **“Prueba de contingencia”**; ventana de Reiniciar: “se quitan las fallas activas”; ayuda de la fecha: “Fecha del proceso”. Los servicios no cambian (`CAIDO_SIMULADO` en `/health` se mantiene).
+- **Regla del proyecto:** lo provocado sigue declarado en la sección 17 de `DOCUMENTACION_COMPLETA.md` (fila nueva “Fallas del Centro de control”) y en la decisión 48.
+- **Verificación:** `npm test` **15/15**; capturas revisadas (incidente en curso y resuelto).
+- **Documentos:** guion de demostración con los nombres nuevos y todas las capturas tomadas de nuevo (31 páginas); `DOCUMENTACION_COMPLETA.md` (+ PDF), `04` (decisión 48) y `05`.
+- **Pendiente:** regenerar el manual; commit y push.

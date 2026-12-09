@@ -4,6 +4,8 @@ const path = require('path');
 const { abrir, login, ir, foto, URL } = require('./base');
 const CSV_ERRORES = path.join(__dirname, '../../../prototipo/datos/lote_con_errores_E-02.csv');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+// Recorte del Centro de control desde arriba hasta el final del diagrama (la tarjeta de falla se lee mejor)
+const hastaDiagrama = async (p) => ({ fullPage: true, clip: { x: 0, y: 0, width: 1440, height: await p.$eval('.lienzo', (e) => Math.ceil(e.getBoundingClientRect().bottom + window.scrollY + 16)) } });
 
 (async () => {
   // Partir de los datos iniciales
@@ -19,7 +21,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // 02 · Centro de control (vista general)
   await ir(adm, 'Centro de control'); await espera(2500);
-  await foto(adm, '02_control', [{ sel: '#menu', pad: 0 }, { sel: '#kpis-tec', pad: 4 }, { sel: '.lienzo', pad: 4 }, { sel: '.panel', texto: 'Simular fallas', pad: 4 }, { sel: '.panel', texto: 'Reloj del proceso', pad: 4 }], { fullPage: true });
+  await foto(adm, '02_control', [{ sel: '#menu', pad: 0 }, { sel: '#kpis-tec', pad: 4 }, { sel: '.lienzo', pad: 4 }, { sel: '.panel', texto: 'Pruebas de contingencia', pad: 4 }, { sel: '.panel', texto: 'Reloj del proceso', pad: 4 }], { fullPage: true });
 
   // 03 · Docente: llenar y enviar 3.° B
   await login(act, 'docente01');
@@ -68,7 +70,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   // 11 · Falla: fuente académica caída
   await adm.click('#fallas input[data-k="consultaIndicadoresCaida"]'); await espera(2500);
   await adm.evaluate(() => window.scrollTo(0, 0));
-  await foto(adm, '11_falla_activar', [{ sel: '.alerta-falla header', pad: 4 }, { sel: '.alerta-falla .pasos3', pad: 4 }, { sel: '.alerta-falla .haga', pad: 3 }, { sel: '#fallas label.activa', pad: 4 }], { fullPage: true });
+  await foto(adm, '11_falla_activar', [{ sel: '.alerta-falla header', pad: 4 }, { sel: '.alerta-falla .pasos3', pad: 4 }, { sel: '.alerta-falla .haga', pad: 3 }, { sel: '#fallas label.activa', pad: 4 }], await hastaDiagrama(adm));
   await login(act, 'docente01');
   await act.selectOption('#sec', '3C'); await espera(900);
   await act.click('#ejemplo'); await espera(500);
@@ -80,11 +82,11 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await act.evaluate(() => document.querySelector('#resultado').scrollIntoView({ block: 'center' })); await espera(300);
   await foto(act, '12_falla_docente', [{ sel: '#resultado .resultado', pad: 4 }]);
   await adm.evaluate(() => window.scrollTo(0, 0));
-  await foto(adm, '13_falla_control', [{ sel: '.alerta-falla .vivo-lista', pad: 4 }, { sel: '.alerta-falla .fichas', pad: 4 }, { sel: '#arq .con-falla', pad: 6 }, { sel: '#avisos-vivo', pad: 4 }], { fullPage: true });
+  await foto(adm, '13_falla_control', [{ sel: '.alerta-falla .vivo-lista', pad: 4 }, { sel: '.alerta-falla .fichas', pad: 4 }, { sel: '#arq .con-falla', pad: 6 }, { sel: '#avisos-vivo', pad: 4 }], await hastaDiagrama(adm));
   await adm.click('#fallas input[data-k="consultaIndicadoresCaida"]'); await espera(800);
   await adm.click('#reintentar'); await espera(1800);
   await adm.evaluate(() => window.scrollTo(0, 0));
-  await foto(adm, '14_falla_recupera', [{ sel: '.alerta-falla.recuperada', pad: 4 }, { sel: '#reintentar', pad: 4 }, { sel: '#avisos-vivo', pad: 4 }], { fullPage: true });
+  await foto(adm, '14_falla_recupera', [{ sel: '.alerta-falla.recuperada', pad: 4 }, { sel: '#avisos-vivo', pad: 4 }], await hastaDiagrama(adm));
   await espera(4000);
   await act.evaluate(() => document.querySelector('#resultado').scrollIntoView({ block: 'center' })); await espera(300);
   await foto(act, '14b_falla_docente_completo', [{ sel: '#resultado .resultado', pad: 4 }]);
