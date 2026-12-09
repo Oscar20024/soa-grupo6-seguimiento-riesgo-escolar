@@ -1,6 +1,6 @@
 # 05 · Estado actual y plan
 
-_Última actualización: lunes 07/12/2026, encendido por túnel. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 3 días)._
+_Última actualización: martes 08/12/2026, correcciones del portal y guion de demostración. **Entrega: jueves 10/12/2026, 1:30 p. m.** (quedan 2 días)._
 
 ## Dónde nos quedamos
 
@@ -37,6 +37,7 @@ _Última actualización: lunes 07/12/2026, encendido por túnel. **Entrega: juev
 | Mié 02/12 – Vie 04/12 | ✅ Portal v0.4, contratos, documentación completa, manual v0.4 | Hecho |
 | Vie 04/12 – Sáb 05/12 | ~~Render~~ (descartado el 07/12); evidencias (`04_Evidencias/`) y BPMN AS-IS | Atrasado: pasa al lun 07/12 – mar 08/12 |
 | Lun 07/12 | ✅ Túnel como forma oficial de encender, documentado. Falta: commit y push de esos cambios | Oscar |
+| Mar 08/12 | ✅ Guion de demostración en PDF con capturas (`contexto/Guion_demostracion_P01.pdf`); corregidos el cierre por orientación y el error de “Mi sección” con servicios caídos (15/15). Falta: commit y push | Oscar |
 | Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
 | Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
 | Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |

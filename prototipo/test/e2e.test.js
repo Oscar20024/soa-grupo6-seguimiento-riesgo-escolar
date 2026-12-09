@@ -258,6 +258,12 @@ test('Orientación cierra un caso derivado (ESCALADO → CERRADO) con motivo; ot
   assert.equal(director.status, 403);
   const ok = await api('PATCH', `/casos/${caso.casoId}/estado`, { como: 'orienta01', body: { estado: 'CERRADO', motivo: 'Tras cuatro sesiones retomó la asistencia regular' } });
   assert.equal(ok.status, 200);
+  // Después de cerrarlo, orientación todavía puede ver el caso y sus atenciones (el portal lo recarga), pero ya no modificarlo
+  const visto = await api('GET', `/casos/${caso.casoId}`, { como: 'orienta01' });
+  assert.equal(visto.status, 200, 'orientación ve el caso que cerró');
+  assert.equal(visto.body.estado, 'CERRADO');
+  assert.equal((await api('GET', `/casos/${caso.casoId}/intervenciones`, { como: 'orienta01' })).status, 200);
+  assert.equal((await api('PATCH', `/casos/${caso.casoId}/estado`, { como: 'orienta01', body: { estado: 'CERRADO', motivo: 'Segundo intento de cierre del caso' } })).status, 403);
   await esperar(async () => (await api('GET', '/notificaciones', { como: 'tutor020' })).body.some((n) => n.casoId === caso.casoId && /orientación/.test(n.tipo)), 'aviso al tutor del cierre');
 });
 

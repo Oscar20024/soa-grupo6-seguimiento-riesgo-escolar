@@ -66,6 +66,8 @@ async function api(metodo, ruta, { body, headers = {} } = {}) {
   if (r.status === 401 && S.token && ruta !== '/auth/login') { cerrarSesion(); toast('La sesión venció. Vuelva a ingresar.', true); }
   return { ok: r.ok, status: r.status, data, cid: r.headers.get('x-correlation-id'), replay: r.headers.get('idempotent-replayed') };
 }
+// Lista segura: si un servicio responde con error (caído, sesión vencida, límite), la pantalla recibe [] y no se rompe
+const comoLista = (r) => (r && r.ok && Array.isArray(r.data) ? r.data : []);
 const errorTxt = (r) => `${(r.data && (r.data.detail || r.data.title)) || 'No se pudo completar la acción'}${S.tecnico ? ` (HTTP ${r.status}, ${r.cid})` : ''}`;
 
 // ---------------- Menú, navegación y refresco ----------------
@@ -115,7 +117,7 @@ function ir(vista, arg) {
   Promise.resolve(VISTAS[vista](arg)).catch((e) => toast(`No se pudo mostrar la pantalla: ${e.message}`, true))
     .finally(() => { if (S.vista === vista) v.removeAttribute('aria-busy'); });
   if (REFRESCO[vista]) {
-    S.timer = setInterval(() => { if (S.vista === vista && !document.hidden) VISTAS[vista](arg, true); }, REFRESCO[vista]);
+    S.timer = setInterval(() => { if (S.vista === vista && !document.hidden) Promise.resolve(VISTAS[vista](arg, true)).catch(() => {}); }, REFRESCO[vista]);
   }
 }
 
@@ -137,7 +139,7 @@ async function actualizarCabecera() {
   }
   if (!['ADMIN', 'DOCENTE'].includes(S.user.rol)) {
     const n = await api('GET', '/notificaciones');
-    const c = n.ok ? n.data.filter((x) => !x.leida).length : 0;
+    const c = comoLista(n).filter((x) => !x.leida).length;
     const el = $('#noLeidos');
     if (el) { el.textContent = c; el.hidden = !c; }
   }
@@ -536,7 +538,7 @@ async function enviarLote() {
 async function pintarEnvios() {
   const r = await api('GET', '/reportes/lotes');
   if (!$('#envios')) return;
-  $('#envios').innerHTML = (r.data || []).slice(0, 6).map((l) => `<div class="panel envio-ant"><div><b>${SECCION(l.seccion)}, ${esc(PERIODOS[l.periodo] || l.periodo)}</b>
+  $('#envios').innerHTML = comoLista(r).slice(0, 6).map((l) => `<div class="panel envio-ant"><div><b>${SECCION(l.seccion)}, ${esc(PERIODOS[l.periodo] || l.periodo)}</b>
     <span class="ref"> enviado el ${esc(fecha(l.ocurridoEn))}, ${l.total} estudiantes${tec(`, ${esc(l.loteId)}`)}</span></div>${resultadoLote(l, false)}</div>`).join('')
     || '<div class="vacio">Aún no ha enviado datos en este periodo.</div>';
 }
@@ -570,7 +572,15 @@ const enlazarTiras = () => $$('.tira[data-c]').forEach((t) => t.addEventListener
 // Tutor: una sola pantalla con lo que debe hacer hoy y el estado visual de toda su sección
 async function vistaInicio(_, refresco) {
   const r = await api('GET', '/casos');
-  const casos = (r.data || []).sort((a, b) => urgencia(a) - urgencia(b));
+  if (S.vista !== 'inicio') return; // el usuario ya cambió de pantalla mientras esto cargaba
+  if (!r.ok || !Array.isArray(r.data)) {
+    // Si ya hay una lista en pantalla, se conserva hasta que el servicio vuelva; si no, se explica qué pasa
+    if (refresco && $('#vista').dataset.firma) return;
+    $('#vista').dataset.firma = '';
+    $('#vista').innerHTML = `<h2>Mi sección</h2><div class="resultado aviso"><b>No se pudieron cargar los casos en este momento.</b><br>${esc(errorTxt(r))}. La pantalla se actualizará sola cuando el servicio responda.</div>`;
+    return;
+  }
+  const casos = [...r.data].sort((a, b) => urgencia(a) - urgencia(b));
   const firma = JSON.stringify(casos.map((c) => c.estado + c.casoId)) + S.hoy;
   if (refresco && $('#vista').dataset.firma === firma) return;
   $('#vista').dataset.firma = firma;
@@ -656,7 +666,7 @@ async function vistaEstudiantes(filtro = {}) {
   S.estudiantes = e.data; e.data.forEach((x) => { S.nombres[x.codigo] = x.nombres; });
   const tutores = tt.ok ? tt.data : [];
   const casoDe = {};
-  (cs.data || []).forEach((c) => { if (!casoDe[c.codigo] || c.estado !== 'CERRADO') casoDe[c.codigo] = c; });
+  comoLista(cs).forEach((c) => { if (!casoDe[c.codigo] || c.estado !== 'CERRADO') casoDe[c.codigo] = c; });
   const sinTutor = e.data.filter((x) => x.estado === 'VIGENTE' && !x.tutorId);
   const secciones = [...new Set(e.data.map((x) => x.seccion))].sort();
   $('#vista').innerHTML = `<h2>Estudiantes</h2>
@@ -843,7 +853,8 @@ async function vistaCaso(casoId) {
 // ---------------- Avisos ----------------
 async function vistaBandeja(_, refresco) {
   const r = await api('GET', '/notificaciones');
-  const avisos = r.data || [];
+  if (S.vista !== 'bandeja') return;
+  const avisos = comoLista(r);
   if (refresco && $('#vista').dataset.firma === JSON.stringify(avisos.map((a) => a.id + ':' + a.leida))) return;
   $('#vista').dataset.firma = JSON.stringify(avisos.map((a) => a.id + ':' + a.leida));
   const puedeAbrir = ['TUTOR', 'ORIENTACION', 'DIRECTIVO'].includes(S.user.rol);
@@ -867,9 +878,9 @@ async function vistaPanel(_, refresco) {
   const [r, cs, ins, av] = await Promise.all([api('GET', '/reportes/indicadores'), api('GET', '/casos'), api('GET', '/orq/instancias'), api('GET', '/notificaciones')]);
   if (!r.ok) return ($('#vista').innerHTML = `<div class="panel">${esc(errorTxt(r))}</div>`);
   const d = r.data;
-  const casos = cs.data || [];
-  const inst = ins.data || [];
-  const firma = JSON.stringify([casos.map((c) => c.estado), inst.map((i) => i.estado), (av.data || []).length, S.hoy, S.estudiantes.map((e) => e.tutorId)]);
+  const casos = comoLista(cs);
+  const inst = comoLista(ins);
+  const firma = JSON.stringify([casos.map((c) => c.estado), inst.map((i) => i.estado), comoLista(av).length, S.hoy, S.estudiantes.map((e) => e.tutorId)]);
   if (refresco && $('#vista').dataset.firma === firma) return;
   $('#vista').dataset.firma = firma;
   const pronto = casos.filter((c) => c.estado === 'ASIGNADO' && plazoTexto(c).clase === 'pronto');
@@ -908,7 +919,7 @@ async function vistaPanel(_, refresco) {
         ${vencidos.length || pronto.length ? `<div class="desliza"><table><tr><th>Estudiante</th><th>Nivel</th><th>Responsable</th><th>Plazo</th></tr>${[...vencidos, ...pronto].map(fila).join('')}</table></div>` : '<p class="sub">Ningún caso vencido ni por vencer en los próximos 2 días.</p>'}
       </div>
       <div class="panel"><h3>Últimos avisos</h3>
-        ${(av.data || []).slice(0, 4).map((n) => `<div class="linea"><b>${esc(llano(n.tipo))}</b><br><small>${esc(llano(n.mensaje))}</small></div>`).join('') || '<p class="sub">Sin avisos.</p>'}
+        ${comoLista(av).slice(0, 4).map((n) => `<div class="linea"><b>${esc(llano(n.tipo))}</b><br><small>${esc(llano(n.mensaje))}</small></div>`).join('') || '<p class="sub">Sin avisos.</p>'}
       </div>
     </div>`;
   $$('.kpi[data-f]').forEach((k) => k.addEventListener('click', () => ir('casos', { estado: k.dataset.f })));
@@ -927,7 +938,7 @@ async function vistaAuditoria() {
   const r = await api('GET', '/auditoria?limit=200');
   $('#vista').innerHTML = `<h2>Bitácora de auditoría</h2><p class="sub">Quién hizo qué, sobre qué y cuándo. Los registros no se pueden modificar ni borrar.</p>
     <div class="panel desliza"><table><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Sobre</th><th>Resultado</th>${tec('<th>correlationId</th>')}</tr>
-    ${(r.data || []).map((a) => `<tr><td>${esc(fecha(a.ts))}</td><td>${esc(S.tecnico ? a.actor : actorLlano(a.actor))}</td><td>${esc(S.tecnico ? a.accion : ACCIONES[a.accion] || a.accion)}</td><td>${esc(S.tecnico ? a.objeto || '' : /^CS-/.test(a.objeto || '') ? `Caso ${a.objeto}` : /^(LT|AL|IN)-/.test(a.objeto || '') ? '' : a.objeto || '')}</td><td>${esc(S.tecnico ? a.resultado || '' : RESULTADOS[a.resultado] || a.resultado || '')}</td>${tec(`<td>${cidLink(a.correlationId)}</td>`)}</tr>`).join('')}</table></div>`;
+    ${comoLista(r).map((a) => `<tr><td>${esc(fecha(a.ts))}</td><td>${esc(S.tecnico ? a.actor : actorLlano(a.actor))}</td><td>${esc(S.tecnico ? a.accion : ACCIONES[a.accion] || a.accion)}</td><td>${esc(S.tecnico ? a.objeto || '' : /^CS-/.test(a.objeto || '') ? `Caso ${a.objeto}` : /^(LT|AL|IN)-/.test(a.objeto || '') ? '' : a.objeto || '')}</td><td>${esc(S.tecnico ? a.resultado || '' : RESULTADOS[a.resultado] || a.resultado || '')}</td>${tec(`<td>${cidLink(a.correlationId)}</td>`)}</tr>`).join('')}</table></div>`;
 }
 
 // ---------------- Administración: centro de control ----------------
@@ -995,12 +1006,12 @@ async function vistaControl(_, refresco) {
   // Indicadores técnicos (Tabla 26 del APF3)
   const sv = Object.values((met.data || {}).servicios || {});
   const total = sv.reduce((a, s) => a + s.solicitudes, 0), e5 = sv.reduce((a, s) => a + s.errores5xx, 0);
-  const activos = (reg.data || []).filter((x) => x.estado === 'OK').length;
+  const activos = comoLista(reg).filter((x) => x.estado === 'OK').length;
   const c = colas.ok ? Object.values(colas.data.colas) : [];
   const pend = c.reduce((a, x) => a + x.PENDIENTE, 0), dlq = c.reduce((a, x) => a + x.DLQ, 0);
   const abiertos = Object.values(circ.data || {}).filter((x) => x.estado !== 'CERRADO').length;
   $('#kpis-tec').innerHTML = [
-    [`${activos}/${(reg.data || []).length || 11}`, 'Componentes disponibles', activos < (reg.data || []).length ? 'rojo' : 'verde'],
+    [`${activos}/${comoLista(reg).length || 11}`, 'Componentes disponibles', activos < comoLista(reg).length ? 'rojo' : 'verde'],
     [total, 'Solicitudes atendidas', ''], [`${total ? Math.round((e5 / total) * 1000) / 10 : 0} %`, 'Errores del servidor (5xx)', e5 / Math.max(total, 1) > 0.02 ? 'rojo' : ''],
     [colas.ok ? pend : '—', 'Mensajes en cola', pend ? 'naranja' : ''], [colas.ok ? dlq : '—', 'Mensajes fallidos (DLQ)', dlq ? 'rojo' : ''],
     [abiertos, 'Circuitos abiertos', abiertos ? 'rojo' : ''],
@@ -1008,7 +1019,7 @@ async function vistaControl(_, refresco) {
 
   // Diagrama: intercambios del último minuto; los recientes se animan y los antiguos se desvanecen
   const ahora = Date.now();
-  const logs = (lg.data || []).filter((l) => cf || ahora - Date.parse(l.ts) < VENTANA_MS);
+  const logs = comoLista(lg).filter((l) => cf || ahora - Date.parse(l.ts) < VENTANA_MS);
   const aristas = {};
   const feed = [];
   const sumar = (a, b, tipo, falla, l, txt) => {
@@ -1031,7 +1042,7 @@ async function vistaControl(_, refresco) {
     if (l.mensaje === 'Solicitud atendida' && l.operacion === 'POST /eventos') sumar('bus', s, 'evt', l.resultado >= 400, l, `entrega evento → ${l.resultado}`);
     if (/Entrega fallida|DLQ/.test(l.mensaje || '')) sumar('bus', l.consumidor, 'evt', true, l, `${l.evento}: ${l.motivo || 'a la DLQ'}`);
   }
-  const caidos = new Set((reg.data || []).filter((x) => x.estado !== 'OK').map((x) => x.id));
+  const caidos = new Set(comoLista(reg).filter((x) => x.estado !== 'OK').map((x) => x.id));
   const base = [['portal', 'gateway'], ['gateway', 'orq'], ['gateway', 'bus'], ['orq', 'bus'], ['srv02', 'srv01'], ...['srv01', 'srv02', 'srv03', 'srv04'].map((s) => ['orq', s]), ...['srv02', 'srv03', 'srv04', 'srv05', 'srv06', 'srv07', 'srv08'].map((s) => ['bus', s])]
     .map(([a, b]) => `<line x1="${NODOS[a].x}" y1="${NODOS[a].y}" x2="${NODOS[b].x}" y2="${NODOS[b].y}" class="arista-base"/>`).join('');
   const linea = (e) => {
@@ -1056,7 +1067,7 @@ async function vistaTraza(cid) {
     const q = $('#qc').value.trim();
     if (!q) return;
     const [l, a] = await Promise.all([api('GET', `/obs/logs?correlationId=${encodeURIComponent(q)}&limit=1000`), api('GET', `/auditoria?correlationId=${encodeURIComponent(q)}&limit=500`)]);
-    let items = [...(l.data || []).map((x) => ({ ...x, tipo: x.nivel })), ...(a.data || []).map((x) => ({ ts: x.ts, servicio: 'srv08-bitacora', tipo: 'AUD', mensaje: `${x.accion}, ${x.actor}, ${x.objeto || ''}, ${x.resultado || ''}`, correlationId: x.correlationId }))];
+    let items = [...comoLista(l).map((x) => ({ ...x, tipo: x.nivel })), ...comoLista(a).map((x) => ({ ts: x.ts, servicio: 'srv08-bitacora', tipo: 'AUD', mensaje: `${x.accion}, ${x.actor}, ${x.objeto || ''}, ${x.resultado || ''}`, correlationId: x.correlationId }))];
     if ($('#soloNeg').checked) items = items.filter((x) => !(x.mensaje === 'Solicitud atendida' && x.servicio !== 'gateway'));
     items.sort((x, y) => x.ts.localeCompare(y.ts));
     const t0 = items.length ? Date.parse(items[0].ts) : 0;
@@ -1071,7 +1082,7 @@ async function vistaTraza(cid) {
   if (cid) return buscar();
   const a = await api('GET', '/auditoria?limit=300');
   const vistos = new Map();
-  for (const x of a.data || []) if (x.correlationId && /^EVENTO/.test(x.accion) && !vistos.has(x.correlationId)) vistos.set(x.correlationId, x);
+  for (const x of comoLista(a)) if (x.correlationId && /^EVENTO/.test(x.accion) && !vistos.has(x.correlationId)) vistos.set(x.correlationId, x);
   $('#res').innerHTML = `<div class="panel"><h3>Operaciones recientes</h3><div class="desliza"><table><tr><th>Fecha</th><th>Último evento</th><th>Objeto</th><th>correlationId</th></tr>
     ${[...vistos.values()].slice(0, 25).map((x) => `<tr><td>${esc(fecha(x.ts))}</td><td>${esc(x.accion.replace('EVENTO ', ''))}</td><td>${esc(x.objeto || '')}</td><td>${cidLink(x.correlationId)}</td></tr>`).join('') || '<tr><td colspan="4">Sin operaciones todavía.</td></tr>'}</table></div></div>`;
 }

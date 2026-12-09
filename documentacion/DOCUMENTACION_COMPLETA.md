@@ -195,7 +195,7 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
 
 **Contraseña:** en una PC sin configurar, `demo2026` (la pantalla de ingreso la muestra como ayuda). Con `DEMO_PASSWORD` definida (túnel, Render) es la que elija el equipo y no se muestra.
 
-**Dos niveles de autorización:** 1) el gateway aplica el **rol por ruta** (tabla `RUTAS` de `services/gateway/index.js`); 2) cada servicio aplica la **regla por objeto** (por ejemplo, SRV-04 compara `responsableId` con el `tutorId` del token). Entre servicios se usan **tokens de servicio** con alcances mínimos: ORQ (`estudiantes:leer`, `academico:leer`, `riesgo:evaluar`, `casos:crear`, `casos:estado`, `casos:leer`), SRV-02 (`estudiantes:leer`), gateway (`auditoria:escribir`).
+**Dos niveles de autorización:** 1) el gateway aplica el **rol por ruta** (tabla `RUTAS` de `services/gateway/index.js`); 2) cada servicio aplica la **regla por objeto** (por ejemplo, SRV-04 compara `responsableId` con el `tutorId` del token; orientación solo ve casos `ESCALADO` y, desde el 08/12, también puede **leer** —no modificar— el caso que cerró tras atenderlo como derivado). Entre servicios se usan **tokens de servicio** con alcances mínimos: ORQ (`estudiantes:leer`, `academico:leer`, `riesgo:evaluar`, `casos:crear`, `casos:estado`, `casos:leer`), SRV-02 (`estudiantes:leer`), gateway (`auditoria:escribir`).
 
 ---
 
@@ -548,6 +548,7 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | v0.4 | 02/12 | Auditoría: SRV-07 coherente, renovación de sesión, asignar tutor, cierre por orientación, ruta del caso, descargas e impresión, varios roles por persona; 15 pruebas; guía y guion en PDF |
 | Doc | 04/12 | Contratos OpenAPI/AsyncAPI, documentación completa, instrucciones para IA, originales de la pauta y del APF3, manual regenerado |
 | Op | 07/12 | Se expone solo por túnel (decisión 45, sin Render); procedimiento oficial de encendido y problema del 502 documentados; script del túnel con `127.0.0.1` |
+| Fix | 08/12 | Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba `(r.data \|\| []).sort is not a function` con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (`contexto/Guion_demostracion_P01.pdf`) |
 
 Historia detallada: `contexto/06_bitacora.md`.
 

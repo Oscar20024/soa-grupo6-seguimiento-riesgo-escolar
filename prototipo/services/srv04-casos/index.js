@@ -104,10 +104,14 @@ async function iniciar(puerto) {
     return { body: db.prepare(sql + ' ORDER BY creadoEn DESC').all(...p).map(conDetalle) };
   });
 
+  // Lectura: orientación también puede ver (no modificar) el caso que cerró tras atenderlo como derivado
+  const cerradoDesdeDerivado = (caso) => caso.estado === 'CERRADO'
+    && !!db.prepare("SELECT 1 FROM historial WHERE casoId = ? AND de = 'ESCALADO' AND a = 'CERRADO'").get(caso.casoId);
+
   app.ruta('GET', '/casos/:id', (ctx) => {
     const caso = leer(ctx.params.id);
     if (!caso) throw new HttpError(404, 'Caso no encontrado', ctx.params.id);
-    autorizarCaso(ctx, caso);
+    if (!(ctx.user && ctx.user.rol === 'ORIENTACION' && cerradoDesdeDerivado(caso))) autorizarCaso(ctx, caso);
     const historial = db.prepare('SELECT de, a, por, motivo, en FROM historial WHERE casoId = ? ORDER BY id').all(caso.casoId);
     return { body: { ...conDetalle(caso), historial }, headers: { etag: String(caso.version) } };
   });

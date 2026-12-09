@@ -537,7 +537,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 </tbody>
 </table>
 <p><strong>Contraseña:</strong> en una PC sin configurar, <code>demo2026</code> (la pantalla de ingreso la muestra como ayuda). Con <code>DEMO_PASSWORD</code> definida (túnel, Render) es la que elija el equipo y no se muestra.</p>
-<p><strong>Dos niveles de autorización:</strong> 1) el gateway aplica el <strong>rol por ruta</strong> (tabla <code>RUTAS</code> de <code>services/gateway/index.js</code>); 2) cada servicio aplica la <strong>regla por objeto</strong> (por ejemplo, SRV-04 compara <code>responsableId</code> con el <code>tutorId</code> del token). Entre servicios se usan <strong>tokens de servicio</strong> con alcances mínimos: ORQ (<code>estudiantes:leer</code>, <code>academico:leer</code>, <code>riesgo:evaluar</code>, <code>casos:crear</code>, <code>casos:estado</code>, <code>casos:leer</code>), SRV-02 (<code>estudiantes:leer</code>), gateway (<code>auditoria:escribir</code>).</p>
+<p><strong>Dos niveles de autorización:</strong> 1) el gateway aplica el <strong>rol por ruta</strong> (tabla <code>RUTAS</code> de <code>services/gateway/index.js</code>); 2) cada servicio aplica la <strong>regla por objeto</strong> (por ejemplo, SRV-04 compara <code>responsableId</code> con el <code>tutorId</code> del token; orientación solo ve casos <code>ESCALADO</code> y, desde el 08/12, también puede <strong>leer</strong> —no modificar— el caso que cerró tras atenderlo como derivado). Entre servicios se usan <strong>tokens de servicio</strong> con alcances mínimos: ORQ (<code>estudiantes:leer</code>, <code>academico:leer</code>, <code>riesgo:evaluar</code>, <code>casos:crear</code>, <code>casos:estado</code>, <code>casos:leer</code>), SRV-02 (<code>estudiantes:leer</code>), gateway (<code>auditoria:escribir</code>).</p>
 <hr />
 <h2 id="7-arquitectura-componentes-y-conexiones">7. Arquitectura: componentes y conexiones</h2>
 <pre><code>                         Portal web (navegador, HTML + JS)
@@ -1526,6 +1526,11 @@ npm run tunel             # Windows: encender y compartir por Internet (Cloudfla
 <td>Op</td>
 <td>07/12</td>
 <td>Se expone solo por túnel (decisión 45, sin Render); procedimiento oficial de encendido y problema del 502 documentados; script del túnel con <code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td>Fix</td>
+<td>08/12</td>
+<td>Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba <code>(r.data \|\| []).sort is not a function</code> con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (<code>contexto/Guion_demostracion_P01.pdf</code>)</td>
 </tr>
 </tbody>
 </table>
