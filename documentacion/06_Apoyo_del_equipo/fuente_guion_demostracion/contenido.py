@@ -151,10 +151,14 @@ ESCENAS = [
     'laminas': [{
       'img': '11_falla_activar',
       'hacer': [
-        'En la ventana B marca <b>Fuente académica caída</b>.',
+        'En la ventana B marca <b>Fuente académica caída</b>: aparece arriba una tarjeta roja que late, con “EN VIVO”.',
+        'Lee rápido las tres columnas: qué simula, la respuesta prevista del sistema y cómo recuperarlo.',
+        'Señala el recuadro amarillo “Ahora”: dice qué acción hacer para provocar la falla.',
+        'Muestra que la opción quedó resaltada en la lista de fallas.',
       ],
       'decir': [
         'Ahora lo importante: ¿qué pasa cuando algo no responde? En un colegio real, la fuente de notas o de asistencia puede caerse justo cuando el docente envía. Vamos a simular eso.',
+        'Apenas la activo, el sistema nos dice qué estamos simulando y, sobre todo, qué debería hacer: reintentar, dejar de insistir si sigue caído y dejar el proceso en espera sin perder nada. Ahora vamos a comprobar que realmente lo hace.',
       ],
     }, {
       'img': '12_falla_docente',
@@ -165,27 +169,29 @@ ESCENAS = [
         'El docente envía normalmente. Fíjense que no ve un error ni pierde lo que registró: el sistema le dice que sus datos quedaron registrados y que algunos estudiantes siguen en evaluación porque un servicio no responde. El problema es interno y lo resuelve el sistema, no el docente.',
       ],
     }, {
-      'img': '13_falla_control',
+      'img': '13_falla_control', 'alto': '90mm',
       'hacer': [
-        'Vuelve a la ventana B: muestra la línea roja entre el orquestador y el servicio académico.',
-        'Señala <b>Circuitos abiertos</b> (sube a 1 tras varios intentos).',
-        'Muestra en “Últimos intercambios” las respuestas fallidas.',
+        'Vuelve a la ventana B: en “Lo que está pasando ahora” aparecen, uno por uno, los reintentos, el circuito abierto y los reintentos agotados.',
+        'Lee los contadores: reintentos fallidos y circuitos abiertos (sube a 1).',
+        'Señala en el diagrama el componente marcado “FALLA SIMULADA” y la línea roja.',
+        'Señala los avisos que entran por la esquina inferior izquierda.',
       ],
       'decir': [
-        'Aquí está la línea roja. El orquestador intenta de nuevo, esperando cada vez un poco más: dos, cuatro y ocho segundos. Si sigue fallando, deja de insistir por un rato para no saturar a quien ya está caído; ese es el contador de circuitos abiertos.',
+        'Aquí lo vemos en vivo. El orquestador intenta de nuevo, esperando cada vez un poco más: dos, cuatro y ocho segundos. Como sigue fallando, abre el circuito: deja de insistir por un rato para no saturar a quien ya está caído. Y el proceso queda en espera, no se pierde.',
         'Hay una diferencia que cuidamos: si un servicio responde “tus datos están mal”, reintentar no tiene sentido. Pero si no responde a tiempo, no sabemos si lo hizo o no; en ese caso sí se reintenta, y con la misma marca, para que repetir nunca duplique nada.',
       ],
-      'nota': 'Espera unos 20 segundos después del envío antes del siguiente paso: los tres reintentos tardan ~15 s y recién ahí los procesos quedan “en espera de datos”.',
+      'nota': 'Espera unos 20 segundos después del envío antes del siguiente paso: los reintentos tardan ~15 s y recién ahí los procesos quedan “en espera de datos”.',
     }, {
       'img': '14_falla_recupera',
       'hacer': [
-        'Desmarca la falla y pulsa <b>Reintentar ahora</b>.',
-        'Lee el aviso: “N proceso(s) reintentándose”.',
-        'Muestra que el diagrama vuelve a azul y naranja.',
+        'Desmarca la falla: la tarjeta pasa a verde (“Falla desactivada”). Pulsa <b>Reintentar ahora</b>.',
+        'Señala el botón que acabas de usar.',
+        'Lee el aviso verde: “N proceso(s) reanudados”.',
       ],
       'decir': [
         'Cuando el servicio vuelve, los procesos retoman desde donde se quedaron. Ningún dato se perdió y ningún estudiante quedó sin evaluar. Normalmente esto ocurre solo con un temporizador; el botón es para no hacerles esperar en la demostración.',
       ],
+      'nota': 'Si el profesor pide otra falla: “Mensajería (BUS) caída” y luego registrar una atención como tutor. La tarjeta mostrará que el evento queda guardado en la outbox y sale solo al desmarcarla.',
     }],
   },
   {

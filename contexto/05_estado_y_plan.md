@@ -38,6 +38,7 @@ _Última actualización: martes 08/12/2026, correcciones del portal y guion de d
 | Vie 04/12 – Sáb 05/12 | ~~Render~~ (descartado el 07/12); evidencias (`documentacion/04_Evidencias/`) y BPMN AS-IS | Atrasado: pasa al lun 07/12 – mar 08/12 |
 | Lun 07/12 | ✅ Túnel como forma oficial de encender, documentado. Falta: commit y push de esos cambios | Oscar |
 | Mar 08/12 | ✅ Guion de demostración en PDF con capturas, versión de estudio con letra grande (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`); `documentacion/` ordenada en secciones 01–06 con índice (decisión 46); corregidos el cierre por orientación y el error de “Mi sección” con servicios caídos (15/15). Falta: commit y push | Oscar |
+| Mar 08/12 (noche) | ✅ Fallas simuladas visibles en el Centro de control (tarjeta EN VIVO, avisos animados, componente marcado) y guion actualizado (decisión 47). Falta: regenerar el manual, commit y push | Oscar |
 | Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
 | Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
 | Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |

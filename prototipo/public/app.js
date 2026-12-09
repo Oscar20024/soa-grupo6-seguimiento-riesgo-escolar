@@ -961,47 +961,130 @@ const FALLAS = [
   ['srv06', 'caido', 'Notificaciones caídas', 'E-04'],
   ['srv06', 'correoCaido', 'Correo caído', 'E-04'],
 ];
+// Qué simula cada falla, qué hace el sistema y cómo se recupera (se muestra en la tarjeta de falla activa)
+const FALLA_INFO = {
+  'srv02.consultaIndicadoresCaida': {
+    accion: 'Como docente, envíe los datos de una sección.',
+    simula: 'El servicio académico no entrega las faltas y notas de los estudiantes.',
+    respuesta: 'El orquestador reintenta 3 veces esperando cada vez más (2, 4 y 8 s). Si sigue sin respuesta, abre el circuito para no saturarlo y deja el proceso “en espera de datos”. El docente no ve un error: sus datos quedan registrados.',
+    recuperar: 'Desmarque la falla y pulse “Reintentar ahora”: los procesos siguen desde donde se quedaron.',
+    despues: 'Ahora pulse “Reintentar ahora”: los procesos en espera siguen desde donde se quedaron.' },
+  'srv04.respuestaPerdida': {
+    accion: 'Como docente, envíe datos que abran un caso nuevo.',
+    simula: 'El servicio de casos crea el caso, pero su respuesta llega tarde (resultado desconocido).',
+    respuesta: 'El orquestador no sabe si el caso se creó: reintenta con la misma clave de idempotencia y el servicio devuelve el mismo caso. No se duplica.',
+    recuperar: 'Afecta a una sola solicitud y se desactiva sola.',
+    despues: 'Busque el caso en Trazabilidad: se reintentó con la misma clave y no se duplicó.' },
+  'srv04.caido': {
+    accion: 'Envíe datos como docente o entre como tutor.',
+    simula: 'El servicio de casos no responde.',
+    respuesta: 'Los procesos no pueden abrir casos: reintentos, circuito abierto y espera. Las pantallas muestran un aviso en vez de fallar.',
+    recuperar: 'Desmarque la falla y pulse “Reintentar ahora”.',
+    despues: 'Ahora pulse “Reintentar ahora” para reanudar los procesos que quedaron en espera.' },
+  'bus.caido': {
+    accion: 'Registre una atención como tutor o envíe datos como docente.',
+    simula: 'La mensajería (BUS) no recibe ni entrega eventos.',
+    respuesta: 'Cada servicio guarda sus eventos en su propia bandeja de salida (outbox) y los publica cuando el BUS vuelve. No se pierde ningún aviso.',
+    recuperar: 'Desmarque la falla: los eventos pendientes salen solos.',
+    despues: 'Los eventos guardados en las outbox ya se están enviando; no hace falta hacer nada.' },
+  'srv06.caido': {
+    accion: 'Haga una acción que genere avisos (enviar datos, registrar atención).',
+    simula: 'El servicio de notificaciones no recibe los eventos.',
+    respuesta: 'El BUS reintenta la entrega varias veces; si se agotan, el mensaje pasa a la cola de fallidos (DLQ) para recuperarlo después.',
+    recuperar: 'Desmarque la falla y pulse “Reenviar DLQ” si hay mensajes fallidos.',
+    despues: 'El BUS vuelve a entregar solo; si hay mensajes en la DLQ, pulse “Reenviar DLQ”.' },
+  'srv06.correoCaido': {
+    accion: 'Haga una acción que genere avisos.',
+    simula: 'El servidor de correo no acepta mensajes.',
+    respuesta: 'El aviso sigue llegando a la bandeja del portal; el correo se reintenta y, si se agotan los intentos, se registra como no entregado.',
+    recuperar: 'Desmarque la falla: los correos pendientes se reintentan solos.',
+    despues: 'Los correos pendientes se reintentan solos.' },
+};
+
+// Traduce un registro técnico a un aviso legible (o null si no es parte de una falla o recuperación)
+function avisoDeLog(l) {
+  const n = (id) => (NODOS[idDe(id)] ? NODOS[idDe(id)].t : id || '');
+  const m = l.mensaje || '';
+  if (m === 'Fallo transitorio, se reintentará') return { tipo: 'error', titulo: `Reintento ${l.intento}: ${n(l.servicio)} no obtuvo respuesta de ${n(l.destino)}`, detalle: `${l.motivo || ''}. Vuelve a intentar en ${Math.round((l.esperaMs || 0) / 1000)} s.` };
+  if (m === 'Fallo transitorio, reintentos agotados') return { tipo: 'error', titulo: `Reintentos agotados con ${n(l.destino)}`, detalle: 'El proceso queda en espera y se retomará solo cuando el servicio vuelva.' };
+  if (m === 'Interruptor de circuito ABIERTO') return { tipo: 'error', titulo: `Circuito abierto: ${n(l.servicio)} deja de llamar a ${n(l.destino)}`, detalle: 'Se pausa por un minuto para no saturar a un servicio que ya está caído.' };
+  if (/^BUS no disponible/.test(m)) return { tipo: 'espera', titulo: `Mensajería caída: ${n(l.servicio)} guarda el evento`, detalle: `“${l.evento || 'evento'}” queda en su bandeja de salida (outbox) y se enviará cuando el BUS vuelva.` };
+  if (m === 'Entrega fallida; se reintentará') return { tipo: 'error', titulo: `El BUS no pudo entregar un evento a ${n(l.consumidor)}`, detalle: `“${l.evento || ''}”: se reintentará más tarde.` };
+  if (/cola de fallidos/.test(m)) return { tipo: 'error', titulo: `Evento enviado a la cola de fallidos (DLQ)`, detalle: `Destino: ${n(l.consumidor)}. Se puede recuperar con “Reenviar DLQ”.` };
+  if (m === 'Fallo al enviar correo; se reintentará') return { tipo: 'espera', titulo: 'Correo no enviado; se reintentará', detalle: 'El aviso ya está en la bandeja del portal.' };
+  if (/^Correo no entregado/.test(m)) return { tipo: 'error', titulo: 'Correo no entregado tras agotar los intentos', detalle: 'El aviso sigue en la bandeja del portal.' };
+  if (/^Falla simulada: respuesta demorada/.test(m)) return { tipo: 'error', titulo: 'Caso creado, pero la respuesta no llega a tiempo', detalle: 'Resultado desconocido: el orquestador reintentará con la misma clave para no duplicarlo.' };
+  if (/^Reintento forzado/.test(m)) return { tipo: 'ok', titulo: 'Reintento solicitado', detalle: 'Los procesos en espera vuelven a intentarlo ahora.' };
+  if (/^Mensajes de la DLQ reenviados/.test(m)) return { tipo: 'ok', titulo: 'Mensajes fallidos reenviados', detalle: 'El BUS vuelve a entregarlos.' };
+  return null;
+}
+
+// Avisos flotantes animados (esquina inferior derecha)
+function aviso(tipo, titulo, detalle) {
+  let caja = $('#avisos-vivo');
+  if (!caja) { caja = document.createElement('div'); caja.id = 'avisos-vivo'; caja.setAttribute('aria-live', 'polite'); document.body.append(caja); }
+  const icono = { error: '!', espera: '⏳', ok: '✓', info: 'i' }[tipo] || 'i';
+  const el = document.createElement('div');
+  el.className = `aviso-vivo ${tipo}`;
+  el.innerHTML = `<span class="ic">${icono}</span><div><b>${esc(titulo)}</b>${detalle ? `<small>${esc(detalle)}</small>` : ''}</div>`;
+  caja.prepend(el);
+  while (caja.children.length > 4) caja.lastChild.remove();
+  setTimeout(() => { el.classList.add('sale'); setTimeout(() => el.remove(), 400); }, tipo === 'error' ? 9000 : 7000);
+}
 
 async function vistaControl(_, refresco) {
   if (!refresco || !$('#arq')) {
     $('#vista').innerHTML = `<h2>Centro de control</h2>
       <p class="sub">Los componentes del sistema en tiempo real. Las líneas se iluminan cuando dos componentes intercambian una solicitud (azul) o un evento (naranja); en rojo, las fallas. Haga una acción con otro perfil (selector <b>Ver como</b> u otra pestaña) y observe.</p>
+      <div id="alerta-falla"></div>
       <div class="kpis" id="kpis-tec"></div>
       <div class="control">
         <div>
           <div class="panel lienzo"><svg id="arq" viewBox="0 0 1000 420" role="img" aria-label="Diagrama de componentes"></svg></div>
           <div class="panel"><h3>Últimos intercambios</h3>
+            <p class="sub">Registro resumido (logs) de los mensajes entre componentes: quién habló con quién y con qué resultado. El detalle completo está en <b>Trazabilidad</b>.</p>
             <label class="ancho" style="margin:0 0 10px">Seguir una operación (Correlation ID, opcional) <input id="cf" placeholder="c-xxxx-xxxx-xxxx"></label>
             <div id="feed" class="feed"></div></div>
         </div>
         <div>
-          <div class="panel"><h3>Simular fallas</h3><p class="sub">Active una falla, haga la acción y mire el diagrama.</p><div id="fallas"></div>
+          <div class="panel"><h3>Simular fallas</h3><p class="sub">Marque una falla y haga la acción que se indica: arriba aparecerá lo que hace el sistema, paso a paso.</p><div id="fallas"></div>
             <div class="fila" style="margin-top:12px"><button class="sec" id="reintentar">Reintentar ahora</button><button class="sec" id="dlq">Reenviar DLQ</button></div></div>
           <div class="panel"><h3>Reloj del proceso</h3><p class="sub" id="fecha-sim"></p>
             <div class="fila"><button class="sec" data-d="1">+1 día</button><button class="sec" data-d="4">+4 días</button><button class="sec" data-d="15">+15 días</button></div>
-            <p class="ref">Adelantar días dispara recordatorios de plazo (RN-10), derivaciones automáticas y revisiones quincenales (RN-09).</p></div>
+            <p class="ref">El proceso tiene plazos de días: primera atención en 3 días hábiles (riesgo alto) o 5 (medio), derivación a orientación un día después de vencer y revisión cada 15 días. Estos botones adelantan la fecha del sistema para ver esos plazos sin esperar (RN-09, RN-10).</p></div>
         </div>
       </div>`;
     const f = await api('GET', '/demo/fallas');
     $('#fallas').innerHTML = FALLAS.map(([s, k, t, e]) => `<label class="falla"><input type="checkbox" data-s="${s}" data-k="${k}" ${f.data && f.data[s] && f.data[s][k] ? 'checked' : ''}><span>${t}</span><small>${e}</small></label>`).join('');
     $$('#fallas input').forEach((c) => c.addEventListener('change', async () => {
       const r = await api('PUT', `/demo/fallas/${c.dataset.s}`, { body: { [c.dataset.k]: c.checked } });
-      toast(r.ok ? `${c.checked ? 'Falla activada' : 'Falla desactivada'}: ${c.nextElementSibling.textContent}` : errorTxt(r), !r.ok);
+      if (!r.ok) { toast(errorTxt(r), true); c.checked = !c.checked; return; }
+      const info = FALLA_INFO[`${c.dataset.s}.${c.dataset.k}`] || {};
+      const nombre = c.nextElementSibling.textContent;
+      if (c.checked) aviso('error', `Falla activada: ${nombre}`, `Ahora: ${info.accion || 'haga una acción con otro perfil'}`);
+      else { S.recuperacion = { nombre, info, t: Date.now() }; aviso('ok', `Falla desactivada: ${nombre}`, info.despues || ''); }
+      vistaControl(null, true);
     }));
     $$('[data-d]').forEach((b) => b.addEventListener('click', async () => {
       const r = await api('POST', '/orq/reloj/avanzar', { body: { dias: Number(b.dataset.d) } });
       toast(r.ok ? `Fecha del proceso: ${dia(r.data.fechaLima)}` : errorTxt(r), !r.ok);
       actualizarCabecera(); $('#fecha-sim').innerHTML = `Fecha del proceso: <b>${esc(dia(r.data.fechaLima))}</b>`;
     }));
-    $('#reintentar').addEventListener('click', async () => { const r = await api('POST', '/orq/reintentar'); toast(r.ok ? `${r.data.instancias} proceso(s) reintentándose` : errorTxt(r), !r.ok); });
-    $('#dlq').addEventListener('click', async () => { const r = await api('POST', '/bus/dlq/reintentar'); toast(r.ok ? `${r.data.reencolados} mensaje(s) reenviados` : errorTxt(r), !r.ok); });
+    $('#reintentar').addEventListener('click', async () => { const r = await api('POST', '/orq/reintentar'); if (!r.ok) return toast(errorTxt(r), true); aviso('ok', `${r.data.instancias} proceso(s) reanudados`, r.data.instancias ? 'Siguen desde el paso donde se quedaron; ningún dato se perdió.' : 'No había procesos en espera. Si acaba de enviar datos, espere unos 20 s a que terminen los reintentos.'); });
+    $('#dlq').addEventListener('click', async () => { const r = await api('POST', '/bus/dlq/reintentar'); if (!r.ok) return toast(errorTxt(r), true); aviso('ok', `${r.data.reencolados} mensaje(s) reenviados desde la DLQ`, ''); });
+    S.avisosVistos = null; // al abrir la pantalla no se repiten avisos viejos
     $('#cf').addEventListener('change', () => vistaControl(null, true));
   }
   $('#fecha-sim').innerHTML = `Fecha del proceso: <b>${esc(dia(S.hoy))}</b>`;
   const cf = $('#cf').value.trim();
-  const [lg, reg, met, colas, circ] = await Promise.all([
+  const [lg, reg, met, colas, circ, fa] = await Promise.all([
     api('GET', cf ? `/obs/logs?correlationId=${encodeURIComponent(cf)}&limit=600` : `/obs/logs?limit=1500&ultimosMs=${VENTANA_MS}`),
-    api('GET', '/registro'), api('GET', '/obs/metricas'), api('GET', '/bus/colas'), api('GET', '/orq/circuitos')]);
+    api('GET', '/registro'), api('GET', '/obs/metricas'), api('GET', '/bus/colas'), api('GET', '/orq/circuitos'), api('GET', '/demo/fallas')]);
+  if (S.vista !== 'control') return;
+  const activas = FALLAS.filter(([sv, k]) => fa.ok && fa.data && fa.data[sv] && fa.data[sv][k]);
+  S.fallaDesde = S.fallaDesde || {};
+  for (const [sv, k] of FALLAS) { const id = `${sv}.${k}`; if (activas.some(([a, b]) => a === sv && b === k)) S.fallaDesde[id] = S.fallaDesde[id] || Date.now() - 3000; else delete S.fallaDesde[id]; }
+  $$('#fallas input').forEach((c) => { const on = activas.some(([sv, k]) => sv === c.dataset.s && k === c.dataset.k); c.checked = on; c.closest('.falla').classList.toggle('activa', on); });
 
   // Indicadores técnicos (Tabla 26 del APF3)
   const sv = Object.values((met.data || {}).servicios || {});
@@ -1051,9 +1134,41 @@ async function vistaControl(_, refresco) {
     return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="arista ${e.tipo} ${e.falla ? 'falla' : ''} ${e.edad < 8000 ? 'viva' : ''}" style="stroke-width:${Math.min(2 + Math.log2(1 + e.n) * 1.5, 8)};opacity:${op.toFixed(2)}"/>`;
   };
   $('#arq').innerHTML = base + Object.values(aristas).map(linea).join('')
-    + Object.entries(NODOS).map(([id, n]) => `<g class="nodo ${caidos.has(id) ? 'caido' : ''} ${['orq', 'bus', 'gateway', 'portal'].includes(id) ? 'infra' : ''}"><rect x="${n.x - 56}" y="${n.y - 20}" width="112" height="40" rx="6"/><text x="${n.x}" y="${n.y + (n.t.includes(' ') ? -2 : 5)}">${esc(n.t.split(' ')[0])}${n.t.includes(' ') ? `<tspan x="${n.x}" dy="14" class="sub-nodo">${esc(n.t.split(' ').slice(1).join(' '))}</tspan>` : ''}</text></g>`).join('');
+    + Object.entries(NODOS).map(([id, n]) => `<g class="nodo ${caidos.has(id) ? 'caido' : ''} ${activas.some(([sv]) => sv === id) ? 'con-falla' : ''} ${['orq', 'bus', 'gateway', 'portal'].includes(id) ? 'infra' : ''}">${activas.some(([sv]) => sv === id) ? `<rect class="halo" x="${n.x - 64}" y="${n.y - 28}" width="128" height="56" rx="10"/><text class="etq-falla" x="${n.x}" y="${n.y + (n.y > 300 ? 42 : -34)}">FALLA SIMULADA</text>` : ''}<rect x="${n.x - 56}" y="${n.y - 20}" width="112" height="40" rx="6"/><text x="${n.x}" y="${n.y + (n.t.includes(' ') ? -2 : 5)}">${esc(n.t.split(' ')[0])}${n.t.includes(' ') ? `<tspan x="${n.x}" dy="14" class="sub-nodo">${esc(n.t.split(' ').slice(1).join(' '))}</tspan>` : ''}</text></g>`).join('');
   $('#feed').innerHTML = feed.slice(-12).reverse().map((f) => `<div class="intercambio ${f.tipo} ${f.falla ? 'falla' : ''}"><b>${esc(NODOS[f.a].t.split(' ')[0])} → ${esc(NODOS[f.b].t.split(' ')[0])}</b> ${esc(f.txt)}<small>${esc(hora(f.ts))}</small></div>`).join('')
     || '<p class="sub">Sin actividad en el último minuto. Cargue datos como docente o registre una atención como tutor.</p>';
+
+  // Avisos en vivo: cada reintento, circuito, outbox, DLQ o recuperación aparece una sola vez
+  const eventos = comoLista(lg).map((l) => ({ l, a: avisoDeLog(l) })).filter((x) => x.a).sort((x, y) => x.l.ts.localeCompare(y.l.ts));
+  const clave = (x) => `${x.l.ts}|${x.l.servicio}|${x.l.mensaje}|${x.l.destino || x.l.consumidor || ''}|${x.l.intento || ''}`;
+  if (!S.avisosVistos) S.avisosVistos = new Set(eventos.map(clave));
+  else for (const x of eventos) if (!S.avisosVistos.has(clave(x))) { S.avisosVistos.add(clave(x)); aviso(x.a.tipo, x.a.titulo, x.a.detalle); }
+
+  // Tarjeta grande de falla activa (o de recuperación reciente)
+  const desde = activas.length ? Math.min(...Object.values(S.fallaDesde)) : (S.recuperacion ? S.recuperacion.t - 5000 : Date.now() - 45000);
+  const recientes = eventos.filter((x) => Date.parse(x.l.ts) >= desde && Date.now() - Date.parse(x.l.ts) < 60000).slice(-5).reverse();
+  const reintentos = eventos.filter((x) => /^Fallo transitorio/.test(x.l.mensaje)).length;
+  const fichas = `<div class="fichas"><span><b>${reintentos}</b> reintentos fallidos (último minuto)</span><span><b>${abiertos}</b> circuitos abiertos</span><span><b>${colas.ok ? pend : '—'}</b> mensajes en cola</span><span><b>${colas.ok ? dlq : '—'}</b> en la DLQ</span></div>`;
+  const vivo = recientes.length ? `<ol class="vivo-lista">${recientes.map((x) => `<li class="${x.a.tipo}"><b>${esc(x.a.titulo)}</b> <small>${esc(hora(x.l.ts))}</small></li>`).join('')}</ol>` : '<p class="sub">Todavía no hay reacciones del sistema: haga la acción indicada.</p>';
+  let html = '';
+  if (activas.length) {
+    html = activas.map(([sv, k, t, e]) => { const i = FALLA_INFO[`${sv}.${k}`] || {}; return `<section class="alerta-falla">
+      <header><span class="pulso"></span><b>Falla simulada activa: ${esc(t)}</b><span class="cod">${esc(e)} · ${esc(NODOS[sv] ? NODOS[sv].t : sv)}</span><span class="en-vivo">EN VIVO</span></header>
+      <div class="pasos3"><div><h4>Qué simula</h4><p>${esc(i.simula || '')}</p><p class="haga"><b>Ahora:</b> ${esc(i.accion || '')}</p></div>
+        <div><h4>Respuesta prevista del sistema</h4><p>${esc(i.respuesta || '')}</p></div>
+        <div><h4>Para recuperarlo</h4><p>${esc(i.recuperar || '')}</p></div></div>
+      ${fichas}<h4>Lo que está pasando ahora</h4>${vivo}</section>`; }).join('');
+  } else if (S.recuperacion && Date.now() - S.recuperacion.t < 60000) {
+    html = `<section class="alerta-falla recuperada"><header><span class="pulso"></span><b>Falla desactivada: ${esc(S.recuperacion.nombre)}</b><span class="en-vivo">RECUPERACIÓN</span></header>
+      <p>${esc(S.recuperacion.info.despues || '')}</p>${fichas}${recientes.length ? `<h4>Últimas reacciones</h4>${vivo}` : ''}</section>`;
+  }
+  const caja = $('#alerta-falla');
+  const firma = html.replace(/<small>[^<]*<\/small>/g, '');
+  if (caja.dataset.firma !== firma) {
+    const primera = !caja.dataset.firma;
+    caja.innerHTML = html; caja.dataset.firma = firma;
+    if (primera && html) caja.querySelectorAll('.alerta-falla').forEach((x) => x.classList.add('entra'));
+  }
 }
 
 // ---------------- Administración: trazabilidad ----------------

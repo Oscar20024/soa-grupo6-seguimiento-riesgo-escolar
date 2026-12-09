@@ -201,3 +201,17 @@ Pedido del equipo: “que otra IA u otra persona que vea por primera vez la carp
 - **Rutas actualizadas:** el generador del manual deja el PDF en `documentacion/05_Guia_de_Ejecucion/`; referencias corregidas en `README.md`, `prototipo/README.md`, `contexto/00`, `04` (punto 33 y decisión 46), `05`, `10`, `contexto/manual/README.md` y el mapa de `DOCUMENTACION_COMPLETA.md` (+ PDF regenerado). Las evidencias van en `documentacion/04_Evidencias/`.
 - **Regla nueva en `CLAUDE.md` / `AGENTS.md`:** todo PDF va a su sección de `documentacion/`, se agrega al índice y se registra en la bitácora y en la documentación completa.
 - **Duplicados por borrar** (no se pueden borrar desde la IA; lo hace el equipo con `git rm`): `documentacion/Manual_SOA_P01_Grupo6.pdf`, `documentacion/Guia_entender_el_sistema_P01.pdf`, `documentacion/Guion_exposicion_web_P01.pdf`, `contexto/Guia_entender_el_sistema_P01.pdf`, `contexto/Guion_exposicion_web_P01.pdf`, `contexto/Guion_demostracion_P01.pdf` y `contexto/manual/Manual_SOA_P01_Grupo6.pdf`.
+
+## 2026-12-08 · Sesión 11 — Fallas simuladas visibles en el Centro de control
+
+- **Pedido de Oscar:** al simular una falla casi no se veía nada en la página; quería que se notara (tarjeta o notificación con animación). También preguntó qué es el reloj del proceso y si “Últimos intercambios” son logs. Se decidió **mantener** “Simular fallas”: la pauta exige demostrar un fallo (evidencia “Fallo o indisponibilidad”, criterio 6, 2 puntos).
+- **Portal (`public/app.js`, `public/styles.css`), solo la vista de Administración → Centro de control:**
+  - **Tarjeta “Falla simulada activa”** arriba de todo, con borde rojo que late y etiqueta EN VIVO: qué simula, respuesta prevista del sistema, cómo recuperarlo, qué acción hacer ahora, contadores (reintentos fallidos, circuitos abiertos, mensajes en cola, DLQ) y **“Lo que está pasando ahora”** con las últimas reacciones reales del sistema (desde que se activó la falla). Al desactivarla pasa a verde (“Falla desactivada”, RECUPERACIÓN) e indica el siguiente paso.
+  - **Avisos animados** (esquina inferior izquierda, para no tapar los botones) por cada reintento, circuito abierto, reintentos agotados, evento guardado en outbox, entrega fallida, DLQ, correo no enviado, reintento manual y procesos reanudados. Se arman a partir de los registros de OBS (`avisoDeLog`), sin cambios en los servicios.
+  - En el diagrama, el componente con falla tiene un **halo rojo pulsante** y la etiqueta “FALLA SIMULADA”; la opción marcada queda resaltada.
+  - Textos de ayuda: “Últimos intercambios” se explica como registro resumido (logs) con el detalle en Trazabilidad; el reloj explica los plazos (3/5 días hábiles, derivación al día siguiente, revisión cada 15 días) y que los botones adelantan la fecha.
+  - Corregido de paso: las entradas en rojo de “Últimos intercambios” tomaban el diseño de las casillas de falla y se veían desarmadas.
+  - Respeta `prefers-reduced-motion` y no se imprime.
+- **Verificación:** E-01 (reintentos 2-4-8 s, circuito abierto, espera, “8 procesos reanudados”) y E-07 (outbox, 10/11 componentes, recuperación) probados con Playwright; `npm test` **15/15**.
+- **Guion de demostración:** escena 7 reescrita para la tarjeta y los avisos, capturas nuevas (todas las del recorrido) y PDF regenerado (31 páginas) en `documentacion/06_Apoyo_del_equipo/`.
+- **Pendiente:** el manual (`documentacion/05_Guia_de_Ejecucion/`) todavía muestra el Centro de control anterior; regenerarlo si da tiempo. Commit y push.

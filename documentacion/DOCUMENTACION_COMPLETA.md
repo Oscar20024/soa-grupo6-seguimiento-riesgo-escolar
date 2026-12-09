@@ -375,6 +375,8 @@ Sobre común de todos los eventos: `eventoId`, `tipo`, `version`, `ocurridoEn`, 
 | E-07 | BUS caído | Error al publicar | Los eventos esperan en la outbox de cada servicio | *Mensajería caída* + cargar datos; desactivar | 3d |
 | E-08 | Reinicio del ORQ | — | Diseño: retomar desde el último paso | **No demostrable aún** (las bases se recrean al arrancar) | — |
 
+Al marcar una falla en el Centro de control aparece la tarjeta **“Falla simulada activa”** (qué simula, respuesta prevista, cómo recuperarlo y las reacciones del sistema en vivo), avisos animados por cada reintento, circuito abierto, evento guardado en outbox, DLQ o recuperación, y el componente afectado se marca en el diagrama.
+
 ---
 
 ## 12. Seguridad, auditoría y monitoreo
@@ -556,6 +558,7 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | Op | 07/12 | Se expone solo por túnel (decisión 45, sin Render); procedimiento oficial de encendido y problema del 502 documentados; script del túnel con `127.0.0.1` |
 | Fix | 08/12 | Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba `(r.data \|\| []).sort is not a function` con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`) |
 | Doc | 08/12 | `documentacion/` ordenada en secciones 01–06 con índice (decisión 46): todos los PDF del proyecto en un solo lugar, sin duplicados en `contexto/`. Guion de demostración rehecho para estudiar (A4 vertical, letra grande, 31 páginas) en `06_Apoyo_del_equipo/` con su fuente |
+| Portal | 08/12 | Centro de control: las fallas simuladas se ven explícitamente (tarjeta “Falla simulada activa” con qué simula, respuesta prevista, recuperación y reacciones en vivo; avisos animados por reintento, circuito, outbox, DLQ y recuperación; componente marcado en el diagrama). Ayuda en el reloj del proceso y en “Últimos intercambios” (registro resumido de logs). Decisión 47 |
 
 Historia detallada: `contexto/06_bitacora.md`.
 

@@ -66,8 +66,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await foto(act, '10_tutor_atendido', [{ sel: '.estado-caso', pad: 4 }, { sel: '.ruta', pad: 4 }, { sel: '.panel', texto: 'Atenciones registradas', pad: 4 }]);
 
   // 11 · Falla: fuente académica caída
-  await adm.click('#fallas input[data-k="consultaIndicadoresCaida"]'); await espera(1500);
-  await foto(adm, '11_falla_activar', [{ sel: '#fallas label', texto: 'Fuente académica', pad: 4 }]);
+  await adm.click('#fallas input[data-k="consultaIndicadoresCaida"]'); await espera(2500);
+  await adm.evaluate(() => window.scrollTo(0, 0));
+  await foto(adm, '11_falla_activar', [{ sel: '.alerta-falla header', pad: 4 }, { sel: '.alerta-falla .pasos3', pad: 4 }, { sel: '.alerta-falla .haga', pad: 3 }, { sel: '#fallas label.activa', pad: 4 }], { fullPage: true });
   await login(act, 'docente01');
   await act.selectOption('#sec', '3C'); await espera(900);
   await act.click('#ejemplo'); await espera(500);
@@ -78,10 +79,12 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await espera(20000);
   await act.evaluate(() => document.querySelector('#resultado').scrollIntoView({ block: 'center' })); await espera(300);
   await foto(act, '12_falla_docente', [{ sel: '#resultado .resultado', pad: 4 }]);
-  await foto(adm, '13_falla_control', [{ sel: '.lienzo', pad: 4 }, { sel: '#kpis-tec', pad: 4 }, { sel: '#feed', pad: 4 }], { fullPage: true });
+  await adm.evaluate(() => window.scrollTo(0, 0));
+  await foto(adm, '13_falla_control', [{ sel: '.alerta-falla .vivo-lista', pad: 4 }, { sel: '.alerta-falla .fichas', pad: 4 }, { sel: '#arq .con-falla', pad: 6 }, { sel: '#avisos-vivo', pad: 4 }], { fullPage: true });
   await adm.click('#fallas input[data-k="consultaIndicadoresCaida"]'); await espera(800);
-  await adm.click('#reintentar'); await espera(1200);
-  await foto(adm, '14_falla_recupera', [{ sel: '#reintentar', pad: 4 }, { sel: '#toast', pad: 4 }, { sel: '.lienzo', pad: 4 }], { fullPage: true });
+  await adm.click('#reintentar'); await espera(1800);
+  await adm.evaluate(() => window.scrollTo(0, 0));
+  await foto(adm, '14_falla_recupera', [{ sel: '.alerta-falla.recuperada', pad: 4 }, { sel: '#reintentar', pad: 4 }, { sel: '#avisos-vivo', pad: 4 }], { fullPage: true });
   await espera(4000);
   await act.evaluate(() => document.querySelector('#resultado').scrollIntoView({ block: 'center' })); await espera(300);
   await foto(act, '14b_falla_docente_completo', [{ sel: '#resultado .resultado', pad: 4 }]);

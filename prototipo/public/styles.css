@@ -409,3 +409,55 @@ nav .roles button[aria-pressed="true"] { background: var(--azul); border-color: 
 nav .roles button:hover:not([aria-pressed="true"]) { background: var(--cielo); }
 @media (max-width: 860px) { nav .roles { width: 100%; padding: 8px 16px; margin: 0; } }
 
+
+/* ---------- Falla simulada visible (08/12) ---------- */
+.alerta-falla { border: 2px solid var(--alto); background: linear-gradient(180deg, #fff6f5, #fff); border-radius: var(--r-panel); padding: 14px 18px 16px; margin: 0 0 16px; box-shadow: 0 4px 18px rgba(179, 38, 30, .16); }
+.alerta-falla header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--titulo); font-size: 20px; color: var(--alto); }
+.alerta-falla header .cod { font-family: var(--texto); font-size: 13px; color: var(--gris); }
+.alerta-falla header .en-vivo { margin-left: auto; font: 700 11px/1 var(--texto); letter-spacing: .08em; color: #fff; background: var(--alto); padding: 5px 8px; border-radius: 4px; }
+.alerta-falla .pulso { width: 12px; height: 12px; border-radius: 50%; background: var(--alto); flex: none; }
+.alerta-falla h4 { margin: 12px 0 4px; font-family: var(--titulo); font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--azul); }
+.alerta-falla p { margin: 0 0 6px; font-size: 14.5px; }
+.alerta-falla .haga { background: var(--medio-f); border-left: 3px solid var(--medio); padding: 6px 9px; border-radius: 0 6px 6px 0; }
+.alerta-falla .pasos3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.alerta-falla .fichas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.alerta-falla .fichas span { background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 4px 11px; font-size: 13px; }
+.alerta-falla .fichas b { color: var(--alto); font-size: 15px; }
+.vivo-lista { list-style: none; margin: 0; padding: 0; }
+.vivo-lista li { padding: 6px 10px; margin-bottom: 5px; border-left: 4px solid var(--alto); background: #fff; border-radius: 0 6px 6px 0; font-size: 14px; }
+.vivo-lista li.espera { border-left-color: var(--medio); } .vivo-lista li.ok { border-left-color: var(--ok); }
+.vivo-lista li small { color: var(--gris); margin-left: 6px; }
+.alerta-falla.recuperada { border-color: var(--ok); background: linear-gradient(180deg, var(--ok-f), #fff); box-shadow: 0 4px 18px rgba(31, 122, 77, .14); }
+.alerta-falla.recuperada header { color: var(--ok); } .alerta-falla.recuperada .pulso, .alerta-falla.recuperada .en-vivo { background: var(--ok); }
+.falla.activa { background: var(--alto-f); border-radius: 6px; padding-left: 6px; padding-right: 6px; color: var(--alto); font-weight: 600; }
+#arq .nodo .halo { fill: none; stroke: var(--alto); stroke-width: 3; }
+#arq .nodo.con-falla rect:not(.halo) { fill: var(--alto-f); stroke: var(--alto); stroke-width: 2.5; }
+#arq .etq-falla { font: 700 11px var(--texto); fill: var(--alto); text-anchor: middle; letter-spacing: .06em; }
+#avisos-vivo { position: fixed; left: 20px; bottom: 20px; z-index: 50; display: flex; flex-direction: column; gap: 8px; width: min(400px, calc(100vw - 40px)); pointer-events: none; }
+.aviso-vivo { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--linea); border-left: 6px solid var(--alto); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(20, 50, 92, .2); font-size: 14px; }
+.aviso-vivo .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--alto); color: #fff; font: 700 14px/24px var(--texto); text-align: center; }
+.aviso-vivo b { display: block; } .aviso-vivo small { display: block; color: var(--gris); margin-top: 2px; }
+.aviso-vivo.espera { border-left-color: var(--medio); } .aviso-vivo.espera .ic { background: var(--medio); }
+.aviso-vivo.ok { border-left-color: var(--ok); } .aviso-vivo.ok .ic { background: var(--ok); }
+.aviso-vivo.info { border-left-color: var(--azul); } .aviso-vivo.info .ic { background: var(--azul); }
+.aviso-vivo.sale { opacity: 0; transform: translateX(-30px); transition: opacity .35s, transform .35s; }
+@media (max-width: 900px) { .alerta-falla .pasos3 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  .alerta-falla.entra { animation: falla-entra .45s ease-out; }
+  .alerta-falla:not(.recuperada) { animation: falla-late 1.6s ease-in-out infinite; }
+  .alerta-falla.entra:not(.recuperada) { animation: falla-entra .45s ease-out, falla-late 1.6s ease-in-out .45s infinite; }
+  .alerta-falla .pulso { animation: pulso 1.2s ease-out infinite; }
+  #arq .nodo .halo { animation: halo 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .aviso-vivo { animation: aviso-entra .35s cubic-bezier(.2, .9, .3, 1.2); }
+  .falla.activa { animation: falla-late-suave 1.6s ease-in-out infinite; }
+}
+@keyframes falla-entra { from { opacity: 0; transform: translateY(-14px) scale(.98); } }
+@keyframes falla-late { 0%, 100% { box-shadow: 0 4px 18px rgba(179, 38, 30, .16); } 50% { box-shadow: 0 0 0 6px rgba(179, 38, 30, .14), 0 4px 22px rgba(179, 38, 30, .28); } }
+@keyframes falla-late-suave { 0%, 100% { background: var(--alto-f); } 50% { background: #f8d7d4; } }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, .55); } 100% { box-shadow: 0 0 0 10px rgba(179, 38, 30, 0); } }
+@keyframes halo { 0%, 100% { opacity: .25; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes aviso-entra { from { opacity: 0; transform: translateX(-40px); } }
+@media print { #avisos-vivo, #alerta-falla { display: none !important; } }
+
+/* Las entradas en rojo de “Últimos intercambios” no deben tomar el diseño de las casillas de falla */
+.intercambio.falla { display: block; padding: 7px 0 7px 10px; border-bottom: 0; font-size: 13px; font-weight: 400; color: var(--tinta); }
