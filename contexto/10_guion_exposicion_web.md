@@ -1,6 +1,6 @@
 # 10 · Cómo exponer la página web (guion de demostración)
 
-> Versión para imprimir, con el texto sugerido de cada escena: `Guion_exposicion_web_P01.pdf` (en la carpeta principal y en `contexto/`). En la escena de plazos, adelantar el reloj hasta pasar la fecha del plazo (+4 días y luego +1; con fin de semana de por medio hacen falta 6).
+> **Para estudiar y exponer, usar `documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`** (08/12: 11 escenas con capturas del portal, qué pulsar y qué decir, letra grande). La versión anterior para imprimir, `Guion_exposicion_web_P01.pdf`, está en la misma carpeta. En la escena de plazos, adelantar el reloj hasta pasar la fecha del plazo (+4 días y luego +1; con fin de semana de por medio hacen falta 6).
 
 Para la sustentación del Proyecto Final (criterios 5 “Implementación y demostración” y 8 “Sustentación y defensa”, más la evidencia en vivo de los criterios 4, 6 y 7).
 

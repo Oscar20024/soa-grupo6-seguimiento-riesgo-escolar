@@ -9,6 +9,7 @@ Carpeta de contexto del **Proyecto Final de Arquitectura Orientada al Servicio (
 | Archivo | Contenido | Cuándo actualizar |
 |---|---|---|
 | **`../documentacion/DOCUMENTACION_COMPLETA.md`** (y `.pdf`) | **Todo el proyecto en un documento**: mapa de la carpeta, alcance, requerimientos RF/RNF, reglas, roles, componentes y conexiones, flujo, estados, contratos, errores E-01..E-08, seguridad, portal, pruebas, operación, implementado/simulado/futuro, limitaciones, estado y glosario | Si cambia el sistema (regenerar el PDF) |
+| **`../documentacion/README.md`** | **Índice de todos los PDF del proyecto**, ordenados en secciones 01–06 (informe, presentación, código, evidencias, guía de ejecución y apoyo del equipo). Todo PDF nuevo va ahí, nunca en `contexto/` | Al crear o mover un PDF |
 | `../CLAUDE.md` / `../AGENTS.md` | Instrucciones para asistentes de IA (orden de lectura y reglas del equipo) | Si cambian las reglas |
 | `../prototipo/contratos/` | `openapi.yaml` (43 rutas) y `asyncapi.yaml` (11 eventos), extraídos del código | Si cambia una ruta o un evento |
 | `01_proyecto.md` | Organización, problema, objetivos, actores, equipo, fechas | Si cambia el alcance o hay observaciones del docente |
@@ -21,7 +22,7 @@ Carpeta de contexto del **Proyecto Final de Arquitectura Orientada al Servicio (
 | `09_auditoria_web_2026-12-02.md` | Auditoría del portal (requisitos, funciones, diseño, eficiencia, seguridad) y cambios v0.4 | Si se repite la auditoría |
 | `10_guion_exposicion_web.md` | **Cómo exponer la web**: preparación, guion de 9 pasos con tiempos, qué decir, real vs. simulado, plan B y preguntas | Si cambia el portal o el reparto |
 | `08_ejecucion_por_tunel.md` | **Cómo encender el prototipo para la demo** (forma oficial: túnel, dos terminales o `npm run tunel`), lista de control, pautas y problemas vistos (502, etc.) | Si cambia el procedimiento |
-| `manual/` | Manual de usuario y técnico (PDF, 39 páginas, portal v0.4) con capturas anotadas, y su fuente (HTML, capturas y scripts) | Si cambia el portal |
+| `manual/` | Fuente del manual de usuario y técnico (HTML, capturas y scripts). El PDF está en `../documentacion/05_Guia_de_Ejecucion/` | Si cambia el portal |
 | `fuentes/` | Texto extraído del APF3 y de las indicaciones del Proyecto Final; en `fuentes/originales/` el APF3 (.docx), la pauta (.pdf) y las capturas de las indicaciones de la plataforma | No se modifica |
 | `agentes/` | Prompts de agentes auditores reutilizables (rúbrica, coherencia, código/seguridad) | Si se ajusta el criterio de auditoría |
 

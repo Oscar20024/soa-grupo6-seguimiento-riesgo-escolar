@@ -56,11 +56,17 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 ├─ README.md                    Portada del repositorio: qué es, cómo ejecutarlo, estado
 ├─ CLAUDE.md / AGENTS.md        Instrucciones para asistentes de IA que trabajen en la carpeta
 ├─ render.yaml                  Blueprint de Render (solo referencia: se expone por túnel)
-├─ documentacion/               ← DOCUMENTOS PARA LEER Y ENTREGAR
-│  ├─ DOCUMENTACION_COMPLETA.md / .pdf   Este documento
-│  ├─ Manual_SOA_P01_Grupo6.pdf          Manual de usuario y técnico con capturas anotadas
-│  ├─ Guia_entender_el_sistema_P01.pdf   Guía no técnica (propósito, personas, recorrido, reglas)
-│  └─ Guion_exposicion_web_P01.pdf       Guion visual para exponer la web
+├─ documentacion/               ← TODOS LOS PDF DEL PROYECTO, ORDENADOS (índice: documentacion/README.md)
+│  ├─ README.md                          Índice y regla: todo PDF nuevo va a su sección
+│  ├─ DOCUMENTACION_COMPLETA.md / .pdf   Este documento (fuente para el PDF en fuente/)
+│  ├─ 01_Informe_Final/                  Informe final (pendiente)
+│  ├─ 02_Presentacion/                   Presentación de la sustentación (pendiente)
+│  ├─ 03_Prototipo_y_Codigo/             Cómo se entrega el código (vive en prototipo/)
+│  ├─ 04_Evidencias/                     Evidencias: éxito, validación, fallo, trazabilidad (pendiente)
+│  ├─ 05_Guia_de_Ejecucion/              Manual_SOA_P01_Grupo6.pdf (usuario y técnico)
+│  └─ 06_Apoyo_del_equipo/               No se entrega: Guion_demostracion_P01.pdf (estudio, letra grande),
+│                                        Guion_exposicion_web_P01.pdf, Guia_entender_el_sistema_P01.pdf
+│                                        y fuente_guion_demostracion/
 ├─ contexto/                    ← MEMORIA DE TRABAJO DEL PROYECTO (para el equipo y para la IA)
 │  ├─ 00_LEEME.md               Índice del contexto y cómo retomar
 │  ├─ 01_proyecto.md            Organización, problema, objetivos, actores, alcance, evolución APF1→Final
@@ -75,7 +81,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
 │  ├─ 10_guion_exposicion_web.md          Cómo exponer la web (texto)
 │  ├─ agentes/                  Prompts de agentes auditores (rúbrica, coherencia, código y seguridad)
 │  ├─ fuentes/                  Texto del APF3 y de la pauta + originales/ (APF3 .docx, pauta .pdf, capturas de la plataforma)
-│  └─ manual/                   Fuente del manual (HTML, CSS, capturas y scripts para regenerarlo)
+│  └─ manual/                   Fuente del manual (HTML, CSS, capturas y scripts); el PDF sale a documentacion/05_Guia_de_Ejecucion/
 └─ prototipo/                   ← CÓDIGO EJECUTABLE
    ├─ README.md                 Guía de ejecución (requisitos, comandos, túnel, guion de demo)
    ├─ start.js, semilla.js      Arranque y datos iniciales
@@ -88,7 +94,7 @@ Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian M
    ├─ test/e2e.test.js          15 pruebas de extremo a extremo
    └─ compartir_tunel.ps1       Script del túnel (npm run tunel)
 </code></pre>
-<p><strong>Por dónde empezar:</strong> una persona, por <code>README.md</code> y luego <code>documentacion/</code>. Una IA, por <code>CLAUDE.md</code> → <code>contexto/00_LEEME.md</code> → <code>05_estado_y_plan.md</code> → <code>06_bitacora.md</code>.</p>
+<p><strong>Por dónde empezar:</strong> una persona, por <code>README.md</code> y luego <code>documentacion/README.md</code>. Una IA, por <code>CLAUDE.md</code> → <code>contexto/00_LEEME.md</code> → <code>05_estado_y_plan.md</code> → <code>06_bitacora.md</code>.</p>
 <hr />
 <h2 id="2-el-proyecto-en-una-pagina">2. El proyecto en una página</h2>
 <table>
@@ -1478,7 +1484,7 @@ npm run tunel             # Windows: encender y compartir por Internet (Cloudfla
 <p><strong>Hecho:</strong> prototipo completo (portal v0.4, 15/15 pruebas, verificadas otra vez el 07/12), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, documentación completa, repositorio en GitHub. <strong>Acceso para la demo: solo por túnel</strong> (decisión 45, 07/12).</p>
 <p><strong>Pendiente para la nota (P1):</strong>
 1. Ensayar el guion completo <strong>por el enlace del túnel</strong> desde otro equipo (lista de control en <code>contexto/08_ejecucion_por_tunel.md</code>).
-2. <strong>Evidencias</strong> (<code>04_Evidencias/</code>): solicitudes y respuestas, logs y salida de pruebas de las 4 pruebas mínimas; ideal un script <code>npm run evidencias</code>.
+2. <strong>Evidencias</strong> (<code>documentacion/04_Evidencias/</code>): solicitudes y respuestas, logs y salida de pruebas de las 4 pruebas mínimas; ideal un script <code>npm run evidencias</code>.
 3. <strong>BPMN AS-IS</strong> del proceso manual actual (el APF3 solo tiene el TO-BE).
 4. <strong>Informe final PDF</strong> (capítulos I-VIII): reutilizar este documento, <code>03</code>, <code>04</code> y el manual.
 5. <strong>Presentación</strong> (problema → proceso → arquitectura → integración → demo → resultados).
@@ -1530,7 +1536,12 @@ npm run tunel             # Windows: encender y compartir por Internet (Cloudfla
 <tr>
 <td>Fix</td>
 <td>08/12</td>
-<td>Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba <code>(r.data \|\| []).sort is not a function</code> con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (<code>contexto/Guion_demostracion_P01.pdf</code>)</td>
+<td>Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba <code>(r.data \|\| []).sort is not a function</code> con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (<code>documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf</code>)</td>
+</tr>
+<tr>
+<td>Doc</td>
+<td>08/12</td>
+<td><code>documentacion/</code> ordenada en secciones 01–06 con índice (decisión 46): todos los PDF del proyecto en un solo lugar, sin duplicados en <code>contexto/</code>. Guion de demostración rehecho para estudiar (A4 vertical, letra grande, 31 páginas) en <code>06_Apoyo_del_equipo/</code> con su fuente</td>
 </tr>
 </tbody>
 </table>

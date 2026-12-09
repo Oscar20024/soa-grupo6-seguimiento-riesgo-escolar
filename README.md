@@ -12,10 +12,9 @@ Prototipo **funcional** del proceso P-01 diseñado en APF1–APF3. El docente re
 | [`CLAUDE.md`](CLAUDE.md) / [`AGENTS.md`](AGENTS.md) | Instrucciones para asistentes de IA: qué leer primero y reglas del equipo. |
 | [`prototipo/`](prototipo/README.md) | Código ejecutable (Node.js 22, sin dependencias): gateway, SRV-01..08, orquestador (ORQ), mensajería (BUS), colector de logs (OBS) y portal web. Su README es la **guía de ejecución**. |
 | [`prototipo/contratos/`](prototipo/contratos/README.md) | **Contratos**: `openapi.yaml` (43 rutas REST) y `asyncapi.yaml` (11 eventos), extraídos del código. |
-| [`documentacion/Manual_SOA_P01_Grupo6.pdf`](documentacion/Manual_SOA_P01_Grupo6.pdf) | **Manual de usuario y técnico** (39 páginas, portal v0.4): cada pantalla con capturas anotadas con flechas rojas, más la arquitectura, el orquestador, las decisiones y la operación. Fuente en `contexto/manual/`. |
+| [`documentacion/`](documentacion/README.md) | **Todos los PDF del proyecto, ordenados** (ver su índice): `01_Informe_Final`, `02_Presentacion`, `03_Prototipo_y_Codigo`, `04_Evidencias`, `05_Guia_de_Ejecucion` (manual de usuario y técnico) y `06_Apoyo_del_equipo` (guion de demostración para estudiar, guía no técnica). |
 | [`contexto/`](contexto/00_LEEME.md) | Memoria de trabajo: pauta y rúbrica, diseño APF3, decisiones, **estado y plan**, bitácora, auditorías, guion de exposición, túnel, agentes auditores y documentos originales del curso (`fuentes/originales/`). Empezar por `00_LEEME.md`. |
-| [`documentacion/Guia_entender_el_sistema_P01.pdf`](documentacion/Guia_entender_el_sistema_P01.pdf) | **Guía no técnica** (14 páginas): propósito, personas, recorrido de un caso, reglas, requerimientos y funciones. |
-| [`documentacion/Guion_exposicion_web_P01.pdf`](documentacion/Guion_exposicion_web_P01.pdf) | **Guion para exponer la web** (20 páginas): recorrido pantalla por pantalla con capturas marcadas en rojo y qué decir en cada punto (ingreso y lógica del caso → docente → tutor → orientación → dirección → administrador). |
+| [`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`](documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf) | **Guion para estudiar y exponer la demo** (31 páginas, letra grande): capturas del portal, qué pulsar y qué decir. |
 | `render.yaml` | Blueprint de Render, **solo de referencia**: el prototipo se expone por túnel (decisión 45). |
 
 ## Ejecutar en otra computadora

@@ -20,7 +20,8 @@ Proyecto Final de **Arquitectura Orientada al Servicio** (Grupo 6): prototipo SO
 - **Sin datos reales ni secretos:** nada de contraseñas reales, tokens, `.env` ni datos personales de estudiantes. Los nombres de la semilla son inventados. El repositorio es privado porque `contexto/` lleva los nombres del equipo.
 - **Git:** el equipo hace los commits y el push. No hacer push sin que lo pidan.
 - Si cambia una ruta o un evento, actualizar `prototipo/contratos/openapi.yaml` o `asyncapi.yaml`.
-- Si cambia el portal, regenerar el manual: `contexto/manual/README.md`.
+- Si cambia el portal, regenerar el manual (`contexto/manual/README.md`) y, si cambian las pantallas de la demo, el guion de demostración (`documentacion/06_Apoyo_del_equipo/fuente_guion_demostracion/README.md`).
+- **Todos los PDF del proyecto van en `documentacion/`, en su sección** (índice en `documentacion/README.md`: 01 informe, 02 presentación, 03 código, 04 evidencias, 05 guía de ejecución, 06 apoyo del equipo). Nunca en `contexto/` ni sueltos. Al crear o cambiar un PDF: agregarlo al índice y registrarlo en `contexto/06_bitacora.md` y en `documentacion/DOCUMENTACION_COMPLETA.md`.
 - Idioma: español, lenguaje simple para docentes; términos técnicos solo en la parte técnica.
 
 ## Ejecutar

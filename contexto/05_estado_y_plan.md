@@ -10,7 +10,7 @@ _Última actualización: martes 08/12/2026, correcciones del portal y guion de d
 - **Arranque verificado en una PC nueva** (02/12): solo con los archivos del repositorio y Node 22, `npm start` levanta los 11 componentes y la semilla carga 5 casos por el flujo real.
 - **Repositorio en GitHub:** rama `main`, último commit `877074a` (incluye la documentación del 04/12). El 07/12 se clonó en `C:\Users\oscos\OneDrive\Imágenes\Documentos\soa-grupo6-seguimiento-riesgo-escolar`; los cambios del 07/12 (túnel y contexto) faltan subir. Privado: https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar
 - **Se expone solo por túnel** de Cloudflare desde la PC de Oscar (decisión 45, 07/12): **no se publica en Render**, porque es una web de demostración. Procedimiento oficial en `08_ejecucion_por_tunel.md` (dos terminales: `npm start` + `cloudflared tunnel --url http://127.0.0.1:3000`). El 07/12 el túnel abrió bien, pero el enlace dio 502 porque la web se había apagado; quedó documentado con su solución. 15/15 pruebas en verde el 07/12.
-- **Manual de usuario y técnico en PDF** (39 páginas, 30 capturas anotadas del portal v0.4): `documentacion/Manual_SOA_P01_Grupo6.pdf` (fuente en `contexto/manual/`).
+- **Manual de usuario y técnico en PDF** (39 páginas, 30 capturas anotadas del portal v0.4): `documentacion/05_Guia_de_Ejecucion/Manual_SOA_P01_Grupo6.pdf` (fuente en `contexto/manual/`).
 - **Lo que falta**: informe, presentación, evidencias, BPMN AS-IS y ensayar la demo completa por el túnel.
 
 ## Estado por entregable de la pauta
@@ -19,10 +19,10 @@ _Última actualización: martes 08/12/2026, correcciones del portal y guion de d
 |---|---|---|---|
 | 3 · Prototipo y código | ✅ Hecho | `prototipo/` | Solo mejoras opcionales (P2) |
 | 5 · Guía de ejecución | ✅ Hecho | `prototipo/README.md` + `README.md` raíz + manual, Parte B8 | Exportarla a PDF si se entrega como `05_Guia_de_Ejecucion.pdf` |
-| Manual de usuario y técnico | ✅ Hecho (extra), v0.4 | `documentacion/` y `contexto/manual/` | Regenerarlo si cambia el portal |
+| Manual de usuario y técnico | ✅ Hecho (extra), v0.4 | `documentacion/05_Guia_de_Ejecucion/` (fuente en `contexto/manual/`) | Regenerarlo si cambia el portal |
 | Documentación completa | ✅ Hecho (04/12) | `documentacion/DOCUMENTACION_COMPLETA.md` y `.pdf` | Base para el informe final |
 | Contratos (pauta 3.4: “adjuntar OpenAPI/AsyncAPI”) | ✅ Hecho (04/12) | `prototipo/contratos/openapi.yaml` (43 rutas), `asyncapi.yaml` (11 eventos) | Revisarlos con el agente de coherencia; citarlos en el capítulo V |
-| 4 · Evidencias (sección 6: éxito, validación, fallo, trazabilidad) | ⏳ Parcial | Capturas del manual; salida de `npm test` | Carpeta `04_Evidencias/` con solicitudes y respuestas, logs y salida de pruebas; script `npm run evidencias` |
+| 4 · Evidencias (sección 6: éxito, validación, fallo, trazabilidad) | ⏳ Parcial | Capturas del manual; salida de `npm test` | Carpeta `documentacion/04_Evidencias/` con solicitudes y respuestas, logs y salida de pruebas; script `npm run evidencias` |
 | Acceso para la demo | ✅ Por túnel (decisión 45) | `08_ejecucion_por_tunel.md`, `prototipo/compartir_tunel.ps1` | Recorrer el guion completo por el enlace del túnel desde otro equipo. Render descartado (`render.yaml` solo de referencia) |
 | BPMN AS-IS (pauta 3.2) | ⏳ Pendiente | — | Diagrama del proceso manual actual (el APF3 solo tiene el TO-BE) |
 | Diagramas actualizados | ⏳ Parcial | Arquitectura y estados del ORQ en el manual (B1, B2) | Secuencia real a partir de una traza; arquitectura implementado/simulado/futuro para el informe |
@@ -35,22 +35,22 @@ _Última actualización: martes 08/12/2026, correcciones del portal y guion de d
 | Fecha | Meta | Responsable sugerido |
 |---|---|---|
 | Mié 02/12 – Vie 04/12 | ✅ Portal v0.4, contratos, documentación completa, manual v0.4 | Hecho |
-| Vie 04/12 – Sáb 05/12 | ~~Render~~ (descartado el 07/12); evidencias (`04_Evidencias/`) y BPMN AS-IS | Atrasado: pasa al lun 07/12 – mar 08/12 |
+| Vie 04/12 – Sáb 05/12 | ~~Render~~ (descartado el 07/12); evidencias (`documentacion/04_Evidencias/`) y BPMN AS-IS | Atrasado: pasa al lun 07/12 – mar 08/12 |
 | Lun 07/12 | ✅ Túnel como forma oficial de encender, documentado. Falta: commit y push de esos cambios | Oscar |
-| Mar 08/12 | ✅ Guion de demostración en PDF con capturas (`contexto/Guion_demostracion_P01.pdf`); corregidos el cierre por orientación y el error de “Mi sección” con servicios caídos (15/15). Falta: commit y push | Oscar |
+| Mar 08/12 | ✅ Guion de demostración en PDF con capturas, versión de estudio con letra grande (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`); `documentacion/` ordenada en secciones 01–06 con índice (decisión 46); corregidos el cierre por orientación y el error de “Mi sección” con servicios caídos (15/15). Falta: commit y push | Oscar |
 | Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
 | Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
 | Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |
 | Jue 10/12 | Entrega antes de la 1:30 p. m. | Oscar |
 
-Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Informe_Final.pdf · 02_Presentacion.pptx · 03_Prototipo_y_Codigo/ (o enlace al repositorio) · 04_Evidencias/ · 05_Guia_de_Ejecucion (README o PDF)`.
+Carpeta de entrega sugerida por la pauta: `Grupo6_SeguimientoRiesgo/ · 01_Informe_Final.pdf · 02_Presentacion.pptx · 03_Prototipo_y_Codigo/ (o enlace al repositorio) · 04_Evidencias/ · 05_Guia_de_Ejecucion (README o PDF)`. En el repositorio, `documentacion/` ya tiene esa misma numeración (índice en `documentacion/README.md`).
 
 ## Backlog
 
 **P1: necesario para la nota**
 1. ~~Contratos~~ ✅ hechos el 04/12 (`prototipo/contratos/`). Pendiente solo revisarlos con el agente de coherencia.
 2. ~~Render~~ → **Túnel** (decisión 45): probar el guion completo por el enlace del túnel desde otro equipo o el celular, siguiendo la lista de control de `08_ejecucion_por_tunel.md`.
-3. **Evidencias**: script `npm run evidencias` que ejecute los 4 tipos de prueba de la sección 6 y guarde solicitudes, respuestas y logs en `04_Evidencias/`. También sirve como respaldo si falla internet.
+3. **Evidencias**: script `npm run evidencias` que ejecute los 4 tipos de prueba de la sección 6 y guarde solicitudes, respuestas y logs en `documentacion/04_Evidencias/`. También sirve como respaldo si falla internet.
 4. **BPMN AS-IS** del proceso manual actual.
 5. **Inventario completo** con “propósito”, “consumidores” y “datos que gestiona” (la tabla de B1 del manual es una base).
 6. Redactar **“fallo confirmado vs. resultado desconocido por timeout”** (pauta 3.6): ya se demuestra con E-06, falta el texto.

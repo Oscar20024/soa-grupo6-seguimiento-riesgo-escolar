@@ -23,7 +23,7 @@ npm test                  # 15 pruebas de extremo a extremo (≈ 25 s)
 npm run tunel             # Windows: comparte el portal por Internet (sección 2.1)
 ```
 
-Manual de usuario y técnico con capturas anotadas: [`contexto/manual/Manual_SOA_P01_Grupo6.pdf`](../contexto/manual/Manual_SOA_P01_Grupo6.pdf).
+Manual de usuario y técnico con capturas anotadas: [`documentacion/05_Guia_de_Ejecucion/Manual_SOA_P01_Grupo6.pdf`](../documentacion/05_Guia_de_Ejecucion/Manual_SOA_P01_Grupo6.pdf).
 
 Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env start.js`). Si no se definen, los secretos se generan al azar al arrancar. Las bases SQLite se recrean con datos semilla en cada inicio.
 

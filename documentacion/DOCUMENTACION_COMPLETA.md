@@ -43,11 +43,17 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
 ├─ README.md                    Portada del repositorio: qué es, cómo ejecutarlo, estado
 ├─ CLAUDE.md / AGENTS.md        Instrucciones para asistentes de IA que trabajen en la carpeta
 ├─ render.yaml                  Blueprint de Render (solo referencia: se expone por túnel)
-├─ documentacion/               ← DOCUMENTOS PARA LEER Y ENTREGAR
-│  ├─ DOCUMENTACION_COMPLETA.md / .pdf   Este documento
-│  ├─ Manual_SOA_P01_Grupo6.pdf          Manual de usuario y técnico con capturas anotadas
-│  ├─ Guia_entender_el_sistema_P01.pdf   Guía no técnica (propósito, personas, recorrido, reglas)
-│  └─ Guion_exposicion_web_P01.pdf       Guion visual para exponer la web
+├─ documentacion/               ← TODOS LOS PDF DEL PROYECTO, ORDENADOS (índice: documentacion/README.md)
+│  ├─ README.md                          Índice y regla: todo PDF nuevo va a su sección
+│  ├─ DOCUMENTACION_COMPLETA.md / .pdf   Este documento (fuente para el PDF en fuente/)
+│  ├─ 01_Informe_Final/                  Informe final (pendiente)
+│  ├─ 02_Presentacion/                   Presentación de la sustentación (pendiente)
+│  ├─ 03_Prototipo_y_Codigo/             Cómo se entrega el código (vive en prototipo/)
+│  ├─ 04_Evidencias/                     Evidencias: éxito, validación, fallo, trazabilidad (pendiente)
+│  ├─ 05_Guia_de_Ejecucion/              Manual_SOA_P01_Grupo6.pdf (usuario y técnico)
+│  └─ 06_Apoyo_del_equipo/               No se entrega: Guion_demostracion_P01.pdf (estudio, letra grande),
+│                                        Guion_exposicion_web_P01.pdf, Guia_entender_el_sistema_P01.pdf
+│                                        y fuente_guion_demostracion/
 ├─ contexto/                    ← MEMORIA DE TRABAJO DEL PROYECTO (para el equipo y para la IA)
 │  ├─ 00_LEEME.md               Índice del contexto y cómo retomar
 │  ├─ 01_proyecto.md            Organización, problema, objetivos, actores, alcance, evolución APF1→Final
@@ -62,7 +68,7 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
 │  ├─ 10_guion_exposicion_web.md          Cómo exponer la web (texto)
 │  ├─ agentes/                  Prompts de agentes auditores (rúbrica, coherencia, código y seguridad)
 │  ├─ fuentes/                  Texto del APF3 y de la pauta + originales/ (APF3 .docx, pauta .pdf, capturas de la plataforma)
-│  └─ manual/                   Fuente del manual (HTML, CSS, capturas y scripts para regenerarlo)
+│  └─ manual/                   Fuente del manual (HTML, CSS, capturas y scripts); el PDF sale a documentacion/05_Guia_de_Ejecucion/
 └─ prototipo/                   ← CÓDIGO EJECUTABLE
    ├─ README.md                 Guía de ejecución (requisitos, comandos, túnel, guion de demo)
    ├─ start.js, semilla.js      Arranque y datos iniciales
@@ -76,7 +82,7 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
    └─ compartir_tunel.ps1       Script del túnel (npm run tunel)
 ```
 
-**Por dónde empezar:** una persona, por `README.md` y luego `documentacion/`. Una IA, por `CLAUDE.md` → `contexto/00_LEEME.md` → `05_estado_y_plan.md` → `06_bitacora.md`.
+**Por dónde empezar:** una persona, por `README.md` y luego `documentacion/README.md`. Una IA, por `CLAUDE.md` → `contexto/00_LEEME.md` → `05_estado_y_plan.md` → `06_bitacora.md`.
 
 ---
 
@@ -524,7 +530,7 @@ Resumen (detalle completo y las 42 diferencias con el APF3 en `contexto/04_decis
 
 **Pendiente para la nota (P1):**
 1. Ensayar el guion completo **por el enlace del túnel** desde otro equipo (lista de control en `contexto/08_ejecucion_por_tunel.md`).
-2. **Evidencias** (`04_Evidencias/`): solicitudes y respuestas, logs y salida de pruebas de las 4 pruebas mínimas; ideal un script `npm run evidencias`.
+2. **Evidencias** (`documentacion/04_Evidencias/`): solicitudes y respuestas, logs y salida de pruebas de las 4 pruebas mínimas; ideal un script `npm run evidencias`.
 3. **BPMN AS-IS** del proceso manual actual (el APF3 solo tiene el TO-BE).
 4. **Informe final PDF** (capítulos I-VIII): reutilizar este documento, `03`, `04` y el manual.
 5. **Presentación** (problema → proceso → arquitectura → integración → demo → resultados).
@@ -548,7 +554,8 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | v0.4 | 02/12 | Auditoría: SRV-07 coherente, renovación de sesión, asignar tutor, cierre por orientación, ruta del caso, descargas e impresión, varios roles por persona; 15 pruebas; guía y guion en PDF |
 | Doc | 04/12 | Contratos OpenAPI/AsyncAPI, documentación completa, instrucciones para IA, originales de la pauta y del APF3, manual regenerado |
 | Op | 07/12 | Se expone solo por túnel (decisión 45, sin Render); procedimiento oficial de encendido y problema del 502 documentados; script del túnel con `127.0.0.1` |
-| Fix | 08/12 | Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba `(r.data \|\| []).sort is not a function` con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (`contexto/Guion_demostracion_P01.pdf`) |
+| Fix | 08/12 | Orientación puede ver el caso que acaba de cerrar (antes salía “sin relación con este caso” aunque el cierre se guardaba), con su prueba. El portal ya no se rompe si un servicio responde con error (“Mi sección” mostraba `(r.data \|\| []).sort is not a function` con la falla E-03): muestra un aviso y se recupera solo. Guion de demostración en PDF con capturas (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`) |
+| Doc | 08/12 | `documentacion/` ordenada en secciones 01–06 con índice (decisión 46): todos los PDF del proyecto en un solo lugar, sin duplicados en `contexto/`. Guion de demostración rehecho para estudiar (A4 vertical, letra grande, 31 páginas) en `06_Apoyo_del_equipo/` con su fuente |
 
 Historia detallada: `contexto/06_bitacora.md`.
 
