@@ -40,7 +40,8 @@ _Última actualización: martes 08/12/2026, correcciones del portal y guion de d
 | Mar 08/12 | ✅ Guion de demostración en PDF con capturas, versión de estudio con letra grande (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`); `documentacion/` ordenada en secciones 01–06 con índice (decisión 46); corregidos el cierre por orientación y el error de “Mi sección” con servicios caídos (15/15). Falta: commit y push | Oscar |
 | Mar 08/12 (noche) | ✅ Fallas simuladas visibles en el Centro de control (tarjeta EN VIVO, avisos animados, componente marcado) y guion actualizado (decisión 47). Falta: regenerar el manual, commit y push | Oscar |
 | Mié 09/12 | ✅ Centro de control en lenguaje simple (nombres de fallas, tarjeta, avisos e indicadores) y guion actualizado | Oscar |
-| Mié 09/12 (madrugada) | ✅ Sin la palabra “simulación” en pantalla (“Pruebas de contingencia”, “Incidente en curso / resuelto”, “CON FALLA”); guion y capturas actualizados. Falta: regenerar el manual, commit y push | Oscar |
+| Mié 09/12 (madrugada) | ✅ Sin la palabra “simulación” en pantalla (“Pruebas de contingencia”, “Incidente en curso / resuelto”, “CON FALLA”); guion y capturas actualizados | Oscar |
+| Mié 09/12 (1 a. m.) | ✅ Vista técnica retirada; guion rehecho desde cero en lenguaje simple (45 págs.: entender el sistema, demostración, preguntas y glosario); manual regenerado (41 págs.). Falta: commit y push | Oscar |
 | Sáb 05/12 – Dom 06/12 | Informe final, caps. I–VIII | Repartir por capítulos |
 | Lun 07/12 | Presentación y reparto del guion de demo (manual, sección A, y README, sección 5) | Todos |
 | Mar 08/12 – Mié 09/12 | Ensayo con preguntas; auditoría final con los agentes de `contexto/agentes/`; armar la carpeta de entrega | Todos |

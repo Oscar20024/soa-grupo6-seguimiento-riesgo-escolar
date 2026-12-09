@@ -14,7 +14,7 @@ Prototipo **funcional** del proceso P-01 diseñado en APF1–APF3. El docente re
 | [`prototipo/contratos/`](prototipo/contratos/README.md) | **Contratos**: `openapi.yaml` (43 rutas REST) y `asyncapi.yaml` (11 eventos), extraídos del código. |
 | [`documentacion/`](documentacion/README.md) | **Todos los PDF del proyecto, ordenados** (ver su índice): `01_Informe_Final`, `02_Presentacion`, `03_Prototipo_y_Codigo`, `04_Evidencias`, `05_Guia_de_Ejecucion` (manual de usuario y técnico) y `06_Apoyo_del_equipo` (guion de demostración para estudiar, guía no técnica). |
 | [`contexto/`](contexto/00_LEEME.md) | Memoria de trabajo: pauta y rúbrica, diseño APF3, decisiones, **estado y plan**, bitácora, auditorías, guion de exposición, túnel, agentes auditores y documentos originales del curso (`fuentes/originales/`). Empezar por `00_LEEME.md`. |
-| [`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`](documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf) | **Guion para estudiar y exponer la demo** (31 páginas, letra grande): capturas del portal, qué pulsar y qué decir. |
+| [`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`](documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf) | **Guía para entender y presentar el prototipo** (45 páginas, lenguaje simple): el sistema explicado desde cero, la demostración paso a paso con capturas (qué ves, qué pulsas, qué dices), preguntas y glosario. |
 | `render.yaml` | Blueprint de Render, **solo de referencia**: el prototipo se expone por túnel (decisión 45). |
 
 ## Ejecutar en otra computadora

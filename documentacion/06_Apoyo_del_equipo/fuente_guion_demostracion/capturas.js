@@ -129,14 +129,5 @@ const hastaDiagrama = async (p) => ({ fullPage: true, clip: { x: 0, y: 0, width:
   await ir(adm, 'Auditoría'); await espera(1200);
   await foto(adm, '23_auditoria', [{ sel: '#vista .sub, #vista p', pad: 4 }]);
 
-  // 24 · Vista técnica (para cuando pregunten)
-  await login(act, 'tutor014');
-  await act.check('#tecnico').catch(() => {}); await espera(800);
-  const t2 = await act.$('.tira[data-c]'); if (t2) { await t2.click(); await espera(1200); }
-  await act.evaluate(() => { const d = document.querySelector('details.tecnico'); if (d) d.open = true; window.scrollTo(0, 0); }); await espera(400);
-  await foto(act, '24_vista_tecnica', [{ sel: 'label.switch-cab', pad: 4 }, { sel: '.ref', texto: 'Reglas activadas', pad: 4 }, { sel: '.linea', texto: 'C-04', pad: 4 }]);
-  await act.evaluate(() => document.querySelector('details.tecnico').scrollIntoView({ block: 'center' })); await espera(300);
-  await foto(act, '25_vista_tecnica_detalle', [{ sel: 'details.tecnico', pad: 4 }]);
-
   await A.browser.close(); await B.browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });

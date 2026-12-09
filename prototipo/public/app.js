@@ -45,7 +45,7 @@ const ETQ = {
   REUNION_FAMILIA: 'Reunión con la familia', DERIVACION: 'Atención especializada',
 };
 const badge = (v) => (v ? `<span class="badge b-${esc(v)}"${S.tecnico ? ` title="${esc(v)}"` : ''}>${esc(ETQ[v] || v)}</span>` : '');
-const cidLink = (c) => (c && S.tecnico ? (S.user.rol === 'ADMIN' ? `<a class="cid" data-cid="${esc(c)}">${esc(c)}</a>` : `<code>${esc(c)}</code>`) : '');
+const cidLink = (c) => (c ? (S.user.rol === 'ADMIN' ? `<a class="cid" data-cid="${esc(c)}">${esc(c)}</a>` : `<code>${esc(c)}</code>`) : '');
 
 function toast(msg, error) {
   const t = $('#toast');
@@ -169,8 +169,7 @@ async function aplicarSesion(data) {
   $('#salir').hidden = false;
   $('#demo').hidden = false;
   $('#cambiar').value = S.user.sub;
-  S.tecnico = S.user.rol === 'ADMIN' || !!S.tecnicoManual;
-  $('#tecnico').checked = S.tecnico;
+  S.tecnico = false; // Vista técnica retirada (09/12): nadie ve identificadores técnicos en pantalla
   pintarMenu();
   await actualizarCabecera();
   ir(MENU[S.user.rol][0][1]);
@@ -1240,7 +1239,6 @@ $('#cambiar').addEventListener('change', async (e) => {
   const r = await entrarComo(u, S.pwd);
   if (!r.ok) { toast('No se pudo cambiar de perfil; ingrese con su contraseña.', true); cerrarSesion(); }
 });
-$('#tecnico').addEventListener('change', (e) => { S.tecnico = e.target.checked; S.tecnicoManual = e.target.checked; if (S.vista) ir(S.vista, S.arg); });
 // Con la pestaña oculta solo se renueva la sesión (el navegador espacia los temporizadores, pero quedan 4 min de margen)
 setInterval(() => { if (!S.token) return; if (document.hidden) renovarSesion(); else actualizarCabecera(); }, 10000);
 vistaLogin();

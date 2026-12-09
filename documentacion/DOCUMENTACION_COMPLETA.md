@@ -401,7 +401,7 @@ Al marcar una falla en el Centro de control (panel **“Pruebas de contingencia�
 | Equipo directivo | **Panel**: cifras, embudo “del dato a la atención”, casos por sección y situación, requieren atención, últimos avisos. **Casos** con filtros y descarga. **Estudiantes**: directorio, **asignar tutor**, descarga. **Avisos** |
 | Administración | **Centro de control**: indicadores técnicos, diagrama en vivo, últimos intercambios, fallas simuladas, *Reintentar ahora*, *Reenviar DLQ*, reloj del proceso. **Trazabilidad** por Correlation ID. **Auditoría** |
 
-Ayudas de demostración (declararlas como tales): **Ver como** (cambiar de perfil sin cerrar sesión), **Vista técnica** (muestra servicios, contratos y Correlation ID), **↺ Reiniciar datos** (en la cabecera), **Trabajar como** (cambio de rol activo, es función real).
+Ayudas de demostración (declararlas como tales): **Ver como** (cambiar de perfil sin cerrar sesión), **↺ Reiniciar datos** (en la cabecera), **Trabajar como** (cambio de rol activo, es función real). La **Vista técnica** se retiró el 09/12: ningún perfil ve identificadores técnicos en pantalla; el administrador sigue viendo los Correlation ID en Trazabilidad.
 
 Diseño: identidad institucional (azul FAP `#14325C`, dorado `#B38B3A`, cielo `#E3ECF6`; tipografía Barlow), lenguaje simple, foco visible por teclado, versión móvil revisada (390 px).
 
@@ -561,6 +561,7 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | Doc | 08/12 | `documentacion/` ordenada en secciones 01–06 con índice (decisión 46): todos los PDF del proyecto en un solo lugar, sin duplicados en `contexto/`. Guion de demostración rehecho para estudiar (A4 vertical, letra grande, 31 páginas) en `06_Apoyo_del_equipo/` con su fuente |
 | Portal | 08/12 | Centro de control: las fallas simuladas se ven explícitamente (tarjeta “Falla simulada activa” con qué simula, respuesta prevista, recuperación y reacciones en vivo; avisos animados por reintento, circuito, outbox, DLQ y recuperación; componente marcado en el diagrama). Ayuda en el reloj del proceso y en “Últimos intercambios” (registro resumido de logs). Decisión 47 |
 | Portal | 09/12 | Textos del Centro de control en lenguaje simple (fallas, avisos, indicadores, ayudas) para un administrador que no es de sistemas; nombres de las fallas más claros (p. ej. “No llegan las notas y asistencia” = E-01). Sin la palabra “simulación” en pantalla: panel “Pruebas de contingencia”, tarjeta “Incidente en curso / resuelto”, etiqueta “CON FALLA” en el diagrama |
+| Portal | 09/12 | Se retira el interruptor **Vista técnica** de la cabecera; la Auditoría del administrador muestra acciones en lenguaje simple. Manual (41 págs.) y guion regenerados |
 
 Historia detallada: `contexto/06_bitacora.md`.
 

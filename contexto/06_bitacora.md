@@ -236,3 +236,16 @@ Pedido del equipo: “que otra IA u otra persona que vea por primera vez la carp
 - **Verificación:** `npm test` **15/15**; capturas revisadas (incidente en curso y resuelto).
 - **Documentos:** guion de demostración con los nombres nuevos y todas las capturas tomadas de nuevo (31 páginas); `DOCUMENTACION_COMPLETA.md` (+ PDF), `04` (decisión 48) y `05`.
 - **Pendiente:** regenerar el manual; commit y push.
+
+## 2026-12-09 · Sesión 14 — Sin Vista técnica y guion desde cero
+
+- **Pedido de Oscar:** quitar la opción “Vista técnica” de la página y rehacer el guion para alguien que ve el proyecto por primera vez, con una explicación más profunda y sin tecnicismos. Reemplazar el PDF anterior y subir los cambios a GitHub.
+- **Portal (`public/app.js`, `public/index.html`):** se quita el interruptor de la cabecera; `S.tecnico` queda siempre en falso. Los Correlation ID siguen siendo enlaces en Trazabilidad para el administrador. La Auditoría del administrador ahora muestra “Sistema” y acciones en lenguaje simple. Decisión 49. `npm test` **15/15**.
+- **Guion (`documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`, mismo nombre, reemplazado):** ahora se llama “Entender y presentar el prototipo P-01” y tiene 45 páginas en tres partes:
+  1. *Entender el sistema desde cero* (10 capítulos): el problema, quién lo usa, la historia de un caso (Thiago), las reglas de riesgo con ejemplos, plazos y cierre (incluye por qué el tutor no cierra), qué es SOA con la analogía de las oficinas, orquestador vs. mensajería (“coordinador” y “periódico mural”), fallas con analogías, seguridad y rastro, real vs. de prueba.
+  2. *La demostración* (11 escenas): cada lámina con captura, **Lo que estás viendo**, lo que haces y lo que dices, en lenguaje simple. Se quitó el anexo de la Vista técnica.
+  3. *Para estar preparado*: 12 preguntas con respuesta corta, glosario de 23 términos y plan B.
+  Fuente: `fuente_guion_demostracion/contenido.py` (PARTE1, ESCENAS, PREGUNTAS, GLOSARIO) y `generar.py`. Capturas tomadas de nuevo.
+- **Manual (`documentacion/05_Guia_de_Ejecucion/Manual_SOA_P01_Grupo6.pdf`, 41 págs.):** regenerado con el portal actual (pendiente desde la sesión 11): sin Vista técnica, “Pruebas de contingencia”, tarjeta de incidente, indicadores con nombres simples, fallas con los nombres nuevos y sección de operación sin Render (solo túnel).
+- **Documentos:** `DOCUMENTACION_COMPLETA.md` (+ PDF), `prototipo/README.md`, `10_guion_exposicion_web.md`, `04` (decisión 49) y `05`.
+- **Pendiente:** commit y push (lo hace el equipo).

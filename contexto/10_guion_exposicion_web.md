@@ -1,6 +1,6 @@
 # 10 · Cómo exponer la página web (guion de demostración)
 
-> **Para estudiar y exponer, usar `documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`** (08/12: 11 escenas con capturas del portal, qué pulsar y qué decir, letra grande). La versión anterior para imprimir, `Guion_exposicion_web_P01.pdf`, está en la misma carpeta. En la escena de plazos, adelantar el reloj hasta pasar la fecha del plazo (+4 días y luego +1; con fin de semana de por medio hacen falta 6).
+> **Para estudiar y exponer, usar `documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`** (09/12: guía desde cero en lenguaje simple, 11 escenas con capturas, qué ves, qué pulsar y qué decir, preguntas y glosario). La versión anterior para imprimir, `Guion_exposicion_web_P01.pdf`, está en la misma carpeta. En la escena de plazos, adelantar el reloj hasta pasar la fecha del plazo (+4 días y luego +1; con fin de semana de por medio hacen falta 6).
 
 Para la sustentación del Proyecto Final (criterios 5 “Implementación y demostración” y 8 “Sustentación y defensa”, más la evidencia en vivo de los criterios 4, 6 y 7).
 
@@ -22,7 +22,7 @@ La sensación de que “no es funcional para un escenario real” viene de confu
 2. Abran **dos ventanas** del navegador:
    - Ventana A (la que se proyecta): perfil que indique cada paso.
    - Ventana B (al costado o en el segundo monitor): **Administración → Centro de control**, para que se vea el diagrama iluminarse mientras se trabaja en la A.
-3. En la ventana A: zoom del navegador al 110 %, **Vista técnica apagada** (se enciende solo si el profesor pide ver identificadores), y este guion impreso o en otra pantalla.
+3. En la ventana A: zoom del navegador al 110 % y este guion impreso o en otra pantalla.
 4. Pulsen **↺ Reiniciar** para partir de los datos iniciales: 5 casos, uno atendido, uno derivado, una estudiante sin tutor.
 
 ## 3. Guion (10 a 12 minutos)
@@ -77,5 +77,4 @@ Cierre (30 s): “Lo que vieron es el proceso P-01 del BPMN funcionando de punta
 
 - Decir “es una simulación” sin aclarar qué parte: suena a maqueta.
 - Mencionar Flowable, RabbitMQ o Keycloak como si estuvieran implementados.
-- Encender la Vista técnica desde el inicio: llena la pantalla de códigos. Úsenla cuando el profesor pida ver un contrato o un Correlation ID.
 - Leer el guion en voz alta: es el apunte del presentador; expliquen con sus palabras.

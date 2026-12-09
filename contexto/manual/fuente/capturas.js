@@ -7,7 +7,7 @@ const path = require('path');
 const fs = require('fs');
 
 const BASE = 'http://localhost:3000';
-const PWD = 'demo2026';
+const PWD = process.env.DEMO_PASSWORD || 'demo2026';
 const OUT = path.join(__dirname, 'img');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -152,10 +152,9 @@ async function main() {
   await foto('02_comunes', [
     { sel: '#reloj', n: 1, lado: 'b', d: 50 },
     { sel: '#cambiar', n: 2, lado: 'b', d: 50 },
-    { sel: '.switch-cab', n: 3, lado: 'b', d: 50 },
-    { sel: '#salir', n: 4, lado: 'b', d: 50, dx: -20 },
-    { sel: '#menu', n: 5, lado: 'r', d: 40, pad: 2 },
-    { sel: '#reiniciar', n: 6, lado: 'b', d: 50 },
+    { sel: '#salir', n: 3, lado: 'b', d: 50, dx: -20 },
+    { sel: '#menu', n: 4, lado: 'r', d: 40, pad: 2 },
+    { sel: '#reiniciar', n: 5, lado: 'b', d: 50 },
   ]);
   await foto('03_docente_paso1', [
     { sel: 'label:has(#sec)', n: 1, lado: 't', d: 30 },
@@ -356,17 +355,6 @@ async function main() {
     ], { clip: ['#dm', '#derivar', '#vista > .panel:last-of-type h3'] });
   }
 
-  // ===== Vista técnica =====
-  await page.check('#tecnico');
-  await sleep(800);
-  await page.evaluate(() => { const d = document.querySelector('details.tecnico'); if (d) d.open = true; });
-  await foto('21_vista_tecnica', [
-    { sel: '.switch-cab', n: 1, lado: 'b', d: 44 },
-    { sel: '#ne', n: 2, lado: 'r', d: 40 },
-    { sel: 'details.tecnico', n: 3, lado: 'l', d: 34 },
-  ], { full: true });
-  await page.uncheck('#tecnico');
-
   // ===== Administración =====
   await verComo('admin01', '#arq .nodo');
   await sleep(500);
@@ -387,11 +375,13 @@ async function main() {
   await sleep(500);
   await cargarLote('3B', ['0451', '0452', '0453', '0454', '0455', '0456', '0457', '0458', '0459'].map((n) => [`E2026-${n}`, 0.03, 1, 0]));
   await sleep(9000);
+  await page.evaluate(() => { window.scrollTo(0, 0); const v = document.querySelector('#avisos-vivo'); if (v) v.style.display = 'none'; });
   await foto('23_admin_falla_e01', [
-    { sel: '#fallas label.falla', n: 1, lado: 'l', d: 36 },
-    { sel: '#arq', n: 2, lado: 'l', d: 30, pad: 2 },
-    { sel: '#feed', n: 3, lado: 'l', d: 30 },
+    { sel: '.alerta-falla', n: 1, lado: 'esq', pad: 4 },
+    { sel: '#arq .con-falla', n: 2, lado: 'l', d: 30, pad: 4 },
+    { sel: '#fallas label.activa', n: 3, lado: 'l', d: 36 },
   ], { full: true });
+  await page.evaluate(() => { const v = document.querySelector('#avisos-vivo'); if (v) v.style.display = ''; });
   await page.uncheck('#fallas input[data-k="consultaIndicadoresCaida"]');
   await page.click('#reintentar');
   await sleep(3000);

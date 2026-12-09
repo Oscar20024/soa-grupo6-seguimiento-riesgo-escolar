@@ -100,7 +100,7 @@ Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 
 ## 5. Guion de demostración (≈ 8 min)
 
-El sistema arranca con **datos de demostración** generados por el flujo real (el botón **↺ Reiniciar** de la cabecera vuelve a este estado en unos segundos): 3.° B y 3.° C cargados, 5 casos, uno ya atendido por su tutor y otro derivado a orientación. **Ver como** (cabecera) cambia de perfil sin cerrar sesión; **Vista técnica** muestra los identificadores (servicios, contratos, Correlation ID) cuando el profesor los pida. El guion completo de la exposición, con tiempos y respuestas a preguntas, está en `contexto/10_guion_exposicion_web.md`.
+El sistema arranca con **datos de demostración** generados por el flujo real (el botón **↺ Reiniciar** de la cabecera vuelve a este estado en unos segundos): 3.° B y 3.° C cargados, 5 casos, uno ya atendido por su tutor y otro derivado a orientación. **Ver como** (cabecera) cambia de perfil sin cerrar sesión. El guion completo de la exposición, con tiempos y respuestas a preguntas, está en `contexto/10_guion_exposicion_web.md`.
 
 | Rol | Pantallas |
 |---|---|
@@ -117,7 +117,7 @@ El sistema arranca con **datos de demostración** generados por el flujo real (e
 5. **Orientación → Casos derivados**: el caso que la dirección derivó, con la atención especializada registrada.
 6. **Falla E-01**: Centro de control → *No llegan las notas y asistencia*. Docente, 3.° C → *Llenar con datos de ejemplo* → *Enviar*. La línea ORQ → SRV-02 se pone roja y el Panel avisa que hay estudiantes esperando datos. Desactivar la falla → *Reintentar ahora* → el proceso continúa.
 7. **Validación E-02**: Docente → *Subir archivo de Excel (CSV)* → `prototipo/datos/lote_con_errores_E-02.csv` (también en http://localhost:3000/ejemplos/lote_con_errores_E-02.csv) → *Enviar*. El servidor rechaza la carga y explica cada fila.
-8. **Plazos E-05 y trazabilidad**: Centro de control → *+4 días* → avisos de “Plazo de primera atención vencido”; *+1 día* → los casos sin atender se derivan solos. Con *Vista técnica* activa, clic en un Correlation ID → reconstrucción completa en *Trazabilidad*.
+8. **Plazos E-05 y trazabilidad**: Centro de control → *+4 días* → avisos de “Plazo de primera atención vencido”; *+1 día* → los casos sin atender se derivan solos. En *Trazabilidad*, clic en un Correlation ID → reconstrucción completa.
 
 ## 6. Pruebas automáticas (`npm test`)
 

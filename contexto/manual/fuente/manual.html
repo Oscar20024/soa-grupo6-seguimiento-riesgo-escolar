@@ -15,7 +15,7 @@
     <div><h4>A4. Tutor</h4><p>Ver la sección, atender un caso, derivar y leer avisos.</p></div>
     <div><h4>A5. Orientación</h4><p>Casos derivados y atención especializada.</p></div>
     <div><h4>A6. Equipo directivo</h4><p>Panel, casos vencidos y derivación.</p></div>
-    <div><h4>A7. Administración</h4><p>Centro de control, fallas simuladas, trazabilidad y auditoría.</p></div>
+    <div><h4>A7. Administración</h4><p>Centro de control, pruebas de contingencia, trazabilidad y auditoría.</p></div>
     <div><h4>A8. Preguntas frecuentes</h4><p>Dudas comunes de docentes y tutores.</p></div>
     <div><h4>Parte B · Guía técnica</h4><p>Para el equipo de ingeniería y la sustentación.</p></div>
     <div><h4>B1. Arquitectura</h4><p>Los 11 componentes, sus puertos y cómo se comunican.</p></div>
@@ -25,7 +25,7 @@
     <div><h4>B5. Contratos y eventos</h4><p>Llamadas síncronas C-01..C-06 y eventos del BUS.</p></div>
     <div><h4>B6. Confiabilidad y seguridad</h4><p>Reintentos, circuito, idempotencia, outbox, JWT y bitácora.</p></div>
     <div><h4>B7. Escenarios de error</h4><p>E-01 a E-08: qué pasa y cómo demostrarlo.</p></div>
-    <div><h4>B8. Operación</h4><p>Comandos, túnel, Render, pruebas y estructura del código.</p></div>
+    <div><h4>B8. Operación</h4><p>Comandos, túnel, pruebas y estructura del código.</p></div>
     <div><h4>B9. Límites del prototipo</h4><p>Qué está simulado y qué falta.</p></div>
   </div>
 </section>
@@ -102,17 +102,16 @@
   <ol class="ley">
     <li data-n="1"><b>Hoy</b>Fecha del proceso. Si administración adelantó el reloj, muestra “(+4 d)”.</li>
     <li data-n="2"><b>Ver como</b>Cambia de perfil sin cerrar sesión. Pensado para la demostración.</li>
-    <li data-n="3"><b>Vista técnica</b>Muestra códigos de servicios, contratos y Correlation ID. Para la sustentación.</li>
-    <li data-n="4"><b>Salir</b>Cierra la sesión. La sesión se renueva sola mientras se usa el portal.</li>
-    <li data-n="5"><b>Menú</b>Solo las pantallas de su perfil. La activa se marca en azul.</li>
-    <li data-n="6"><b>↺ Reiniciar</b>Vuelve a los datos iniciales. Pide confirmación (ver abajo).</li>
+    <li data-n="3"><b>Salir</b>Cierra la sesión. La sesión se renueva sola mientras se usa el portal.</li>
+    <li data-n="4"><b>Menú</b>Solo las pantallas de su perfil. La activa se marca en azul.</li>
+    <li data-n="5"><b>↺ Reiniciar</b>Vuelve a los datos iniciales. Pide confirmación (ver abajo).</li>
   </ol>
   <div class="dos" style="align-items:start">
     <figure class="baja" style="margin-top:0"><img src="img/28_reiniciar.jpg"></figure>
     <div>
       <ol class="ley una">
         <li data-n="3"><b>↺ Reiniciar</b>En la cabecera. Abre la confirmación.</li>
-        <li data-n="1"><b>Reiniciar</b>Borra cargas, atenciones y derivaciones; apaga las fallas simuladas; la fecha vuelve a hoy. Tarda unos 2 segundos.</li>
+        <li data-n="1"><b>Reiniciar</b>Borra cargas, atenciones y derivaciones; quita las fallas activas; la fecha vuelve a hoy. Tarda unos 2 segundos.</li>
         <li data-n="2"><b>Cancelar</b>Cierra sin cambiar nada.</li>
       </ol>
       <div class="caja ojo"><h4>Afecta a todos</h4>Si otras personas están probando por el mismo enlace, también pierden sus datos. Avise antes.</div>
@@ -380,32 +379,32 @@
   <p class="lead">El centro de control muestra los componentes trabajando en tiempo real. Sirve para supervisar y para la sustentación.</p>
   <figure class="alta"><img src="img/22_admin_control.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Indicadores técnicos</b>Componentes disponibles, solicitudes, errores 5xx, mensajes en cola, fallidos (DLQ) y circuitos abiertos.</li>
+    <li data-n="1"><b>Indicadores</b>Partes del sistema funcionando, operaciones atendidas, operaciones con error, avisos esperando envío, avisos no entregados y pausas de protección. Al pasar el mouse se ve el nombre técnico.</li>
     <li data-n="2"><b>Diagrama en vivo</b>Último minuto. Azul: llamada directa. Naranja: evento. Rojo: falla.</li>
-    <li data-n="3"><b>Últimos intercambios</b>Quién habló con quién y el resultado. Se puede seguir un Correlation ID.</li>
-    <li data-n="4"><b>Simular fallas</b>Activa errores controlados (tabla siguiente).</li>
+    <li data-n="3"><b>Últimos intercambios</b>Resumen de quién habló con quién y el resultado; el detalle completo está en Trazabilidad.</li>
+    <li data-n="4"><b>Pruebas de contingencia</b>Provoca fallas controladas para ver cómo responde el sistema (tabla siguiente).</li>
     <li data-n="5"><b>Reintentar ahora</b>Reanuda los procesos en espera sin esperar al reintento automático.</li>
-    <li data-n="6"><b>Reenviar DLQ</b>Vuelve a entregar los mensajes que agotaron sus reintentos.</li>
+    <li data-n="6"><b>Reenviar avisos no entregados</b>Vuelve a entregar los avisos que agotaron sus reintentos (DLQ).</li>
     <li data-n="7"><b>Reloj del proceso</b>+1, +4 o +15 días para ver plazos, derivaciones y revisiones en minutos.</li>
   </ol>
 </section>
 
 <section class="salto admin">
-  <h3>Ejemplo: fuente académica caída (E-01)</h3>
+  <h3>Ejemplo: “No llegan las notas y asistencia” (E-01)</h3>
   <figure class="alta"><img src="img/23_admin_falla_e01.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Falla activada</b>El servicio académico deja de responder.</li>
-    <li data-n="2"><b>Línea roja</b>ORQ → SRV-02 falla; el resto sigue funcionando.</li>
-    <li data-n="3"><b>Intercambios en rojo</b>Cada reintento con su error (HTTP 503).</li>
+    <li data-n="1"><b>Incidente en curso</b>Tarjeta en lenguaje simple: qué está pasando, qué hace el sistema, cómo se soluciona, qué hacer para verlo y lo que va ocurriendo (intentos, pausa, “queda en espera”). Al quitar la falla pasa a verde: “Incidente resuelto”.</li>
+    <li data-n="2"><b>CON FALLA</b>La pieza afectada se marca en el diagrama; el resto sigue funcionando.</li>
+    <li data-n="3"><b>Casilla activa</b>La prueba marcada queda resaltada. Abajo a la izquierda aparecen avisos animados.</li>
   </ol>
   <table>
     <tr><th>Falla</th><th>Código</th><th>Qué hacer después de activarla</th><th>Qué se observa</th></tr>
-    <tr><td class="n">Fuente académica caída</td><td>E-01</td><td>Docente envía datos</td><td>Reintentos, “esperando datos” en el panel; al desactivar y “Reintentar ahora”, continúa</td></tr>
-    <tr><td class="n">Respuesta perdida</td><td>E-06</td><td>Docente envía datos</td><td>El ORQ reintenta con la misma clave; no se duplica el caso</td></tr>
-    <tr><td class="n">Servicio de casos caído</td><td>E-03</td><td>Docente envía datos</td><td>Caso “pendiente de asignar”, aviso a dirección; se crea al recuperarse</td></tr>
-    <tr><td class="n">Mensajería (BUS) caída</td><td>E-07</td><td>Docente envía datos</td><td>Los eventos esperan en la outbox y salen al volver el BUS</td></tr>
-    <tr><td class="n">Notificaciones caídas</td><td>E-04</td><td>Docente envía datos</td><td>Reintentos y luego DLQ; “Reenviar DLQ” los entrega</td></tr>
-    <tr><td class="n">Correo caído</td><td>E-04</td><td>Docente envía datos</td><td>El correo falla, pero el aviso queda en la bandeja</td></tr>
+    <tr><td class="n">No llegan las notas y asistencia</td><td>E-01</td><td>Docente envía datos</td><td>Reintentos, “esperando datos” en el panel; al quitarla y pulsar “Reintentar ahora”, continúa</td></tr>
+    <tr><td class="n">Respuesta lenta al abrir un caso</td><td>E-06</td><td>Docente envía datos</td><td>El ORQ reintenta con la misma clave; no se duplica el caso</td></tr>
+    <tr><td class="n">Registro de casos no disponible</td><td>E-03</td><td>Docente envía datos</td><td>Caso “pendiente de asignar”, aviso a dirección; se crea al recuperarse</td></tr>
+    <tr><td class="n">Mensajería interna caída</td><td>E-07</td><td>Tutor registra una atención</td><td>Los avisos esperan en la outbox y salen al volver la mensajería</td></tr>
+    <tr><td class="n">Avisos no disponibles</td><td>E-04</td><td>Docente envía datos</td><td>Reintentos y luego DLQ; “Reenviar avisos no entregados” los entrega</td></tr>
+    <tr><td class="n">Correo no disponible</td><td>E-04</td><td>Docente envía datos</td><td>El correo falla, pero el aviso queda en la bandeja</td></tr>
   </table>
 </section>
 
@@ -430,14 +429,7 @@
   <figure class="media"><img src="img/27_admin_auditoria.jpg"></figure>
   <ol class="ley">
     <li data-n="1"><b>Bitácora inmutable</b>Nadie puede modificar ni borrar registros, ni siquiera administración.</li>
-    <li data-n="2"><b>Columnas</b>Fecha, quién, acción, sobre qué, resultado y Correlation ID.</li>
-  </ol>
-  <h3>Vista técnica (cualquier perfil)</h3>
-  <figure class="media"><img src="img/21_vista_tecnica.jpg"></figure>
-  <ol class="ley">
-    <li data-n="1"><b>Vista técnica</b>Activa los detalles para la sustentación.</li>
-    <li data-n="2"><b>If-Match</b>Elegir la versión desactualizada demuestra el conflicto 409 (concurrencia optimista).</li>
-    <li data-n="3"><b>Detalles técnicos</b>Caso, versión, alerta, Correlation ID y la Idempotency-Key del formulario.</li>
+    <li data-n="2"><b>Columnas</b>Fecha, quién (los servicios aparecen como “Sistema”), acción, sobre qué y resultado.</li>
   </ol>
 </section>
 
@@ -631,7 +623,7 @@
   </table>
   <div class="dos">
     <div class="caja tecnico"><h4>Node.js 22 sin dependencias</h4>Cero instalación y cero librerías de terceros. El código de reintentos, circuito y outbox queda a la vista: en la sustentación se explica, no se atribuye a una librería.</div>
-    <div class="caja tecnico"><h4>Un solo servicio en Render, 11 servidores dentro</h4>El plan gratuito no permite red privada entre servicios y limita a 512 MB. Los 11 componentes corren en un proceso, pero cada uno con su puerto y su base, y solo se hablan por HTTP. <code>npm run start:separado</code> los lanza como procesos independientes.</div>
+    <div class="caja tecnico"><h4>Un solo comando, 11 servidores dentro</h4><code>npm start</code> levanta los 11 componentes en un proceso, pero cada uno con su puerto y su base, y solo se hablan por HTTP. <code>npm run start:separado</code> los lanza como procesos independientes. La demostración se comparte solo por túnel (no se publica en Render).</div>
   </div>
 </section>
 
@@ -717,13 +709,13 @@
   <div class="sec tec"><h2>B7. Escenarios de error</h2></div>
   <table>
     <tr><th>Id</th><th>Qué falla</th><th>Qué hace el sistema</th><th>Cómo demostrarlo</th></tr>
-    <tr><td class="n">E-01</td><td>SRV-02 no responde</td><td>Reintentos 2-4-8 s, circuito, instancia en espera; reanuda sola (30 s en demo)</td><td>Falla “Fuente académica caída” + cargar datos; luego “Reintentar ahora”</td></tr>
+    <tr><td class="n">E-01</td><td>SRV-02 no responde</td><td>Reintentos 2-4-8 s, circuito, instancia en espera; reanuda sola (30 s en demo)</td><td>Prueba “No llegan las notas y asistencia” + cargar datos; luego “Reintentar ahora”</td></tr>
     <tr><td class="n">E-02</td><td>Lote con errores</td><td>Rechazo con detalle por fila si &gt; 5 %; si no, acepta las válidas</td><td>Subir <code>lote_con_errores_E-02.csv</code></td></tr>
-    <tr><td class="n">E-03</td><td>SRV-04 caído al crear caso</td><td>Compensación: pendiente de asignar + aviso a dirección; reintenta</td><td>Falla “Servicio de casos caído” + cargar datos</td></tr>
-    <tr><td class="n">E-04</td><td>Notificación no entregada</td><td>Reintentos del BUS, DLQ; el aviso queda en la bandeja</td><td>“Notificaciones caídas” o “Correo caído”; luego “Reenviar DLQ”</td></tr>
+    <tr><td class="n">E-03</td><td>SRV-04 caído al crear caso</td><td>Compensación: pendiente de asignar + aviso a dirección; reintenta</td><td>Prueba “Registro de casos no disponible” + cargar datos</td></tr>
+    <tr><td class="n">E-04</td><td>Notificación no entregada</td><td>Reintentos del BUS, DLQ; el aviso queda en la bandeja</td><td>“Avisos no disponibles” o “Correo no disponible”; luego “Reenviar avisos no entregados”</td></tr>
     <tr><td class="n">E-05</td><td>Tutor no atiende a tiempo</td><td>Recordatorio + aviso a dirección; +24 h deriva</td><td>Reloj +4 días y luego +1 día</td></tr>
-    <tr><td class="n">E-06</td><td>Se pierde la respuesta de C-04</td><td>Reintenta con la misma Idempotency-Key; no duplica</td><td>Falla “Respuesta perdida” + cargar datos; ver WARN en Trazabilidad</td></tr>
-    <tr><td class="n">E-07</td><td>BUS caído</td><td>Eventos esperan en la outbox de cada servicio</td><td>Falla “Mensajería caída” + cargar datos; desactivar</td></tr>
+    <tr><td class="n">E-06</td><td>Se pierde la respuesta de C-04</td><td>Reintenta con la misma Idempotency-Key; no duplica</td><td>Prueba “Respuesta lenta al abrir un caso” + cargar datos; ver WARN en Trazabilidad</td></tr>
+    <tr><td class="n">E-07</td><td>BUS caído</td><td>Eventos esperan en la outbox de cada servicio</td><td>Prueba “Mensajería interna caída” + registrar una atención; desactivar</td></tr>
     <tr><td class="n">E-08</td><td>Reinicio del ORQ</td><td>Diseño: retomar desde el último paso</td><td><b>Aún no demostrable</b>: las bases se recrean al arrancar</td></tr>
   </table>
   <h3>Pruebas automáticas</h3>
@@ -751,7 +743,7 @@ npm run tunel
 $env:DEMO_PASSWORD="UnaClaveDelGrupo"
 npm start
 <span class="c"># ventana 2</span>
-cloudflared tunnel --url http://localhost:3000</pre>
+cloudflared tunnel --url http://127.0.0.1:3000</pre>
     </div>
     <div>
       <ul style="font-size:9.3pt;margin:4px 0;padding-left:16px">
@@ -764,13 +756,12 @@ cloudflared tunnel --url http://localhost:3000</pre>
     </div>
   </div>
 
-  <h3>Publicar en Render (enlace fijo)</h3>
-  <p>New → Blueprint → repositorio. <code>render.yaml</code> crea el servicio <code>soa-grupo6-p01</code> con raíz <code>prototipo</code>. Escriba <code>DEMO_PASSWORD</code> en Environment (obligatoria). Abra la URL 2 a 3 minutos antes de exponer: el plan gratuito se duerme tras 15 minutos.</p>
+  <div class="caja ojo"><h4>Solo por túnel</h4>El prototipo es una web de demostración: se presenta encendiéndolo en una PC y compartiéndolo por túnel. No se publica en Render (decisión 45). Si el enlace da “Bad gateway” (502), la web está apagada: vuelva a encenderla en la ventana 1 sin cerrar el túnel.</div>
 
   <h3>Variables de entorno</h3>
   <table>
     <tr><th>Variable</th><th>Para qué</th></tr>
-    <tr><td class="n">DEMO_PASSWORD</td><td>Contraseña de los usuarios de prueba. Obligatoria en Render.</td></tr>
+    <tr><td class="n">DEMO_PASSWORD</td><td>Contraseña de los usuarios de prueba. Defínala siempre antes de compartir por túnel.</td></tr>
     <tr><td class="n">JWT_SECRET, SERVICE_CLIENT_SECRET, DATA_KEY</td><td>Firma de tokens, credencial de servicios y clave de cifrado. Si faltan, se generan al azar.</td></tr>
     <tr><td class="n">PORT</td><td>Puerto público del gateway (3000).</td></tr>
     <tr><td class="n">SEMILLA=0</td><td>Arrancar sin datos iniciales.</td></tr>
@@ -801,13 +792,14 @@ cloudflared tunnel --url http://localhost:3000</pre>
       <li>Correo: adaptador mock, no envía correos.</li>
       <li>Reloj del proceso adelantable.</li>
       <li>Calendario escolar con fechas referenciales.</li>
-      <li>“Ver como”, “Vista técnica” y “Reiniciar datos” son ayudas de demostración.</li>
+      <li>“Ver como” y “Reiniciar datos” son ayudas de demostración.</li>
+      <li>Las fallas de “Pruebas de contingencia” se provocan a propósito; la reacción del sistema es real.</li>
     </ul></div>
     <div class="caja detalle"><h4>Pendiente</h4><ul>
       <li>E-08: retomar instancias tras reiniciar el ORQ.</li>
       <li>Reasignar el responsable de un caso.</li>
       <li>Anular una atención (<code>intervencion.anulada</code>).</li>
-      <li>Render, evidencias, BPMN AS-IS, informe y presentación.</li>
+      <li>Evidencias, BPMN AS-IS, informe y presentación.</li>
       <li>Mínimo de días dictados antes de aplicar RN-03 (por validar con tutoría).</li>
     </ul></div>
   </div>
