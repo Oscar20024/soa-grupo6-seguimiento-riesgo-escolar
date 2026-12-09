@@ -61,9 +61,53 @@ Otra contraseña: `powershell -ExecutionPolicy Bypass -File .\compartir_tunel.ps
 
 Importante: con el script la web queda en **la ventana azul aparte** que abre el script. Esa ventana no se cierra mientras se comparte.
 
+## Alternativa: encendido en el VPS (decisión 50, 09/12)
+
+Sirve para que el enlace dure toda la sustentación (hasta 48 h) sin depender de una laptop encendida. **Estado: script y `soa-demo actualizar` probados en local; falta la primera instalación en el VPS.**
+
+**Flujo de trabajo:** cambios en la laptop → `npm test` (15/15) → commit y push a GitHub → en el VPS `soa-demo actualizar`. El VPS solo **lee** el repositorio (clave de despliegue de solo lectura); nunca se edita código en el VPS.
+
+**Primera vez (una sola vez):**
+
+1. Entrar al VPS como root con el alias de la laptop (`ssh vpsroot`; sin el alias da `Permission denied (publickey)`) y crear una clave de solo lectura **nueva** (la del sistema de apuestas no sirve: GitHub no deja usar la misma clave en dos repositorios):
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/soa_grupo6_deploy -N "" -C "vps-demo-soa-grupo6"
+   cat ~/.ssh/soa_grupo6_deploy.pub
+   ```
+   (git ya está instalado en el VPS; no hace falta `apt`.)
+2. En GitHub: repositorio → **Settings → Deploy keys → Add deploy key**. Título `VPS demo`, pegar la clave y **no** marcar “Allow write access”.
+3. En el VPS, clonar y encender:
+   ```bash
+   git clone -c core.sshCommand="ssh -i ~/.ssh/soa_grupo6_deploy -o IdentitiesOnly=yes" git@github.com:Oscar20024/soa-grupo6-seguimiento-riesgo-escolar.git /srv/soa-grupo6-demo
+   bash /srv/soa-grupo6-demo/prototipo/vps/instalar_demo_vps.sh
+   ```
+   Al final muestra **enlace, usuarios, contraseña, versión (commit) y hora de apagado**.
+   - Otra contraseña: `CLAVE="UnaClaveDelGrupo" bash …/instalar_demo_vps.sh`. Otro plazo: `HORAS=24 …` (`HORAS=0` = no se apaga sola).
+
+**Cada vez que se sube un cambio:** en el VPS, `soa-demo actualizar`. Trae el último commit de `main`, reemplaza la copia de la demo y reinicia solo la web: **el enlace no cambia** y los datos vuelven a los de ejemplo. Si cambió el propio `instalar_demo_vps.sh`, volver a ejecutarlo (eso sí reinicia el túnel y cambia el enlace; conserva la contraseña). El clon completo queda en el VPS (incluye `contexto/` con los nombres del equipo): es un servidor propio y privado.
+
+**Convivencia con lo que ya corre en el VPS** (OpenClaw, memory-api, sistema de apuestas, plataforma Riachuelo, Traefik): la demo no usa Docker, Traefik, UFW, `apt` ni el puerto 3000 (lo publica OpenClaw), no reinicia ningún contenedor y no toca `~/.ssh/config` (la clave se indica solo en el clon). El clon va en `/srv/soa-grupo6-demo`, fuera de `/docker`, para no mezclarse con los proyectos Compose. Topes: 70 % de CPU y 450 MB de RAM para la web (usa ~125 MB), 30 % y 200 MB para el túnel. El usuario `soa-demo` es de sistema (UID < 1000), distinto de los UID 1000, 1500 y 10001 que usan los contenedores. Si hay menos de 500 MB de RAM libres, el script no instala nada. Como el VPS no tiene UFW activo, al final comprueba que el portal **no** responda por la IP pública y, si respondiera, lo apaga. `soa-demo desinstalar` borra `/opt/soa-p01`, `/etc/soa-p01`, las unidades y el usuario; el clon de `/srv/soa-grupo6-demo` se borra aparte.
+
+Qué instala: Node 22 y cloudflared propios en `/opt/soa-p01` (no toca el Node de OpenClaw ni otros programas), el usuario `soa-demo` sin privilegios, la configuración en `/etc/soa-p01/demo.env` y dos servicios: `soa-p01-web` (se levanta solo si se cae) y `soa-p01-tunel`. El portal solo acepta conexiones locales: desde internet únicamente por el túnel.
+
+Comando `soa-demo` en el VPS:
+
+| Comando | Qué hace |
+|---|---|
+| `soa-demo estado` | Muestra si la web y el túnel están activos, la versión (commit), el enlace, la contraseña y cuándo se apaga |
+| `soa-demo actualizar` | Trae lo último de GitHub y reinicia la web; **el enlace no cambia** |
+| `soa-demo enlace` | Solo el enlace actual |
+| `soa-demo reiniciar` | Vuelve a los datos de ejemplo; **el enlace no cambia** |
+| `soa-demo nuevo-enlace` | Reinicia el túnel; **el enlace cambia** |
+| `soa-demo logs` | Últimos mensajes de la web y del túnel |
+| `soa-demo apagar` / `encender` | Apaga o enciende la demo (al encender sale un enlace nuevo) |
+| `soa-demo desinstalar` | Borra todo lo que instaló el script |
+
+Si el VPS se reinicia, la demo no vuelve sola (así no queda encendida sin control): `soa-demo encender` y usar el enlace nuevo.
+
 ## Antes de la sustentación (lista de control)
 
-1. 30 min antes: encender con la **forma recomendada** (dos terminales).
+1. 30 min antes: encender con la **forma recomendada** (dos terminales) o, si está en el VPS, `soa-demo estado` para tener el enlace y confirmar que está activa.
 2. Abrir el enlace **desde otro equipo o el celular con datos móviles** e ingresar con `admin01`: Centro de control con 11/11 componentes.
 3. Pulsar **↺ Reiniciar** para partir de los datos iniciales.
 4. Enviar el enlace y la contraseña al docente solo cuando ya se probó.

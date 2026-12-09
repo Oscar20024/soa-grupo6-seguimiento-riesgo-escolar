@@ -64,6 +64,18 @@ Hacen falta **dos ventanas abiertas a la vez**: la web y el túnel.
 
 Notas: si existe `%USERPROFILE%\.cloudflared\config.yaml`, renombrarlo temporalmente (los túneles rápidos no funcionan con ese archivo). Cualquier usuario con sesión puede pulsar “↺ Reiniciar datos”, que afecta a todos los que estén probando. El límite de intentos de inicio de sesión usa la IP de `X-Forwarded-For`, que el túnel envía.
 
+### 2.2 Encender la demo en un VPS (también por túnel)
+
+Para que el enlace dure toda la sustentación sin depender de una laptop encendida (decisión 50). Flujo: cambios en local → `npm test` → push a GitHub → el VPS toma el código de GitHub. En un VPS Linux con systemd, como root, con el repositorio clonado (clave de despliegue de solo lectura):
+
+```bash
+bash /srv/soa-grupo6-demo/prototipo/vps/instalar_demo_vps.sh   # primera vez; opcional: CLAVE="..." HORAS=48
+soa-demo actualizar                                        # después de cada push (el enlace no cambia)
+soa-demo estado                                            # versión, enlace, contraseña y hora de apagado
+```
+
+Instala Node 22 y cloudflared propios en `/opt/soa-p01`, deja el portal solo con conexiones locales (se entra únicamente por el túnel) y se apaga sola a las 48 h. Detalle en `contexto/08_ejecucion_por_tunel.md`.
+
 ## 3. Render (no se usa; solo de referencia)
 
 Desde el 07/12 el prototipo **no se publica en Render** (decisión 45). Se deja `render.yaml` en la raíz por si en el futuro se quisiera un enlace fijo:

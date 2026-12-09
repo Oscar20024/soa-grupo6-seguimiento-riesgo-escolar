@@ -79,6 +79,7 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
    ├─ contratos/                openapi.yaml y asyncapi.yaml
    ├─ datos/                    CSV con errores para demostrar E-02
    ├─ test/e2e.test.js          15 pruebas de extremo a extremo
+   ├─ vps/instalar_demo_vps.sh  Instala y enciende la demo en un VPS, también por túnel (decisión 50)
    └─ compartir_tunel.ps1       Script del túnel (npm run tunel)
 ```
 
@@ -467,6 +468,8 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 
 **Encender para la demo (forma oficial, decisión 45): túnel.** El prototipo se expone **solo por túnel** desde la PC de Oscar; no se publica en internet porque es una web de demostración. Hacen falta dos ventanas abiertas a la vez: terminal 1 `$env:DEMO_PASSWORD="..."; npm start` (la web) y terminal 2 `cloudflared tunnel --url http://127.0.0.1:3000` (el túnel). También `npm run tunel`, que abre la web en otra ventana y muestra el enlace. El enlace `*.trycloudflare.com` cambia cada vez que se abre el túnel. Si da **“Bad gateway” (502)**, la web se apagó: volver a encenderla y recargar el mismo enlace. Procedimiento, lista de control y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
 
+**Encender en el VPS (decisión 50, 09/12), también por túnel:** para que el enlace dure toda la sustentación sin depender de una laptop, `prototipo/vps/instalar_demo_vps.sh` instala la demo en el VPS de Oscar como dos servicios del sistema (`soa-p01-web` y `soa-p01-tunel`), con Node 22 y cloudflared propios en `/opt/soa-p01`, usuario sin privilegios, portal que solo acepta conexiones locales, contraseña de prueba generada en el VPS y apagado automático a las 48 h. Convive con los demás sistemas del VPS sin tocarlos: no usa Docker, Traefik ni el puerto 3000, y tiene topes de CPU (70 %) y RAM (450 MB). Flujo: cambios en local → `npm test` → push a GitHub → en el VPS `soa-demo actualizar` (git pull desde un clon con clave de despliegue de solo lectura y reinicio solo de la web: el enlace no cambia). Se maneja con `soa-demo estado | actualizar | enlace | reiniciar | nuevo-enlace | apagar | desinstalar`. Procedimiento en `contexto/08_ejecucion_por_tunel.md`.
+
 **Render (no se usa, solo referencia):** `render.yaml` sigue en la raíz por si se quisiera un enlace fijo más adelante (New → Blueprint → repositorio; escribir `DEMO_PASSWORD`). Descartado el 07/12.
 
 **Problemas comunes:** enlace del túnel con error 502 → la web no está encendida: `npm start` en otra terminal y recargar. Campos del periodo vacíos o datos viejos → quedó un servidor antiguo: `Get-Process node | Stop-Process -Force` y volver a iniciar. `cloudflared` no se reconoce → recargar el PATH o reiniciar VS Code. Puerto ocupado (`EADDRINUSE`) → cerrar el servidor anterior.
@@ -497,7 +500,7 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 - **Datos efímeros:** las bases se recrean en cada arranque. Es intencional para la demo, pero impide demostrar E-08.
 - **E-08 no demostrable:** para retomar tras reiniciar el ORQ faltan tablas `IF NOT EXISTS`, semillas idempotentes, retomar instancias y persistir la secuencia y el reloj.
 - **Un solo proceso** (`npm start`) por simplicidad y costo cero; la separación real se demuestra con `start:separado`.
-- **Acceso solo por túnel** desde una PC del grupo: el enlace cambia en cada sesión y depende de que esa PC esté encendida (decisión 45).
+- **Acceso solo por túnel**, desde una PC del grupo o desde el VPS de Oscar: el enlace cambia cada vez que se abre el túnel; desde una PC depende de que siga encendida (decisión 45); en el VPS se apaga sola a las 48 h (decisión 50). Los túneles rápidos de Cloudflare no garantizan disponibilidad.
 - **Canal del BUS sin credencial** (solo escucha en 127.0.0.1); en el diseño objetivo, usuario por servicio y TLS.
 - **Escala de tiempo de demo:** reintentos del BUS en “minutos” de 400 ms; reanudación de instancias en espera a los 30 s (APF3: 1 h).
 - **Reinicio de datos** disponible para cualquier perfil con sesión: aceptable en demo; por túnel, usar una contraseña que solo conozca el equipo.
@@ -529,7 +532,7 @@ Resumen (detalle completo y las 42 diferencias con el APF3 en `contexto/04_decis
 
 ## 20. Estado actual, pendientes y plan
 
-**Hecho:** prototipo completo (portal v0.4, 15/15 pruebas, verificadas otra vez el 07/12), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, documentación completa, repositorio en GitHub. **Acceso para la demo: solo por túnel** (decisión 45, 07/12).
+**Hecho:** prototipo completo (portal v0.4, 15/15 pruebas, verificadas otra vez el 07/12), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, documentación completa, repositorio en GitHub. **Acceso para la demo: solo por túnel** (decisión 45, 07/12), desde una PC del grupo o desde el VPS (decisión 50, 09/12).
 
 **Pendiente para la nota (P1):**
 1. Ensayar el guion completo **por el enlace del túnel** desde otro equipo (lista de control en `contexto/08_ejecucion_por_tunel.md`).
@@ -562,6 +565,7 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | Portal | 08/12 | Centro de control: las fallas simuladas se ven explícitamente (tarjeta “Falla simulada activa” con qué simula, respuesta prevista, recuperación y reacciones en vivo; avisos animados por reintento, circuito, outbox, DLQ y recuperación; componente marcado en el diagrama). Ayuda en el reloj del proceso y en “Últimos intercambios” (registro resumido de logs). Decisión 47 |
 | Portal | 09/12 | Textos del Centro de control en lenguaje simple (fallas, avisos, indicadores, ayudas) para un administrador que no es de sistemas; nombres de las fallas más claros (p. ej. “No llegan las notas y asistencia” = E-01). Sin la palabra “simulación” en pantalla: panel “Pruebas de contingencia”, tarjeta “Incidente en curso / resuelto”, etiqueta “CON FALLA” en el diagrama |
 | Portal | 09/12 | Se retira el interruptor **Vista técnica** de la cabecera; la Auditoría del administrador muestra acciones en lenguaje simple. Manual (41 págs.) y guion regenerados |
+| Op | 09/12 | Demo también en el VPS de Oscar, siempre por túnel (decisión 50): `prototipo/vps/instalar_demo_vps.sh`, servicios `soa-p01-web` y `soa-p01-tunel`, apagado automático a las 48 h, comando `soa-demo` |
 
 Historia detallada: `contexto/06_bitacora.md`.
 

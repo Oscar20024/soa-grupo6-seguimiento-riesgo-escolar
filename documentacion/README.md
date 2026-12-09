@@ -6,7 +6,7 @@ Aquí se guardan **todos los documentos PDF** del proyecto (informe, presentaci�
 
 | Sección | Contenido | Estado |
 |---|---|---|
-| [`DOCUMENTACION_COMPLETA.md`](DOCUMENTACION_COMPLETA.md) ([PDF](DOCUMENTACION_COMPLETA.pdf)) | **Documento base:** todo el proyecto en un solo documento (alcance, requerimientos, servicios, reglas, errores, seguridad, pruebas, operación, limitaciones, estado). Se regenera con `python3 documentacion/fuente/generar_pdf.py` | ✅ Al día (08/12) |
+| [`DOCUMENTACION_COMPLETA.md`](DOCUMENTACION_COMPLETA.md) ([PDF](DOCUMENTACION_COMPLETA.pdf)) | **Documento base:** todo el proyecto en un solo documento (alcance, requerimientos, servicios, reglas, errores, seguridad, pruebas, operación, limitaciones, estado). Se regenera con `python3 documentacion/fuente/generar_pdf.py` | ✅ Al día (09/12) |
 | [`01_Informe_Final/`](01_Informe_Final/README.md) | Informe final del proyecto (`01_Informe_Final.pdf`), capítulos I–VIII | ⏳ Pendiente |
 | [`02_Presentacion/`](02_Presentacion/README.md) | Presentación de la sustentación (`02_Presentacion.pdf`) | ⏳ Pendiente |
 | [`03_Prototipo_y_Codigo/`](03_Prototipo_y_Codigo/README.md) | Cómo se entrega el código (el código vive en `prototipo/`, no se duplica) | ✅ |
