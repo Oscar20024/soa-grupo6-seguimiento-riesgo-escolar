@@ -62,6 +62,8 @@ async function llamar(o) {
   let ultimoMotivo = '';
 
   for (let intento = 1; intento <= maxReintentos + 1; intento++) {
+    // Si quien llama se detuvo (reinicio de los datos de demostración), no se sigue reintentando contra los servicios nuevos
+    if (o.cancelado && o.cancelado()) throw new Error('Operación cancelada: el sistema se reinició');
     // Interruptor de circuito
     if (c.estado === 'ABIERTO') {
       if (Date.now() < c.abiertoHasta) {

@@ -137,7 +137,7 @@ function crearApp(servicio, opciones = {}) {
 
   return {
     servicio, log, fallas, ruta, server,
-    escuchar: (puerto, host = '127.0.0.1') => new Promise((ok) => server.listen(puerto, host, () => ok(server))),
+    escuchar: (puerto, host = '127.0.0.1') => new Promise((ok, mal) => { server.once('error', mal); server.listen(puerto, host, () => { server.off('error', mal); ok(server); }); }),
     detener: () => new Promise((ok) => { server.closeAllConnections?.(); server.close(() => ok()); }),
   };
 }

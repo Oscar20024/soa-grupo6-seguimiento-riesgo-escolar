@@ -11,7 +11,7 @@ function crearAdaptadorCorreo(fallas, log) {
       if (fallas.correoCaido) {
         throw new Error('SMTP simulado no disponible (421 Service not available)');
       }
-      log.info('Correo SIMULADO enviado', { correlationId, para, asunto, longitud: cuerpo.length });
+      log.info('Correo enviado (servidor de correo de prueba)', { correlationId, para, asunto, longitud: cuerpo.length });
       return { idMensaje: `mock-${Date.now()}` };
     },
   };

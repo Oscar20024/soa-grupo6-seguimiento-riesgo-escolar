@@ -33,6 +33,7 @@ async function iniciar(puerto) {
   const token = crearProveedorToken('orq');
   let secuencia = 0;
   const enCurso = new Set();
+  let detenido = false; // se activa al reiniciar los datos: las instancias en curso no deben tocar los servicios nuevos
 
   const leer = (id) => db.prepare('SELECT * FROM instancias WHERE instanciaId = ?').get(id);
 
@@ -56,7 +57,7 @@ async function iniciar(puerto) {
     try { t = await token(inst.correlationId); } catch (e) {
       throw new FalloTransitorio('srv08', `no se obtuvo token de servicio (${e.message})`, 1); // SRV-08 no disponible = transitorio
     }
-    return llamar({ origen: 'orq', servicio, contrato, metodo, ruta, correlationId: inst.correlationId, token: t, log, ...extra });
+    return llamar({ origen: 'orq', servicio, contrato, metodo, ruta, correlationId: inst.correlationId, token: t, log, cancelado: () => detenido, ...extra });
   }
 
   // Consulta el estado real del caso en SRV-04 y finaliza la instancia si una persona ya lo escaló o cerró
@@ -157,7 +158,7 @@ async function iniciar(puerto) {
 
   // ---------- Ejecución de una instancia según su estado ----------
   async function procesar(id) {
-    if (enCurso.has(id)) return;
+    if (detenido || enCurso.has(id)) return;
     enCurso.add(id);
     const inst = leer(id);
     try {
@@ -195,6 +196,7 @@ async function iniciar(puerto) {
         await revisar(inst);
       }
     } catch (e) {
+      if (detenido) return; // reinicio de datos en curso: la base de esta instancia ya no existe
       log.error('Error no esperado en la instancia; queda en su último paso confirmado', { correlationId: inst.correlationId, instanciaId: id, error: String(e.message) });
       // Una instancia INICIADA pasa a EN_ESPERA_DATOS para que el temporizador la retome (no queda bloqueada)
       const actual = leer(id);
@@ -286,7 +288,8 @@ async function iniciar(puerto) {
       const inst = db.prepare(`SELECT * FROM instancias WHERE casoId = ? AND estado IN (${ACTIVOS.map(() => '?').join(',')})`).get(ev.datos.casoId, ...ACTIVOS);
       if (!inst) {
         // ¿El caso existe pero la instancia aún no lo conoce? (p. ej., E-06 seguido de SRV-04 caído → PENDIENTE_ASIGNACION)
-        const pendiente = db.prepare(`SELECT * FROM instancias WHERE codigo = ? AND casoId IS NULL AND estado IN (${ACTIVOS.map(() => '?').join(',')})`).get(ev.datos.codigoEstudiante, ...ACTIVOS);
+        const ESPERAN_CASO = ACTIVOS.filter((e) => e !== 'EN_ESPERA_DATOS'); // una instancia esperando notas de otro envío no tiene que ver con este caso
+        const pendiente = db.prepare(`SELECT * FROM instancias WHERE codigo = ? AND casoId IS NULL AND estado IN (${ESPERAN_CASO.map(() => '?').join(',')})`).get(ev.datos.codigoEstudiante, ...ESPERAN_CASO);
         if (pendiente) throw new HttpError(503, 'Instancia aún sin caso', 'La instancia todavía no confirma el caso; el BUS reintentará la entrega');
         return log.warn('Intervención sin instancia activa asociada', { correlationId: ev.correlationId, casoId: ev.datos.casoId });
       }
@@ -360,7 +363,7 @@ async function iniciar(puerto) {
   });
 
   await app.escuchar(puerto);
-  app.detenerExtra = () => { clearInterval(timer); outbox.detener(); reloj.reiniciar(); };
+  app.detenerExtra = () => { detenido = true; clearInterval(timer); outbox.detener(); reloj.reiniciar(); };
   return app;
 }
 

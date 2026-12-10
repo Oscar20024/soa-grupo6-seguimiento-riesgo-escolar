@@ -25,6 +25,11 @@ const SUSCRIPCIONES = {
   'notificacion.fallida': ['srv08'],
   'asignacion.pendiente': ['srv06', 'srv07', 'srv08'], // * evento de la compensación E-03
   'estudiante.tutor_asignado': ['srv08'], // * auditoría del cambio de tutor (agregado el 02/12)
+  // * gestión de cuentas (decisión 59, 09/12): SRV-08 publica; SRV-01 mantiene el catálogo de tutores; SRV-06 envía el código
+  'cuenta.creada': ['srv01', 'srv08'],
+  'cuenta.desactivada': ['srv01', 'srv08'],
+  'cuenta.reactivada': ['srv01', 'srv08'],
+  'cuenta.codigo_emitido': ['srv06', 'srv08'],
 };
 
 async function iniciar(puerto) {

@@ -24,7 +24,8 @@ Es la más segura porque se ve cada parte por separado.
 **Terminal 1 · la web** (en VS Code: *Terminal → New Terminal*):
 ```powershell
 cd "C:\Users\oscos\OneDrive\Imágenes\Documentos\soa-grupo6-seguimiento-riesgo-escolar\prototipo"
-$env:DEMO_PASSWORD="UnaClaveDelGrupo"
+$env:DEMO_PASSWORD="<otra clave, no la de este documento>"
+$env:HOST="127.0.0.1"; $env:RATE_LIMIT_POR_MIN="1200"
 npm start
 ```
 Esperar `[start] Prototipo SOA P-01 listo en http://localhost:3000` y `[semilla] Datos de demostración cargados…`. Comprobar en el navegador de la misma PC: `http://localhost:3000`.
@@ -104,6 +105,14 @@ Comando `soa-demo` en el VPS:
 | `soa-demo desinstalar` | Borra todo lo que instaló el script |
 
 Si el VPS se reinicia, la demo no vuelve sola (así no queda encendida sin control): `soa-demo encender` y usar el enlace nuevo.
+
+## Ajustes de la auditoría del 09/12 (importante)
+
+- **Usar una contraseña distinta a la que figura en este documento** (`UnaClaveDelGrupo` está en el repositorio). Pasarla solo al docente.
+- `HOST=127.0.0.1`: el portal solo se alcanza por el túnel, no desde la Wi-Fi del aula. `RATE_LIMIT_POR_MIN=1200`: por el túnel varias personas comparten las cuentas de prueba. El script `npm run tunel` y el instalador del VPS ya lo hacen solos.
+- **Solo el administrador puede pulsar ↺ Reiniciar.** No reiniciar con una prueba de contingencia activa ni justo después de enviar datos con una falla (esperar a que todo se resuelva).
+- Si la carpeta del proyecto está dentro de **OneDrive**, definir `$env:DATA_DIR="$env:TEMP\soa-p01"` antes de `npm start`: OneDrive puede bloquear las bases mientras sincroniza.
+- Contraseña equivocada: el bloqueo es de **1 minuto tras 10 intentos** por usuario e IP.
 
 ## Antes de la sustentación (lista de control)
 

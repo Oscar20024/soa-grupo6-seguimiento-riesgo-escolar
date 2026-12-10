@@ -2,7 +2,7 @@
 // Ningún rechazo no capturado debe detener todos los componentes: se registra y el proceso sigue.
 process.on('unhandledRejection', (e) => console.error(JSON.stringify({ ts: new Date().toISOString(), nivel: 'ERROR', servicio: 'proceso', mensaje: 'Rechazo no capturado', error: String(e && e.stack || e) })));
 // Arranque del prototipo.
-//  MODO=unico   (por defecto, usado en Render): todos los componentes en un mismo proceso Node,
+//  MODO=unico   (por defecto; el que se usa con el túnel y en el VPS): todos los componentes en un mismo proceso Node,
 //               pero CADA UNO con su propio servidor HTTP, puerto y base de datos; se comunican por HTTP.
 //               Motivo: el plan gratuito de Render tiene 512 MB y no permite red privada entre servicios gratuitos.
 //  MODO=separado: cada componente en su propio proceso del sistema operativo (más cercano a producción).
@@ -76,7 +76,7 @@ async function iniciarSistema({ modo = process.argv.includes('--separado') ? 'se
     return reiniciando;
   }
 
-  const gw = await require('./services/gateway').iniciar(puerto, '0.0.0.0', { reiniciarDatos });
+  const gw = await require('./services/gateway').iniciar(puerto, process.env.HOST || '0.0.0.0', { reiniciarDatos }); // HOST=127.0.0.1 con túnel
   sembrar().catch((e) => console.error('[semilla] No se pudieron cargar los datos iniciales:', e.message));
   console.log(`[start] Prototipo SOA P-01 listo en http://localhost:${puerto} (modo ${modo}; servicios internos en puertos ${registro.puerto('srv01')}-${registro.puerto('obs')})`);
   return {

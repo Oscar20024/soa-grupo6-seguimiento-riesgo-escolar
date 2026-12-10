@@ -35,8 +35,11 @@ if ($ocupado) {
   Write-Host "Para empezar de cero: cierre esa ventana o ejecute  Get-Process node | Stop-Process -Force  y vuelva a correr este script." -ForegroundColor Yellow
 } else {
   Write-Host "Iniciando el portal en una ventana nueva..." -ForegroundColor Cyan
-  $cmd = "`$env:DEMO_PASSWORD='$Clave'; `$env:PORT='$Puerto'; npm start"
-  Start-Process powershell -ArgumentList "-NoExit", "-Command", $cmd -WorkingDirectory $PSScriptRoot
+  # La contraseña pasa por variable de entorno (no dentro del comando), así una comilla en la clave no rompe nada.
+  # HOST=127.0.0.1: el portal solo se alcanza por el túnel, no desde la Wi-Fi del aula. Límite de solicitudes más alto
+  # porque por el túnel varias personas comparten las cuentas de prueba (auditoría 09/12).
+  $env:DEMO_PASSWORD = $Clave; $env:PORT = "$Puerto"; $env:HOST = "127.0.0.1"; $env:RATE_LIMIT_POR_MIN = "1200"
+  Start-Process powershell -ArgumentList "-NoExit", "-Command", "npm start" -WorkingDirectory $PSScriptRoot
 }
 
 # 4. Esperar a que el portal responda.

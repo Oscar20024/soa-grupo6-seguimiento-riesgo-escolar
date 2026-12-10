@@ -10,19 +10,19 @@
   <div class="indice">
     <div><h4>Parte A · Uso del portal</h4><p>Para quienes usan el sistema día a día.</p></div>
     <div><h4>A1. El sistema en un minuto</h4><p>Qué hace, quién participa y cuáles son los plazos.</p></div>
-    <div><h4>A2. Ingresar y moverse</h4><p>Inicio de sesión, cabecera, menú y botón de reinicio.</p></div>
+    <div><h4>A2. Ingresar y moverse</h4><p>Inicio de sesión, cuenta nueva, contraseña olvidada, soporte, cabecera y menú.</p></div>
     <div><h4>A3. Docente</h4><p>Registrar faltas, tardanzas y cursos con nota C del periodo.</p></div>
     <div><h4>A4. Tutor</h4><p>Ver la sección, atender un caso, derivar y leer avisos.</p></div>
     <div><h4>A5. Orientación</h4><p>Casos derivados y atención especializada.</p></div>
     <div><h4>A6. Equipo directivo</h4><p>Panel, casos vencidos y derivación.</p></div>
-    <div><h4>A7. Administración</h4><p>Centro de control, pruebas de contingencia, trazabilidad y auditoría.</p></div>
+    <div><h4>A7. Administración</h4><p>Centro de control, cuentas, mesa de ayuda, trazabilidad y auditoría.</p></div>
     <div><h4>A8. Preguntas frecuentes</h4><p>Dudas comunes de docentes y tutores.</p></div>
     <div><h4>Parte B · Guía técnica</h4><p>Para el equipo de ingeniería y la sustentación.</p></div>
     <div><h4>B1. Arquitectura</h4><p>Los 11 componentes, sus puertos y cómo se comunican.</p></div>
     <div><h4>B2. El orquestador (ORQ)</h4><p>Quién es, qué decide y sus estados.</p></div>
     <div><h4>B3. Por qué se hizo así</h4><p>Decisiones de diseño y su justificación.</p></div>
     <div><h4>B4. Recorrido de una carga</h4><p>Del clic del docente al aviso del tutor, paso a paso.</p></div>
-    <div><h4>B5. Contratos y eventos</h4><p>Llamadas síncronas C-01..C-06 y eventos del BUS.</p></div>
+    <div><h4>B5. Contratos y eventos</h4><p>Llamadas síncronas C-01..C-08 (C-07 y C-08 propuestos) y eventos del BUS.</p></div>
     <div><h4>B6. Confiabilidad y seguridad</h4><p>Reintentos, circuito, idempotencia, outbox, JWT y bitácora.</p></div>
     <div><h4>B7. Escenarios de error</h4><p>E-01 a E-08: qué pasa y cómo demostrarlo.</p></div>
     <div><h4>B8. Operación</h4><p>Comandos, túnel, pruebas y estructura del código.</p></div>
@@ -87,24 +87,70 @@
   <h3>Pantalla de ingreso</h3>
   <figure class="media"><img src="img/01_ingreso.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Las 5 etapas del proceso</b>Resumen de lo que hace el sistema. Solo informativo.</li>
-    <li data-n="2"><b>Perfiles</b>Un clic llena el usuario. Si la contraseña ya está escrita, entra de inmediato.</li>
-    <li data-n="3"><b>Usuario</b>Se llena solo al elegir un perfil; también se puede escribir.</li>
-    <li data-n="4"><b>Contraseña</b>La que comparte el equipo. Enter también ingresa.</li>
+    <li data-n="1"><b>Escudo del colegio</b>Identifica el sistema de la institución (dibujo ilustrativo del prototipo).</li>
+    <li data-n="2"><b>Usuario</b>El que le entregó el administrador (por ejemplo <code>tutor014</code>). El navegador puede recordarlo y autocompletarlo.</li>
+    <li data-n="3"><b>Contraseña</b>El ojo la muestra u oculta. Enter también ingresa.</li>
+    <li data-n="4"><b>Recordar mi usuario · ¿Olvidó su contraseña?</b>La casilla deja el usuario escrito la próxima vez en esta computadora. El enlace envía un código para elegir una contraseña nueva.</li>
     <li data-n="5"><b>Ingresar</b>Abre la primera pantalla del perfil.</li>
+    <li data-n="6"><b>Ingreso rápido</b>Perfiles de demostración: un clic completa usuario y contraseña e ingresa. Si la contraseña no se muestra, escríbala una vez; se recuerda mientras la pestaña esté abierta.</li>
+    <li data-n="7"><b>Solicitar una cuenta · Activar mi cuenta nueva · Soporte y ayuda</b>Para personal nuevo, para quien recibió su código de activación y para pedir ayuda (ver la página siguiente).</li>
   </ol>
-  <div class="caja ojo"><h4>Si no deja entrar</h4>“Usuario o contraseña incorrectos”: revise mayúsculas. Tras 5 intentos fallidos la cuenta se bloquea 5 minutos desde esa computadora (“Demasiados intentos”).</div>
-
+  <div class="caja ojo"><h4>Si no deja entrar</h4>“Usuario o contraseña incorrectos”: revise mayúsculas; si su cuenta es nueva, actívela primero. “Cuenta desactivada”: hable con el administrador. Tras 10 intentos fallidos se bloquea 1 minuto desde esa computadora (“Demasiados intentos”).</div>
 </section>
+
+<section class="salto todos">
+  <h3 style="margin-top:0">Contraseña olvidada o cuenta nueva</h3>
+  <div class="dos" style="align-items:start">
+    <figure style="margin-top:0"><img src="img/29_ingreso_recuperar.jpg" style="max-height:120mm"></figure>
+    <div>
+      <ol class="ley una">
+        <li data-n="1"><b>Código enviado</b>Escriba su usuario y pulse <i>Enviar código</i>. Llega un código de 6 dígitos a su correo; vence en 15 minutos (24 horas si la cuenta es nueva) y sirve una sola vez.</li>
+        <li data-n="2"><b>Correo de prueba</b>Solo en la PC del servidor el prototipo muestra el código aquí. Por internet llega al correo de prueba, que el administrador ve en <i>Cuentas</i>.</li>
+        <li data-n="3"><b>Código</b>Los 6 dígitos del correo.</li>
+        <li data-n="4"><b>Contraseña nueva</b>8 caracteres o más, con letras y números. La barra indica qué tan segura es.</li>
+        <li data-n="5"><b>Guardar contraseña</b>Vuelve al ingreso con su usuario escrito.</li>
+      </ol>
+      <div class="caja detalle"><h4>Cuenta nueva</h4><i>Activar mi cuenta nueva</i> es el mismo paso: el administrador creó la cuenta y le llegó un correo con su usuario y el código; usted elige su contraseña.</div>
+    </div>
+  </div>
+</section>
+
+<section class="salto todos">
+  <h3 style="margin-top:0">Solicitar una cuenta y Soporte y ayuda</h3>
+  <div class="dos" style="align-items:start">
+    <div>
+      <figure style="margin-top:0"><img src="img/30_ingreso_solicitar.jpg" style="max-height:105mm"></figure>
+      <ol class="ley una">
+        <li data-n="1"><b>Nombre</b>Nombre completo.</li>
+        <li data-n="2"><b>Correo</b>Donde llegará el código de activación.</li>
+        <li data-n="3"><b>Tipo de cuenta</b>Docente, tutor de aula, orientación o equipo directivo.</li>
+        <li data-n="4"><b>Sección</b>Solo para tutores.</li>
+        <li data-n="5"><b>Enviar solicitud</b>El administrador la aprueba o la rechaza. No hay registro libre: solo el personal autorizado entra.</li>
+      </ol>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img src="img/31_ingreso_soporte.jpg" style="max-height:105mm"></figure>
+      <ol class="ley una">
+        <li data-n="1"><b>Preguntas frecuentes</b>Respuestas rápidas sobre acceso, cuentas y uso.</li>
+        <li data-n="2"><b>Categoría y prioridad</b>Ayudan a atender primero lo urgente.</li>
+        <li data-n="3"><b>Ticket creado</b>Con su clave (SOP-1001…). Guárdela.</li>
+        <li data-n="4"><b>Consultar un ticket</b>Escriba la clave para ver su estado y la respuesta.</li>
+        <li data-n="5"><b>Sus tickets</b>Los creados desde esta computadora, con su estado.</li>
+      </ol>
+      <div class="caja ojo"><h4>Integración simulada</h4>Los tickets van a una mesa de ayuda que imita Jira; no se conecta a un Jira real. Tras ingresar, el botón <b>❓ Ayuda</b> de la cabecera abre esta misma pantalla.</div>
+    </div>
+  </div>
+</section>
+
 <section class="salto todos">
   <h3 style="margin-top:0">Lo que está en todas las pantallas</h3>
   <figure class="media"><img src="img/02_comunes.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Hoy</b>Fecha del proceso. Si administración adelantó el reloj, muestra “(+4 d)”.</li>
-    <li data-n="2"><b>Ver como</b>Cambia de perfil sin cerrar sesión. Pensado para la demostración.</li>
+    <li data-n="1"><b>Hoy</b>Fecha del proceso (calendario del colegio).</li>
+    <li data-n="2"><b>Ver como</b>Arriba a la derecha: cambia de perfil de prueba sin cerrar sesión. Pensado para la demostración.</li>
     <li data-n="3"><b>Salir</b>Cierra la sesión. La sesión se renueva sola mientras se usa el portal.</li>
     <li data-n="4"><b>Menú</b>Solo las pantallas de su perfil. La activa se marca en azul.</li>
-    <li data-n="5"><b>↺ Reiniciar</b>Vuelve a los datos iniciales. Pide confirmación (ver abajo).</li>
+    <li data-n="5"><b>🔊 Sonidos</b>Activa o silencia los sonidos del portal (se recuerda en el navegador). El botón <b>↺ Reiniciar</b> solo lo ve el administrador (ver abajo).</li>
   </ol>
   <div class="dos" style="align-items:start">
     <figure class="baja" style="margin-top:0"><img src="img/28_reiniciar.jpg"></figure>
@@ -114,7 +160,7 @@
         <li data-n="1"><b>Reiniciar</b>Borra cargas, atenciones y derivaciones; quita las fallas activas; la fecha vuelve a hoy. Tarda unos 2 segundos.</li>
         <li data-n="2"><b>Cancelar</b>Cierra sin cambiar nada.</li>
       </ol>
-      <div class="caja ojo"><h4>Afecta a todos</h4>Si otras personas están probando por el mismo enlace, también pierden sus datos. Avise antes.</div>
+      <div class="caja ojo"><h4>Solo el administrador, y afecta a todos</h4>Solo el perfil de administración puede reiniciar. Si otras personas están probando por el mismo enlace, también pierden sus datos. Avise antes y no reinicie con una prueba de contingencia activa.</div>
     </div>
   </div>
 </section>
@@ -332,7 +378,7 @@
   <h3>Cuando los plazos vencen</h3>
   <figure class="alta"><img src="img/24_directivo_vencidos.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Fecha del proceso</b>En la demostración se adelantó 6 días (+6 d).</li>
+    <li data-n="1"><b>Fecha del proceso</b>Para esta captura se adelantó 6 días con la API de pruebas (en el portal no hay botón para hacerlo).</li>
     <li data-n="2"><b>Vencidos sin atender</b>Se pinta en rojo.</li>
     <li data-n="3"><b>Requieren atención</b>Estudiante, nivel, tutor responsable y plazo. Clic para abrir.</li>
   </ol>
@@ -357,8 +403,9 @@
     <li data-n="1"><b>Buscar</b>Por nombre o código.</li>
     <li data-n="2"><b>Sección</b>Filtra 3.° B o 3.° C.</li>
     <li data-n="3"><b>Descargar lista (Excel)</b>Directorio con tutor y situación.</li>
-    <li data-n="4"><b>Asignar tutor</b>Solo aparece en estudiantes sin tutor. Se elige el tutor de su sección y se confirma.</li>
+    <li data-n="4"><b>Asignar tutor</b>Aparece en estudiantes sin tutor. Se elige un tutor activo de su sección y se confirma.</li>
     <li data-n="5"><b>Fila del estudiante</b>Matrícula, tutor y situación. Clic para abrir su caso si tiene uno.</li>
+    <li data-n="6"><b>Cambiar</b>Aparece si la sección tiene otro tutor activo (por ejemplo, uno nuevo o un reemplazo). Los casos nuevos le llegan al tutor nuevo; los ya abiertos conservan su responsable. Si el tutor actual fue desactivado, un aviso arriba lo indica.</li>
   </ol>
   <div class="caja detalle"><h4>¿Por qué importa?</h4>Sin tutor no se evalúa el riesgo (regla RN-01). Al asignarlo, el estudiante se evalúa en la siguiente carga de datos. El cambio queda en la bitácora.</div>
 </section>
@@ -385,7 +432,6 @@
     <li data-n="4"><b>Pruebas de contingencia</b>Provoca fallas controladas para ver cómo responde el sistema (tabla siguiente).</li>
     <li data-n="5"><b>Reintentar ahora</b>Reanuda los procesos en espera sin esperar al reintento automático.</li>
     <li data-n="6"><b>Reenviar avisos no entregados</b>Vuelve a entregar los avisos que agotaron sus reintentos (DLQ).</li>
-    <li data-n="7"><b>Reloj del proceso</b>+1, +4 o +15 días para ver plazos, derivaciones y revisiones en minutos.</li>
   </ol>
 </section>
 
@@ -395,7 +441,7 @@
   <ol class="ley">
     <li data-n="1"><b>Incidente en curso</b>Tarjeta en lenguaje simple: qué está pasando, qué hace el sistema, cómo se soluciona, qué hacer para verlo y lo que va ocurriendo (intentos, pausa, “queda en espera”). Al quitar la falla pasa a verde: “Incidente resuelto”.</li>
     <li data-n="2"><b>CON FALLA</b>La pieza afectada se marca en el diagrama; el resto sigue funcionando.</li>
-    <li data-n="3"><b>Casilla activa</b>La prueba marcada queda resaltada. Abajo a la izquierda aparecen avisos animados.</li>
+    <li data-n="3"><b>Casilla activa</b>La prueba marcada queda resaltada. Las reacciones del sistema se cuentan en la tarjeta (“Lo que va ocurriendo”).</li>
   </ol>
   <table>
     <tr><th>Falla</th><th>Código</th><th>Qué hacer después de activarla</th><th>Qué se observa</th></tr>
@@ -412,13 +458,13 @@
   <h3>Trazabilidad: reconstruir una operación</h3>
   <figure class="media"><img src="img/25_admin_traza_lista.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Correlation ID</b>Pegue un identificador o elija uno de la lista.</li>
-    <li data-n="2"><b>Ocultar accesos repetitivos</b>Deja solo los pasos importantes.</li>
-    <li data-n="3"><b>Operaciones recientes</b>Clic en un ID para ver su recorrido completo.</li>
+    <li data-n="1"><b>Filtrar</b>Escriba el código del estudiante (por ejemplo 0461), el número de caso o lo que pasó (“derivado”); no hace falta escribir ningún identificador. Enter abre la única coincidencia.</li>
+    <li data-n="2"><b>Qué pasó, en orden</b>Etapas de cada operación: alerta, caso abierto, atención, derivado, cerrado.</li>
+    <li data-n="3"><b>Ver recorrido</b>Abre la reconstrucción completa de esa operación.</li>
   </ol>
   <figure class="alta"><img src="img/26_admin_traza.jpg"></figure>
   <ol class="ley">
-    <li data-n="1"><b>Resumen</b>Cuántos registros y de cuántos componentes.</li>
+    <li data-n="1"><b>Resumen</b>Estudiante, caso y etapas. Debajo, el Correlation ID, la opción “ocultar accesos repetitivos” y cuántos registros de cuántos componentes.</li>
     <li data-n="2"><b>Cada paso</b>Milisegundos desde el inicio, componente, nivel y mensaje.</li>
     <li data-n="3"><b>Llamadas entre servicios</b>Cada contrato (C-01, C-02…) con su resultado y duración. Las líneas WARN muestran, por ejemplo, una solicitud repetida que SRV-04 respondió sin duplicar.</li>
   </ol>
@@ -430,6 +476,38 @@
   <ol class="ley">
     <li data-n="1"><b>Bitácora inmutable</b>Nadie puede modificar ni borrar registros, ni siquiera administración.</li>
     <li data-n="2"><b>Columnas</b>Fecha, quién (los servicios aparecen como “Sistema”), acción, sobre qué y resultado.</li>
+  </ol>
+</section>
+
+<section class="salto admin">
+  <h3 style="margin-top:0">Cuentas del personal</h3>
+  <figure class="alta"><img src="img/32_admin_cuentas.jpg" style="max-height:120mm"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Cifras</b>Cuentas activas, por activar, desactivadas y solicitudes por revisar.</li>
+    <li data-n="2"><b>Solicitud de cuenta</b>Enviada desde la pantalla de ingreso, con el mensaje de la persona.</li>
+    <li data-n="3"><b>Aprobar y crear cuenta</b>Crea la cuenta y envía el código. <i>Rechazar</i> pide un motivo.</li>
+    <li data-n="4"><b>Crear una cuenta</b>Nombre, correo (opcional), tipo y sección si es tutor. El usuario se genera solo (<code>docente02</code>, <code>tutor021</code>…).</li>
+    <li data-n="5"><b>Cuenta creada</b>Muestra el usuario, a qué correo se envió y el código de activación.</li>
+  </ol>
+</section>
+<section class="salto admin">
+  <figure class="media" style="margin-top:0"><img src="img/33_admin_cuentas_tabla.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Tabla del personal</b>Persona, usuario (los de demostración dicen “prueba”), función y estado.</li>
+    <li data-n="2"><b>Por activar</b>La persona aún no eligió su contraseña. <i>Reenviar código</i> manda uno nuevo.</li>
+    <li data-n="3"><b>Desactivar</b>Pide motivo. La persona ya no ingresa, pero se conserva todo su historial. <i>Reincorporar</i> le devuelve el acceso con el mismo usuario.</li>
+    <li data-n="4"><b>Correos de cuenta enviados</b>Servidor de correo de prueba: aquí se leen los códigos durante la demostración.</li>
+  </ol>
+  <div class="caja detalle"><h4>Tutor nuevo o que se va</h4>Al crear un tutor, el sistema lo agrega solo al catálogo de tutores (evento <code>cuenta.creada</code>). Al desactivarlo, ya no se le pueden asignar estudiantes. En ambos casos, el equipo directivo pasa los estudiantes en <b>Estudiantes → Cambiar</b>.</div>
+</section>
+<section class="salto admin">
+  <h3 style="margin-top:0">Mesa de ayuda</h3>
+  <figure class="media"><img src="img/34_admin_mesa.jpg"></figure>
+  <ol class="ley">
+    <li data-n="1"><b>Integración simulada</b>Imita Jira Service Management (proyecto SOP). No se conecta a un Jira real.</li>
+    <li data-n="2"><b>Columnas</b>Por hacer → En curso → Resuelto, con el número de tickets.</li>
+    <li data-n="3"><b>Ticket</b>Clave, prioridad (color del borde), asunto, descripción, categoría y quién lo pidió.</li>
+    <li data-n="4"><b>Resolver</b>Pide escribir la respuesta, que la persona ve al consultar su ticket. <i>Empezar</i> lo pasa a En curso.</li>
   </ol>
 </section>
 
@@ -449,6 +527,8 @@
     <tr><td class="n">Riesgo bajo: ¿por qué no hay caso?</td><td>Queda en observación. Solo riesgo medio o alto abre un caso.</td></tr>
     <tr><td class="n">La pantalla dice “La sesión venció”.</td><td>Vuelva a ingresar. Pasa si la computadora estuvo inactiva mucho tiempo; mientras se usa, la sesión se renueva sola.</td></tr>
     <tr><td class="n">Soy tutor y también dicto clases.</td><td>Use “Trabajar como” en el menú para pasar de Tutor a Docente sin volver a ingresar.</td></tr>
+    <tr><td class="n">Olvidé mi contraseña.</td><td>En el ingreso, “¿Olvidó su contraseña?”: llega un código a su correo y elige una nueva.</td></tr>
+    <tr><td class="n">Soy docente o tutor nuevo.</td><td>“Solicitar una cuenta” en el ingreso, o pida al administrador que la cree. Luego “Activar mi cuenta nueva” con el código del correo.</td></tr>
     <tr><td class="n">Los campos del periodo aparecen vacíos.</td><td>El servidor quedó con una versión antigua. Ciérrelo (Ctrl + C) y vuelva a iniciarlo.</td></tr>
   </table>
 </section>
@@ -643,7 +723,7 @@
     <li><span class="chip sync">Tutor → Gateway → SRV-05</span> C-06: registra la atención (Idempotency-Key del formulario). SRV-05 verifica con SRV-04 que el caso es de su sección.</li>
     <li><span class="chip evt">SRV-05 → BUS → ORQ</span> <code>intervencion.registrada</code>. El ORQ pasa el caso a En atención y programa la revisión de 15 días.</li>
   </ol>
-  <div class="caja consejo"><h4>Para verlo en vivo</h4>Administración → Centro de control en una pestaña; en otra, Docente → Llenar con datos de ejemplo → Enviar. Luego Trazabilidad con el Correlation ID que muestra la Vista técnica.</div>
+  <div class="caja consejo"><h4>Para verlo en vivo</h4>Administración → Centro de control en una pestaña; en otra, Docente → Llenar con datos de ejemplo → Enviar. Luego Trazabilidad: filtrar por el código del estudiante y pulsar “Ver recorrido”.</div>
 </section>
 
 <section class="salto tec">
@@ -693,7 +773,7 @@
     <div class="caja detalle"><h4>Nivel 2 · Cada servicio</h4><b>Autorización por objeto</b>: un tutor solo ve y atiende casos de su sección; administración no ve datos de estudiantes.</div>
   </div>
   <ul style="font-size:9.5pt;margin:4px 0 8px;padding-left:16px">
-    <li>Contraseñas con <b>scrypt</b>; bloqueo tras 5 intentos fallidos por usuario e IP.</li>
+    <li>Contraseñas con <b>scrypt</b>; bloqueo de 1 minuto tras 10 intentos fallidos por usuario e IP. Cuentas nuevas sin contraseña hasta activarse con un código de un solo uso (solo se guarda su hash).</li>
     <li>Tokens de servicio (client credentials) con <b>alcances mínimos</b> para las llamadas entre servicios.</li>
     <li>Descripción de las atenciones cifrada con <b>AES-256-GCM</b> en SRV-05.</li>
     <li>Bitácora de solo agregado: triggers de la base impiden modificar o borrar.</li>
@@ -713,13 +793,13 @@
     <tr><td class="n">E-02</td><td>Lote con errores</td><td>Rechazo con detalle por fila si &gt; 5 %; si no, acepta las válidas</td><td>Subir <code>lote_con_errores_E-02.csv</code></td></tr>
     <tr><td class="n">E-03</td><td>SRV-04 caído al crear caso</td><td>Compensación: pendiente de asignar + aviso a dirección; reintenta</td><td>Prueba “Registro de casos no disponible” + cargar datos</td></tr>
     <tr><td class="n">E-04</td><td>Notificación no entregada</td><td>Reintentos del BUS, DLQ; el aviso queda en la bandeja</td><td>“Avisos no disponibles” o “Correo no disponible”; luego “Reenviar avisos no entregados”</td></tr>
-    <tr><td class="n">E-05</td><td>Tutor no atiende a tiempo</td><td>Recordatorio + aviso a dirección; +24 h deriva</td><td>Reloj +4 días y luego +1 día</td></tr>
+    <tr><td class="n">E-05</td><td>Tutor no atiende a tiempo</td><td>Recordatorio + aviso a dirección; +24 h deriva</td><td>Prueba automática <code>E-05 / RN-10</code> (<code>npm test</code>); sin botón en el portal</td></tr>
     <tr><td class="n">E-06</td><td>Se pierde la respuesta de C-04</td><td>Reintenta con la misma Idempotency-Key; no duplica</td><td>Prueba “Respuesta lenta al abrir un caso” + cargar datos; ver WARN en Trazabilidad</td></tr>
     <tr><td class="n">E-07</td><td>BUS caído</td><td>Eventos esperan en la outbox de cada servicio</td><td>Prueba “Mensajería interna caída” + registrar una atención; desactivar</td></tr>
     <tr><td class="n">E-08</td><td>Reinicio del ORQ</td><td>Diseño: retomar desde el último paso</td><td><b>Aún no demostrable</b>: las bases se recrean al arrancar</td></tr>
   </table>
   <h3>Pruebas automáticas</h3>
-  <p><code>npm test</code> ejecuta 15 pruebas de extremo a extremo (~25 s): flujo exitoso, validación (422, 400, 401, 403, 409), fallas E-01, E-03, E-04, E-05, E-06, E-07, trazabilidad de 9 componentes por Correlation ID, cierre RN-09, cierre por orientación, asignación de tutor (RN-01), renovación de sesión y varios roles por persona.</p>
+  <p><code>npm test</code> ejecuta 16 pruebas de extremo a extremo (~25 s): flujo exitoso, validación (422, 400, 401, 403, 409), fallas E-01, E-03, E-04, E-05, E-06, E-07, trazabilidad de 9 componentes por Correlation ID, cierre RN-09, cierre por orientación, asignación de tutor (RN-01), renovación de sesión y varios roles por persona.</p>
   <p>Los contratos completos están en <code>prototipo/contratos/openapi.yaml</code> (43 rutas) y <code>asyncapi.yaml</code> (11 eventos).</p>
 </section>
 
@@ -789,8 +869,10 @@ cloudflared tunnel --url http://127.0.0.1:3000</pre>
     <div class="caja ojo"><h4>Simulado</h4><ul>
       <li>Datos de estudiantes ficticios.</li>
       <li>Cubicol: reemplazado por archivos CSV.</li>
-      <li>Correo: adaptador mock, no envía correos.</li>
-      <li>Reloj del proceso adelantable.</li>
+      <li>Correo: adaptador mock, no envía correos (los códigos de cuenta se leen en <i>Cuentas</i>).</li>
+      <li>Mesa de ayuda: imita Jira; no se conecta a uno real.</li>
+      <li>Escudo del ingreso: dibujo ilustrativo, no el oficial.</li>
+      <li>Reloj del proceso simulado (lo adelantan solo las pruebas automáticas).</li>
       <li>Calendario escolar con fechas referenciales.</li>
       <li>“Ver como” y “Reiniciar datos” son ayudas de demostración.</li>
       <li>Las fallas de “Pruebas de contingencia” se provocan a propósito; la reacción del sistema es real.</li>

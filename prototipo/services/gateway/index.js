@@ -24,7 +24,15 @@ const RUTAS = [
   { m: 'GET', re: /^\/academico\/(lotes|indicadores|periodos)/, s: 'srv02', roles: ['DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO'] },
   { m: 'GET', re: /^\/estudiantes/, s: 'srv01', roles: ['DOCENTE', 'TUTOR', 'ORIENTACION', 'DIRECTIVO'] },
   { m: 'PATCH', re: /^\/estudiantes\/[^/]+\/tutor$/, s: 'srv01', roles: ['DIRECTIVO'] },
-  { m: 'GET', re: /^\/tutores$/, s: 'srv01', roles: ['DOCENTE', 'DIRECTIVO'] },
+  { m: 'GET', re: /^\/tutores$/, s: 'srv01', roles: ['DOCENTE', 'DIRECTIVO', 'ADMIN'] },
+  // Gestión de cuentas y mesa de ayuda (decisión 59): solo el administrador
+  { m: 'GET', re: /^\/usuarios(\/solicitudes)?$/, s: 'srv08', roles: ['ADMIN'] },
+  { m: 'POST', re: /^\/usuarios$/, s: 'srv08', roles: ['ADMIN'] },
+  { m: 'PATCH', re: /^\/usuarios\/[a-z0-9]+\/estado$/, s: 'srv08', roles: ['ADMIN'] },
+  { m: 'POST', re: /^\/usuarios\/[a-z0-9]+\/codigo$/, s: 'srv08', roles: ['ADMIN'] },
+  { m: 'PATCH', re: /^\/usuarios\/solicitudes\/\d+$/, s: 'srv08', roles: ['ADMIN'] },
+  { m: 'GET', re: /^\/soporte\/tickets$/, s: 'srv08', roles: ['ADMIN'] },
+  { m: 'PATCH', re: /^\/soporte\/tickets\/SOP-\d+$/, s: 'srv08', roles: ['ADMIN'] },
   { m: 'POST', re: /^\/auth\/renovar$/, s: 'srv08', roles: TODOS },
   { m: 'POST', re: /^\/auth\/rol$/, s: 'srv08', roles: TODOS },
   { m: 'GET', re: /^\/riesgo\/reglas$/, s: 'srv03', roles: ['DIRECTIVO', 'ADMIN'] },
@@ -51,19 +59,24 @@ const DEMO_FALLAS = ['srv01', 'srv02', 'srv03', 'srv04', 'srv05', 'srv06', 'bus'
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.csv': 'text/csv' };
 
+const esLoopback = (a) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(a || ''));
+const desdeTunelOLocal = (req) => (esLoopback(req.socket.remoteAddress) && req.headers['cf-connecting-ip']
+  ? String(req.headers['cf-connecting-ip']).trim() : String(req.socket.remoteAddress || '-'));
+
 async function iniciar(puerto, host = '0.0.0.0', opciones = {}) {
   const log = crearLogger('gateway');
   const tokenGw = crearProveedorToken('gateway');
   const ventanas = new Map(); // límite de tasa: clave -> { inicio, n }
   const LIMITE = Number(process.env.RATE_LIMIT_POR_MIN || 300);
+  const LIMITE_PUBLICO = Number(process.env.RATE_LIMIT_PUBLICO_POR_MIN || 20); // solicitar cuenta, recuperar clave y soporte
 
-  function excedeTasa(clave) {
+  function excedeTasa(clave, limite = LIMITE) {
     const ahora = Date.now();
     const v = ventanas.get(clave) || { inicio: ahora, n: 0 };
     if (ahora - v.inicio > 60_000) { v.inicio = ahora; v.n = 0; }
     v.n++;
     ventanas.set(clave, v);
-    return v.n > LIMITE;
+    return v.n > limite;
   }
 
   async function auditar(registroAud) {
@@ -123,8 +136,9 @@ async function iniciar(puerto, host = '0.0.0.0', opciones = {}) {
 
       // ---- Rutas públicas: login y usuarios de demostración ----
       if (req.method === 'POST' && ruta === '/auth/login') {
-        // Detrás del proxy de Render la IP del cliente es el primer salto de X-Forwarded-For
-        const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+        // IP del cliente: detrás del túnel de Cloudflare (conexión desde 127.0.0.1) se usa CF-Connecting-IP, que el cliente
+        // no puede falsificar; X-Forwarded-For no se usa porque Cloudflare conserva lo que mande el cliente (auditoría 09/12)
+        const ip = desdeTunelOLocal(req);
         if (excedeTasa(`login:${ip}`) || excedeTasa(`login-u:${ip}:${(() => { try { return JSON.parse(cuerpo.toString() || '{}').username; } catch { return ''; } })()}`)) return error(429, 'Demasiados intentos', 'Límite de tasa excedido');
         let b = {};
         try { b = JSON.parse(cuerpo.toString() || '{}'); } catch { return error(400, 'JSON inválido'); }
@@ -136,9 +150,41 @@ async function iniciar(puerto, host = '0.0.0.0', opciones = {}) {
         });
         return responder(r.status, await r.text(), r.headers.get('content-type'));
       }
-      // Ayuda de inicio: la contraseña de prueba solo se muestra si es la de demostración por defecto (nunca en Render)
+      // Ayuda de inicio: la contraseña de prueba solo se muestra si es la de demostración por defecto y quien pregunta está
+      // en la misma PC (nunca por el túnel, aunque se haya olvidado definir DEMO_PASSWORD)
       if (req.method === 'GET' && ruta === '/auth/ayuda') {
-        return responder(200, { contrasenaDemo: process.env.DEMO_PASSWORD_DEFECTO === '1' ? process.env.DEMO_PASSWORD : null });
+        const local = esLoopback(req.socket.remoteAddress) && !req.headers['cf-connecting-ip'];
+        return responder(200, { contrasenaDemo: process.env.DEMO_PASSWORD_DEFECTO === '1' && local ? process.env.DEMO_PASSWORD : null });
+      }
+      // ---- Rutas públicas de la pantalla de ingreso (decisión 59): solicitar cuenta, recuperar o activar la contraseña
+      // y Soporte y ayuda. Límite propio por IP (RATE_LIMIT_PUBLICO_POR_MIN, 20 por minuto entre todas) (evita que alguien llene la base por el túnel).
+      const PUBLICAS = { 'POST /auth/solicitudes': 1, 'POST /auth/recuperar': 1, 'POST /auth/restablecer': 1, 'POST /soporte/tickets': 1 };
+      const consultaTicket = req.method === 'GET' && /^\/soporte\/tickets\/SOP-\d{1,6}$/i.test(ruta);
+      if (PUBLICAS[`${req.method} ${ruta}`] || consultaTicket) {
+        const ip = desdeTunelOLocal(req);
+        if (excedeTasa(`pub:${ip}`, LIMITE_PUBLICO)) return error(429, 'Demasiadas solicitudes', 'Espere un minuto e intente de nuevo');
+        destino = 'srv08';
+        if (consultaTicket) {
+          const r = await fetch(`${registro.url('srv08')}${ruta.toUpperCase().replace('/SOPORTE/TICKETS/', '/soporte/tickets/')}`, { headers: { 'x-correlation-id': cid }, signal: AbortSignal.timeout(3000) });
+          return responder(r.status, await r.text(), r.headers.get('content-type'));
+        }
+        let b = {};
+        try { b = JSON.parse(cuerpo.toString() || '{}'); } catch { return error(400, 'JSON inválido'); }
+        if (!b || typeof b !== 'object' || Array.isArray(b)) return error(400, 'JSON inválido');
+        // Campos que decide el gateway, no el cliente: IP de origen, si se puede mostrar el código de prueba
+        // (solo en la misma PC, nunca por el túnel) y, en un ticket, el usuario con sesión iniciada
+        const local = esLoopback(req.socket.remoteAddress) && !req.headers['cf-connecting-ip'];
+        const extra = { ip, mostrarCodigo: local };
+        if (ruta === '/soporte/tickets') {
+          const a0 = req.headers.authorization || '';
+          const quien = jwt.verificar(a0.startsWith('Bearer ') ? a0.slice(7) : '');
+          extra.solicitante = quien && quien.tipo === 'usuario' ? quien.sub : `visitante (${String(b.solicitante || 'sin nombre').slice(0, 40)})`;
+        }
+        const r = await fetch(`${registro.url('srv08')}${ruta}`, {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-correlation-id': cid },
+          body: JSON.stringify({ ...b, ...extra }), signal: AbortSignal.timeout(5000),
+        });
+        return responder(r.status, await r.text(), r.headers.get('content-type'));
       }
       if (req.method === 'GET' && ruta === '/auth/usuarios-demo') {
         destino = 'srv08';
@@ -167,8 +213,9 @@ async function iniciar(puerto, host = '0.0.0.0', opciones = {}) {
         return responder(200, estados);
       }
 
-      // ---- Reiniciar los datos de demostración (cualquier usuario autenticado; queda en el log) ----
+      // ---- Reiniciar los datos de demostración (solo el administrador, desde el 09/12; queda en el log) ----
       if (req.method === 'POST' && ruta === '/demo/reiniciar') {
+        if (user.rol !== 'ADMIN') return error(403, 'Rol no autorizado', 'Solo el administrador puede reiniciar los datos de demostración');
         if (!opciones.reiniciarDatos) return error(501, 'No disponible', 'El reinicio no está habilitado en este modo');
         log.warn('Reinicio de datos de demostración solicitado', { correlationId: cid, usuario: user.sub });
         await opciones.reiniciarDatos();

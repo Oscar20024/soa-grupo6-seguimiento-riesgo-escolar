@@ -82,6 +82,29 @@ channels:
     description: La dirección asignó o cambió el tutor de un estudiante (auditoría).
     messages:
       estudiante.tutor_asignado: { $ref: '#/components/messages/tutorAsignado' }
+  # ---- Gestión de cuentas (decisión 59, 09/12): publica SRV-08
+  cuentaCreada:
+    address: cuenta.creada
+    description: El administrador creó una cuenta (o aprobó una solicitud). Si es de tutor, SRV-01 la agrega a su catálogo de tutores.
+    messages:
+      cuenta.creada: { $ref: '#/components/messages/cuentaCreada' }
+  cuentaDesact:
+    address: cuenta.desactivada
+    description: Cuenta desactivada (ya no ingresa). Si es de tutor, SRV-01 lo marca inactivo y no deja asignarle estudiantes.
+    messages:
+      cuenta.desactivada: { $ref: '#/components/messages/cuentaEstado' }
+  cuentaReact:
+    address: cuenta.reactivada
+    description: Cuenta reincorporada; vuelve a ingresar con el mismo usuario e historial.
+    messages:
+      cuenta.reactivada: { $ref: '#/components/messages/cuentaEstado' }
+  cuentaCodigo:
+    address: cuenta.codigo_emitido
+    description: |
+      Código de activación o de recuperación de contraseña. SRV-06 lo envía por el correo de prueba.
+      Nota: en producción el proveedor de identidad (Keycloak) envía este correo con su propio SMTP y el código no viaja por el BUS.
+    messages:
+      cuenta.codigo_emitido: { $ref: '#/components/messages/cuentaCodigo' }
 
 operations:
   # ---- Publicaciones (send)
@@ -95,6 +118,10 @@ operations:
   orqPublicaPendiente: { action: send, channel: { $ref: '#/channels/asigPend' }, summary: ORQ publica (compensación E-03), x-publicador: orq }
   srv06PublicaFallida: { action: send, channel: { $ref: '#/channels/notifFall' }, summary: SRV-06 Notificaciones publica, x-publicador: srv06-notificaciones }
   srv01PublicaTutor: { action: send, channel: { $ref: '#/channels/tutorAsig' }, summary: SRV-01 Estudiantes publica, x-publicador: srv01-estudiantes }
+  srv08PublicaCreada: { action: send, channel: { $ref: '#/channels/cuentaCreada' }, summary: SRV-08 Identidad publica, x-publicador: srv08-identidad }
+  srv08PublicaDesactivada: { action: send, channel: { $ref: '#/channels/cuentaDesact' }, summary: SRV-08 Identidad publica, x-publicador: srv08-identidad }
+  srv08PublicaReactivada: { action: send, channel: { $ref: '#/channels/cuentaReact' }, summary: SRV-08 Identidad publica, x-publicador: srv08-identidad }
+  srv08PublicaCodigo: { action: send, channel: { $ref: '#/channels/cuentaCodigo' }, summary: SRV-08 Identidad publica, x-publicador: srv08-identidad }
 
   # ---- Suscripciones (receive), según SUSCRIPCIONES de services/bus/index.js
   orqRecibeLote: { action: receive, channel: { $ref: '#/channels/lotePro' }, summary: 'ORQ crea una instancia por estudiante y ejecuta C-01..C-04' }
@@ -127,6 +154,14 @@ operations:
   srv07RecibePendiente: { action: receive, channel: { $ref: '#/channels/asigPend' }, summary: SRV-07 proyección }
   srv08RecibePendiente: { action: receive, channel: { $ref: '#/channels/asigPend' }, summary: SRV-08 bitácora }
   srv08RecibeTutor: { action: receive, channel: { $ref: '#/channels/tutorAsig' }, summary: SRV-08 bitácora }
+  srv01RecibeCreada: { action: receive, channel: { $ref: '#/channels/cuentaCreada' }, summary: 'SRV-01 agrega el tutor nuevo a su catálogo (solo si rol = TUTOR)' }
+  srv08RecibeCreada: { action: receive, channel: { $ref: '#/channels/cuentaCreada' }, summary: SRV-08 bitácora }
+  srv01RecibeDesactivada: { action: receive, channel: { $ref: '#/channels/cuentaDesact' }, summary: SRV-01 marca al tutor inactivo }
+  srv08RecibeDesactivada: { action: receive, channel: { $ref: '#/channels/cuentaDesact' }, summary: SRV-08 bitácora }
+  srv01RecibeReactivada: { action: receive, channel: { $ref: '#/channels/cuentaReact' }, summary: SRV-01 reactiva al tutor }
+  srv08RecibeReactivada: { action: receive, channel: { $ref: '#/channels/cuentaReact' }, summary: SRV-08 bitácora }
+  srv06RecibeCodigo: { action: receive, channel: { $ref: '#/channels/cuentaCodigo' }, summary: 'SRV-06 envía el correo con el código (solo correo, sin bandeja)' }
+  srv08RecibeCodigo: { action: receive, channel: { $ref: '#/channels/cuentaCodigo' }, summary: SRV-08 bitácora (solo el eventoId) }
 
 components:
   messageTraits:
@@ -260,3 +295,43 @@ components:
           tutorAnterior: { type: [string, 'null'] }
           tutorId: { type: string }
           asignadoPor: { type: string }
+    cuentaCreada:
+      name: cuenta.creada
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          username: { type: string, example: tutor021 }
+          nombre: { type: string }
+          rol: { type: string, enum: [DOCENTE, TUTOR, ORIENTACION, DIRECTIVO] }
+          roles: { type: array, items: { type: string } }
+          tutorId: { type: [string, 'null'], example: TUT-021 }
+          seccion: { type: [string, 'null'], example: 3B }
+          creadoPor: { type: string }
+          origen: { type: string, description: 'ADMINISTRADOR o SOL-<n> si viene de una solicitud' }
+    cuentaEstado:
+      name: cuenta.desactivada / cuenta.reactivada
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          username: { type: string }
+          nombre: { type: string }
+          rol: { type: string }
+          roles: { type: array, items: { type: string } }
+          tutorId: { type: [string, 'null'] }
+          seccion: { type: [string, 'null'] }
+          motivo: { type: [string, 'null'] }
+          por: { type: string }
+    cuentaCodigo:
+      name: cuenta.codigo_emitido
+      traits: [{ $ref: '#/components/messageTraits/sobre' }]
+      payload:
+        type: object
+        properties:
+          username: { type: string }
+          nombre: { type: string }
+          correo: { type: string }
+          proposito: { type: string, enum: [ACTIVACION, RECUPERACION] }
+          codigo: { type: string, description: 6 dígitos, un solo uso (SRV-08 guarda solo su hash) }
+          venceEn: { type: string, format: date-time }

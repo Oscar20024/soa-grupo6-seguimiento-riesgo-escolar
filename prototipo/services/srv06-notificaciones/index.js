@@ -50,6 +50,18 @@ async function iniciar(puerto) {
     'caso.cerrado': (ev) => (ev.datos.cerradoPor === 'ORIENTACION'
       ? avisar(ev, [ev.datos.responsableId, 'DIRECCION'], 'Caso cerrado por orientación', `Orientación cerró el caso ${ev.datos.casoId} tras su atención especializada.`)
       : avisar(ev, [ev.datos.responsableId], 'Caso cerrado', `El caso ${ev.datos.casoId} fue cerrado con mejora sostenida.`)),
+    // Código de activación o de recuperación de contraseña (decisión 59). Solo correo: la persona aún no puede ingresar.
+    'cuenta.codigo_emitido': (ev) => {
+      const d = ev.datos;
+      const activar = d.proposito === 'ACTIVACION';
+      const asunto = activar ? '[Cuenta] Active su cuenta del sistema de seguimiento' : '[Cuenta] Código para restablecer su contraseña';
+      const vence = new Date(d.venceEn).toLocaleString('es-PE', { timeZone: 'America/Lima', dateStyle: 'short', timeStyle: 'short' });
+      const cuerpo = `Hola, ${d.nombre}. Su usuario es ${d.username}. Su código es ${d.codigo} (vence el ${vence}). `
+        + `En la pantalla de ingreso elija "${activar ? 'Activar mi cuenta nueva' : '¿Olvidó su contraseña?'}", escriba su usuario, este código y ${activar ? 'la contraseña que usará' : 'su nueva contraseña'}. Si usted no lo pidió, ignore este correo.`;
+      db.prepare("INSERT INTO correos (destinatario,asunto,cuerpo,estado,proximoIntento,correlationId,eventoId,creadoEn) VALUES (?,?,?,'PENDIENTE',?,?,?,?)")
+        .run(d.correo, asunto, cuerpo, Date.now(), ev.correlationId, ev.eventoId, new Date().toISOString());
+      app.log.info('Correo de cuenta en cola de envío', { correlationId: ev.correlationId, evento: ev.tipo, objeto: d.username, proposito: d.proposito });
+    },
     'asignacion.pendiente': (ev) => avisar(ev, ['DIRECCION'], 'Caso pendiente de asignación',
       `Una alerta de riesgo ${String(ev.datos.nivel).toLowerCase()} (${ev.datos.alertaId}) todavía no pudo registrarse como caso. El sistema reintentará; revise la asignación.`),
   });
@@ -102,6 +114,10 @@ async function iniciar(puerto) {
 
   app.ruta('GET', '/notificaciones/correos', (ctx) => {
     requerirRol(ctx, 'ADMIN');
+    // ?tipo=cuenta: correos de activación y recuperación, con el texto (el administrador los revisa en "Cuentas")
+    if (ctx.query.tipo === 'cuenta') {
+      return { body: db.prepare("SELECT id, destinatario, asunto, cuerpo, estado, intentos, correlationId, creadoEn FROM correos WHERE asunto LIKE '[Cuenta]%' ORDER BY id DESC LIMIT 30").all() };
+    }
     return { body: db.prepare('SELECT id, destinatario, asunto, estado, intentos, ultimoError, correlationId, creadoEn FROM correos ORDER BY id DESC LIMIT 100').all() };
   });
 

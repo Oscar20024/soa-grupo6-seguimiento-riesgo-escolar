@@ -13,7 +13,7 @@
 <body>
   <header class="top">
     <div class="marca">
-      <svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true"><path d="M22 6 L2 18 L8 18 L22 10 L36 18 L42 18 Z" fill="#b38b3a"/><path d="M22 14 L8 23 L13 23 L22 17.5 L31 23 L36 23 Z" fill="#e3ecf6"/></svg>
+      <span id="marca-escudo" class="marca-escudo" aria-hidden="true"></span>
       <div>
         <strong>Seguimiento de estudiantes en riesgo</strong>
         <span>I.E. Mayor FAP René García Castellano, Ica · Prototipo del proceso P-01 (Grupo 6)</span>
@@ -26,15 +26,24 @@
         <button id="reiniciar" class="sec" title="Volver a los datos iniciales de demostración">↺ Reiniciar</button>
       </span>
       <span id="usuario" class="chip"></span>
+      <button id="ayuda" class="sec" type="button" title="Soporte y ayuda" hidden>❓ Ayuda</button>
+      <button id="sonido" class="sec" type="button" aria-pressed="true" title="Sonidos">🔊</button>
       <button id="salir" class="sec" hidden>Salir</button>
     </div>
   </header>
+  <div class="banderines" aria-hidden="true"></div>
 
 
   <main>
     <nav id="menu" hidden></nav>
     <section id="vista"></section>
   </main>
+
+  <footer class="pie" aria-label="Pie de página">
+    <span class="lapices" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span>I.E. Mayor FAP René García Castellano · Ica 2026 · Prototipo SOA del proceso P-01 · Grupo 6</span>
+    <span aria-hidden="true">📚 ✏️ 🎒 📐</span>
+  </footer>
 
   <div id="confirmar-reinicio" class="popover" hidden role="dialog" aria-label="Reiniciar datos">
     <b>¿Volver a los datos iniciales?</b>
@@ -43,6 +52,7 @@
   </div>
   <div id="cubierta" hidden><div>Reiniciando datos…</div></div>
   <div id="toast" hidden></div>
+  <script src="/escuela.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

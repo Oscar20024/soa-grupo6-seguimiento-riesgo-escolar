@@ -11,8 +11,8 @@ Aquí se guardan **todos los documentos PDF** del proyecto (informe, presentaci�
 | [`02_Presentacion/`](02_Presentacion/README.md) | Presentación de la sustentación (`02_Presentacion.pdf`) | ⏳ Pendiente |
 | [`03_Prototipo_y_Codigo/`](03_Prototipo_y_Codigo/README.md) | Cómo se entrega el código (el código vive en `prototipo/`, no se duplica) | ✅ |
 | [`04_Evidencias/`](04_Evidencias/README.md) | Evidencias de las pruebas: éxito, validación, fallo y trazabilidad | ⏳ Pendiente |
-| [`05_Guia_de_Ejecucion/`](05_Guia_de_Ejecucion/README.md) | `Manual_SOA_P01_Grupo6.pdf`: manual de usuario y técnico (39 páginas, portal v0.4) + cómo ejecutar | ✅ |
-| [`06_Apoyo_del_equipo/`](06_Apoyo_del_equipo/README.md) | Para estudiar y preparar la exposición (no se entrega): guion de demostración con capturas, guion de exposición, guía no técnica | ✅ |
+| [`05_Guia_de_Ejecucion/`](05_Guia_de_Ejecucion/README.md) | `Manual_SOA_P01_Grupo6.pdf`: manual de usuario y técnico (46 páginas, portal v0.5 con cuentas y soporte) + cómo ejecutar | ✅ |
+| [`06_Apoyo_del_equipo/`](06_Apoyo_del_equipo/README.md) | Para estudiar y preparar la exposición (no se entrega): **guion rápido de la exposición** (demo en vivo, 15 págs., con escena opcional de cuentas), guion de demostración con capturas, guion de exposición, guía no técnica | ✅ |
 | `fuente/` | Fuente para generar el PDF de `DOCUMENTACION_COMPLETA` | — |
 
 ## Qué se entrega al docente (jueves 10/12, 1:30 p. m.)

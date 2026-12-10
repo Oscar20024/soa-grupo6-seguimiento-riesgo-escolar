@@ -10,7 +10,7 @@ Prototipo **ejecutable** del flujo principal del proceso P-01 diseñado en APF1�
 |---|---|---|
 | Node.js | ≥ 22.13 (probado en 22.23) | Entorno de ejecución de todos los componentes |
 | `node:http`, `node:crypto`, `node:sqlite`, `node:test` | incluidos en Node 22 | Servidores HTTP, JWT/cifrado AES‑256‑GCM, base de datos por servicio, pruebas |
-| Dependencias npm | **ninguna** | Se evitó a propósito para que el prototipo corra sin instalación y en el plan gratuito de Render |
+| Dependencias npm | **ninguna** | Se evitó a propósito para que el prototipo corra sin instalación en cualquier PC o VPS con Node 22 |
 | Navegador moderno | — | Portal web (HTML + JavaScript sin frameworks) |
 
 ## 2. Ejecución local
@@ -19,7 +19,7 @@ Prototipo **ejecutable** del flujo principal del proceso P-01 diseñado en APF1�
 cd prototipo
 npm start                 # modo único (el que se usa con el túnel) → http://localhost:3000 (con datos de demostración)
 npm run start:separado    # cada componente en su propio proceso del sistema operativo (funciona en Windows, macOS y Linux)
-npm test                  # 15 pruebas de extremo a extremo (≈ 25 s)
+npm test                  # 20 pruebas de extremo a extremo (≈ 22 s)
 npm run tunel             # Windows: comparte el portal por Internet (sección 2.1)
 ```
 
@@ -36,7 +36,9 @@ Variables opcionales en `.env.example` (para usarlas: `node --env-file=.env star
 | `tutor020` | TUTOR (3.° C, TUT‑020) **y DOCENTE** | Ídem para 3.° C (sirve para probar la autorización por objeto) |
 | `orienta01` | ORIENTACION | Casos derivados a orientación y atención especializada |
 | `director01` | DIRECTIVO | Panel institucional, todos los casos, derivar, avisos |
-| `admin01` | ADMIN | Centro de control (diagrama en vivo, fallas simuladas, reloj, DLQ), trazabilidad y auditoría; no ve datos de estudiantes |
+| `admin01` | ADMIN | Centro de control (diagrama en vivo, pruebas de contingencia, DLQ), **Cuentas** (crear, aprobar solicitudes, desactivar, reincorporar), **Mesa de ayuda** (Jira simulado), trazabilidad y auditoría; no ve datos de estudiantes |
+
+**Cuentas nuevas y soporte (decisión 59):** el ingreso tiene *Ingreso rápido* con estos perfiles, *¿Olvidó su contraseña?*, *Activar mi cuenta nueva*, *Solicitar una cuenta* y *Soporte y ayuda*. Las cuentas que crea el administrador nacen por activar: el código de 6 dígitos llega al correo de prueba (se lee en *Cuentas → Correos de cuenta enviados*; en la misma PC del servidor también se muestra en pantalla). El correo y Jira están **simulados**.
 
 ### 2.1 Encender para la demo: túnel (Cloudflare Quick Tunnel) — forma oficial
 
@@ -93,7 +95,7 @@ Desde el 07/12 el prototipo **no se publica en Render** (decisión 45). Se deja 
 Portal web ──HTTPS+JWT──► API Gateway (público) ──► SRV-01..SRV-08, ORQ, BUS, OBS (127.0.0.1:4101-4111)
                                                     cada uno con su base SQLite (data/<servicio>.db)
 ORQ ──C-01..C-04 (REST/JSON, timeout, reintentos, circuito)──► SRV-01, SRV-02, SRV-03, SRV-04
-SRV-02/03/04/05/06 ──outbox──► BUS ──colas por consumidor, reintentos, DLQ──► ORQ, SRV-06, SRV-07, SRV-08
+SRV-01/02/03/04/05/06 y ORQ ──outbox──► BUS ──colas por consumidor, reintentos, DLQ──► ORQ, SRV-06, SRV-07, SRV-08
 Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 ```
 
@@ -102,12 +104,12 @@ Todos ──logs JSON con correlationId──► OBS (logs y métricas)
 | API Gateway, SRV-01 a SRV-08, ORQ, BUS, OBS | **Implementado** | Código propio, servidores HTTP independientes |
 | ORQ (orquestador) | **Implementado como orquestador ligero** | Ejecuta el BPMN P-01 en código con estado persistente y temporizadores. Diseño objetivo: Flowable |
 | BUS (broker) | **Implementado como broker ligero** | Colas durables por consumidor, reintentos y DLQ. Diseño objetivo: RabbitMQ |
-| SRV-08 identidad | **Implementado (simplificado)** | Emite JWT HS256, contraseñas con scrypt, bloqueo tras 5 intentos. Diseño objetivo: Keycloak (OIDC + PKCE, RS256, MFA) |
+| SRV-08 identidad | **Implementado (simplificado)** | Emite JWT HS256, contraseñas con scrypt, bloqueo de 1 minuto tras 10 intentos. Diseño objetivo: Keycloak (OIDC + PKCE, RS256, MFA) |
 | OBS | **Implementado (simplificado)** | Colector en memoria. Diseño objetivo: Loki + Prometheus + Grafana + Jaeger |
 | Servidor de correo | **Simulado (mock)** | `services/srv06-notificaciones/adaptadorCorreo.js`; no envía correos reales |
 | Fuente académica Cubicol | **Simulada** con archivos CSV | Adaptador `srv02-academico/adaptadorCsv.js` |
 | Datos de matrícula | **Semilla ficticia** | 20 estudiantes: 3.° B (10, uno retirado) y 3.° C (10, uno sin tutor) |
-| Reloj del proceso | **Simulado** | Permite adelantar días para RN-08/09/10 |
+| Reloj del proceso | **Simulado** | Fecha del proceso en la cabecera. Solo las pruebas automáticas lo adelantan (`POST /orq/reloj/avanzar`) para RN-08/09/10; desde el 09/12 no hay botones en pantalla |
 | Cubicol API, SIAGIE, PostgreSQL por esquema, TLS interno, MFA | **Evolución futura** | |
 
 ## 5. Guion de demostración (≈ 8 min)
@@ -120,7 +122,7 @@ El sistema arranca con **datos de demostración** generados por el flujo real (e
 | Tutor | Mi sección (casos por atender, fichas de colores de todos sus estudiantes) y Avisos. La ficha del caso muestra la **ruta del caso** (abierto → primera atención → seguimiento → cerrado) y se puede imprimir |
 | Orientación | Casos derivados (registrar atención y **cerrar el caso** con el resultado) y Avisos |
 | Equipo directivo | Panel (embudo del proceso, casos por sección y situación, casos que requieren atención, últimos avisos), Casos (con descarga para Excel), **Estudiantes** (directorio y asignación de tutor) y Avisos |
-| Administración | Centro de control (diagrama en vivo, indicadores técnicos, fallas simuladas, reloj), Trazabilidad y Auditoría |
+| Administración | Centro de control (diagrama en vivo, indicadores técnicos, fallas simuladas), Trazabilidad (lista de operaciones filtrable y recorrido de cada una) y Auditoría |
 
 1. **Administración → Centro de control**, en una segunda pestaña o ventana que quede visible.
 2. **Docente → Datos del periodo →** *Llenar con datos de ejemplo* → *Enviar datos del periodo*. El resultado aparece solo (riesgo alto, medio o bajo, con nombres) y en el Centro de control se iluminan Gateway → SRV-02 → SRV-01, BUS → ORQ → SRV-01…04 y BUS → SRV-06/07/08.
@@ -129,7 +131,7 @@ El sistema arranca con **datos de demostración** generados por el flujo real (e
 5. **Orientación → Casos derivados**: el caso que la dirección derivó, con la atención especializada registrada.
 6. **Falla E-01**: Centro de control → *No llegan las notas y asistencia*. Docente, 3.° C → *Llenar con datos de ejemplo* → *Enviar*. La línea ORQ → SRV-02 se pone roja y el Panel avisa que hay estudiantes esperando datos. Desactivar la falla → *Reintentar ahora* → el proceso continúa.
 7. **Validación E-02**: Docente → *Subir archivo de Excel (CSV)* → `prototipo/datos/lote_con_errores_E-02.csv` (también en http://localhost:3000/ejemplos/lote_con_errores_E-02.csv) → *Enviar*. El servidor rechaza la carga y explica cada fila.
-8. **Plazos E-05 y trazabilidad**: Centro de control → *+4 días* → avisos de “Plazo de primera atención vencido”; *+1 día* → los casos sin atender se derivan solos. En *Trazabilidad*, clic en un Correlation ID → reconstrucción completa.
+8. **Trazabilidad**: en *Trazabilidad*, filtrar por el código del estudiante o el número de caso (por ejemplo `0461`) y pulsar *Ver recorrido* → reconstrucción completa. (Los plazos E-05 ya no se muestran en pantalla: se explican y se prueban con `npm test`, decisión 51.)
 
 ## 6. Pruebas automáticas (`npm test`)
 
@@ -149,7 +151,7 @@ prototipo/
 ├─ config/                  registro de servicios y tiempos de confiabilidad (Tabla 20)
 ├─ shared/                  mini-framework HTTP, cliente con reintentos/circuito, JWT, outbox, consumidor idempotente, logs
 ├─ services/<componente>/   gateway, srv01…srv08, orq, bus, obs
-├─ public/                  portal web
+├─ public/                  portal web (index.html, app.js, styles.css y escuela.js: avatares, sonidos y animaciones)
 ├─ datos/                   archivo de ejemplo con errores para demostrar E-02
 └─ test/e2e.test.js         pruebas de extremo a extremo
 ```

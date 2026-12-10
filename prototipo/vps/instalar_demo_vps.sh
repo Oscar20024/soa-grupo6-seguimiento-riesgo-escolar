@@ -127,6 +127,7 @@ SERVICE_CLIENT_SECRET=$(azar 32)
 DATA_KEY=$(azar 32)
 RATE_LIMIT_POR_MIN=1200
 LOG_STDOUT=0
+HOST=127.0.0.1
 EOF
 chown root:"$USUARIO" "$CONF/demo.env"; chmod 640 "$CONF/demo.env"
 umask 022
@@ -194,7 +195,8 @@ case "${1:-}" in
     echo "Trayendo cambios de GitHub…"
     git -C "$REPO" pull --ff-only || { echo "No se pudo actualizar (mensaje de arriba). La demo sigue con la versión anterior."; exit 1; }
     rm -rf /opt/soa-p01/app && mkdir -p /opt/soa-p01/app
-    tar -C "$REPO/prototipo" --exclude=./data --exclude=./node_modules -cf - . | tar -C /opt/soa-p01/app -xf -
+    tar -C "$REPO/prototipo" --exclude=./data --exclude=./node_modules -cf - . | tar -C /opt/soa-p01/app -xf - \
+      || { echo "No se pudo copiar la versión nueva; revise el clon y vuelva a ejecutar el instalador."; exit 1; }
     chown -R soa-demo:soa-demo /opt/soa-p01/app
     git -C "$REPO" log -1 --format='%h · %ad · %s' --date=format:'%d/%m %H:%M' >/etc/soa-p01/version
     systemctl restart soa-p01-web

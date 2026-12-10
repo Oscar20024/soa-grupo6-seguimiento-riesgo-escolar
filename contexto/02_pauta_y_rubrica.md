@@ -46,7 +46,7 @@ Interpretación del equipo (basada en el texto de la pauta):
 | 3 | Diseño y arquitectura SOA | 4 | Diagrama actualizado con lo implementado/simulado/futuro, inventario completo |
 | 4 | Contratos e integración | 3 | OpenAPI + AsyncAPI extraídos del código, secuencia real (traza) |
 | 5 | Implementación y demostración | 3 | Prototipo en vivo por túnel desde la PC de Oscar (la pauta no exige publicarlo en internet; decisión 45) + `npm test` + guion de demo |
-| 6 | Confiabilidad y errores | 2 | E-01..E-07 demostrables desde el panel de escenarios |
+| 6 | Confiabilidad y errores | 2 | E-01, E-03, E-04, E-06, E-07 desde Pruebas de contingencia; E-02 con el lote con errores; E-05 con `npm test` (sin botones del reloj desde el 09/12) |
 | 7 | Seguridad, auditoría, monitoreo | 2 | JWT, rol/objeto, cifrado, bitácora inmutable, trazabilidad, métricas |
 | 8 | Sustentación y defensa | 2 | Todos dominan el proyecto completo; ensayo con preguntas probables |
 

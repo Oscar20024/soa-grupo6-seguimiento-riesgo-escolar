@@ -1,6 +1,6 @@
 # 10 · Cómo exponer la página web (guion de demostración)
 
-> **Para estudiar y exponer, usar `documentacion/06_Apoyo_del_equipo/Guion_demostracion_P01.pdf`** (09/12: guía desde cero en lenguaje simple, 11 escenas con capturas, qué ves, qué pulsar y qué decir, preguntas y glosario). La versión anterior para imprimir, `Guion_exposicion_web_P01.pdf`, está en la misma carpeta. En la escena de plazos, adelantar el reloj hasta pasar la fecha del plazo (+4 días y luego +1; con fin de semana de por medio hacen falta 6).
+> **Para la demo en vivo, usar `documentacion/06_Apoyo_del_equipo/Guion_rapido_exposicion_P01.pdf`** (decisión 54). Para estudiar, `Guion_demostracion_P01.pdf` (09/12: guía desde cero en lenguaje simple, 11 escenas con capturas, qué ves, qué pulsar y qué decir, preguntas y glosario). La versión anterior para imprimir, `Guion_exposicion_web_P01.pdf`, está en la misma carpeta. El reloj del proceso ya no está en pantalla (decisión 51): los plazos se explican y se prueban con `npm test`.
 
 Para la sustentación del Proyecto Final (criterios 5 “Implementación y demostración” y 8 “Sustentación y defensa”, más la evidencia en vivo de los criterios 4, 6 y 7).
 
@@ -36,7 +36,7 @@ Reparto sugerido: tres bloques de tres pasos, uno por integrante. Ajústenlo a l
 | 3 | 1 min | Docente | Escribir 50 faltas en un estudiante (la tabla lo marca), o *Subir archivo* con el CSV con errores (`prototipo/datos/lote_con_errores_E-02.csv`, o http://localhost:3000/ejemplos/lote_con_errores_E-02.csv). | Si más del 5 % de las filas tiene error, el lote se rechaza con 422 y el detalle de cada fila (RFC 9457). | Prueba 2, criterio 6 |
 | 4 | 1,5 min | Tutor de 3.° B | Abrir el caso de “Atender primero”, leer *¿Por qué se abrió este caso?*, registrar una entrevista. Señalar la **ruta del caso**. | C-06 con Idempotency-Key: un doble clic no duplica. SRV-05 cifra el texto (AES-256-GCM) y publica `intervencion.registrada`; el ORQ pasa el caso a En atención y programa la revisión de 15 días. | Criterios 4 y 7 |
 | 5 | 2 min | Administración | Activar *No llegan las notas y asistencia*. Con *Ver como* → Docente, enviar 3.° C. Volver: líneas rojas, “Esperando datos”. Desactivar y *Reintentar ahora*. | Timeout 5 s, 3 reintentos (2-4-8 s), circuito abierto 60 s. Nada se pierde: la instancia espera y se reanuda. Distinguir **fallo confirmado** (4xx, no se reintenta) de **resultado desconocido por timeout** (se reintenta con la misma clave). | Prueba 3, criterio 6 |
-| 6 | 1 min | Administración → Equipo directivo | Reloj del proceso *+4 días* (recordatorio y aviso a dirección) y *+1 día* (derivación automática). Ver el Panel. | Los temporizadores del BPMN viven en el ORQ: 3 días hábiles (alto) o 5 (medio) y 24 h más para escalar (RN-08, RN-10). | Criterios 2 y 6 |
+| 6 | 1 min | Equipo directivo | ~~Reloj del proceso~~ (retirado el 09/12, decisión 51): explicar los plazos con palabras y mostrar el Panel; la derivación automática se prueba con `npm test`. | Los temporizadores del BPMN viven en el ORQ: 3 días hábiles (alto) o 5 (medio) y 24 h más para escalar (RN-08, RN-10). | Criterios 2 y 6 |
 | 7 | 1 min | Equipo directivo | Estudiantes → Antonella no tiene tutor → *Asignar*. Como Docente, reenviar 3.° C (*Enviar actualización*): se abre su caso. | RN-01: sin tutor no se evalúa. SRV-01 es dueño de la matrícula; el cambio publica `estudiante.tutor_asignado` y queda en la bitácora. | Criterio 3 |
 | 8 | 1 min | Orientación | Abrir el caso derivado, registrar una sesión, *Cerrar caso* con el resultado. | Autorización en dos niveles: rol por ruta en el gateway y por objeto en el servicio. El detalle de orientación solo lo ve orientación (Tabla 24). | Criterio 7 |
 | 9 | 1,5 min | Administración | Trazabilidad → una operación reciente: registros de varios componentes en orden con +ms. Auditoría: no se puede editar ni borrar. | El Correlation ID nace en el gateway y viaja en HTTP y en los eventos; el de cada estudiante es `<lote>.<código>`, así se ve un alumno o el lote completo. | Prueba 4, criterio 7 |
@@ -48,9 +48,9 @@ Cierre (30 s): “Lo que vieron es el proceso P-01 del BPMN funcionando de punta
 | Es real (se ejecuta y se puede verificar) | Está simulado (y por qué) | Queda para producción |
 |---|---|---|
 | 11 procesos HTTP independientes, cada uno con su base SQLite | Datos de estudiantes: ficticios (Ley 29733, menores) | Integración con Cubicol y SIAGIE (requiere autorización) |
-| Contratos C-01..C-06, timeouts, reintentos con espera creciente, circuito, idempotencia | Cubicol → archivo CSV con su adaptador | Flowable en lugar del ORQ ligero |
+| Contratos C-01..C-08 (C-07 y C-08 propuestos), timeouts, reintentos con espera creciente, circuito, idempotencia | Cubicol → archivo CSV con su adaptador | Flowable en lugar del ORQ ligero |
 | Eventos por el BUS con colas por consumidor, reintentos, DLQ y outbox | Correo → adaptador con fallas inyectables | RabbitMQ en lugar del BUS ligero |
-| Orquestador con estado persistente, temporizadores y compensación | Reloj del proceso adelantable (para ver plazos en minutos) | Keycloak (OIDC, MFA) en lugar de SRV-08 |
+| Orquestador con estado persistente, temporizadores y compensación | Reloj del proceso simulado (lo adelantan las pruebas automáticas) | Keycloak (OIDC, MFA) en lugar de SRV-08 |
 | JWT, rol por ruta + por objeto, cifrado AES-256, bitácora de solo agregado | Fallas activadas desde un panel (para repetirlas a voluntad) | PostgreSQL, Grafana/Loki/Prometheus, TLS interno |
 | 15 pruebas automáticas de extremo a extremo | “Ver como” y Reiniciar: ayudas de sustentación, no funciones del producto | — |
 

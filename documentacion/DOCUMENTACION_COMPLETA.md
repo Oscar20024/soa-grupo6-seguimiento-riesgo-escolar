@@ -3,7 +3,7 @@
 **Seguimiento de estudiantes en riesgo escolar · I.E. Mayor FAP René García Castellano, Ica 2026**
 Curso Arquitectura Orientada al Servicio · Docente: Custodio Loyola, Cristian Max · **Grupo 6:** Bustamante Pillaca, Mayra Carolina · Gutierrez Rojas, Oscar Antonio · Ramirez Gutierrez, Diego Kevin.
 
-_Versión del documento: 04/12/2026 · Portal v0.4 · paquete 0.2.0 · 15/15 pruebas en verde · Entrega del Proyecto Final: jueves 10/12/2026, 1:30 p. m._
+_Versión del documento: 09/12/2026 · Portal v0.5 (con las decisiones 51-59) · paquete 0.2.0 · 20/20 pruebas en verde · Entrega del Proyecto Final: jueves 10/12/2026, 1:30 p. m._
 
 Este documento reúne en un solo lugar todo lo que hay que saber del proyecto: qué problema resuelve, qué se pide, qué se construyó, cómo está conectado, qué errores maneja, qué está simulado, qué falta y cómo ejecutarlo. Está pensado para una persona o una IA que abre la carpeta por primera vez. El detalle de cada tema está en los archivos que se citan.
 
@@ -51,15 +51,16 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
 │  ├─ 03_Prototipo_y_Codigo/             Cómo se entrega el código (vive en prototipo/)
 │  ├─ 04_Evidencias/                     Evidencias: éxito, validación, fallo, trazabilidad (pendiente)
 │  ├─ 05_Guia_de_Ejecucion/              Manual_SOA_P01_Grupo6.pdf (usuario y técnico)
-│  └─ 06_Apoyo_del_equipo/               No se entrega: Guion_demostracion_P01.pdf (estudio, letra grande),
+│  └─ 06_Apoyo_del_equipo/               No se entrega: Guion_rapido_exposicion_P01.pdf (demo en vivo, 09/12),
+│                                        Guion_demostracion_P01.pdf (estudio, letra grande),
 │                                        Guion_exposicion_web_P01.pdf, Guia_entender_el_sistema_P01.pdf
-│                                        y fuente_guion_demostracion/
+│                                        fuente_guion_demostracion/ y fuente_guion_rapido/
 ├─ contexto/                    ← MEMORIA DE TRABAJO DEL PROYECTO (para el equipo y para la IA)
 │  ├─ 00_LEEME.md               Índice del contexto y cómo retomar
 │  ├─ 01_proyecto.md            Organización, problema, objetivos, actores, alcance, evolución APF1→Final
 │  ├─ 02_pauta_y_rubrica.md     Qué pide la pauta, rúbrica de 20 puntos, entregables
 │  ├─ 03_diseno_apf3.md         Resumen del diseño APF3 (servicios, contratos, reglas, errores, seguridad)
-│  ├─ 04_decisiones_prototipo.md Decisiones (ADR) y 42 diferencias con el APF3 para el informe
+│  ├─ 04_decisiones_prototipo.md Decisiones (ADR) y decisiones 1-55 (diferencias con el APF3) para el informe
 │  ├─ 05_estado_y_plan.md       Estado por entregable, plan día por día, backlog, preguntas del docente
 │  ├─ 06_bitacora.md            Historia de cambios sesión por sesión
 │  ├─ 07_auditoria_portal_2026-11-29.md  Auditoría del portal v0.2
@@ -75,10 +76,10 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
    ├─ config/                   Puertos y tiempos (Tabla 20 del APF3)
    ├─ shared/                   Mini-framework HTTP, cliente con reintentos y circuito, JWT, outbox, logs
    ├─ services/                 gateway, srv01…srv08, orq, bus, obs
-   ├─ public/                   Portal web (HTML + JS sin frameworks)
+   ├─ public/                   Portal web (HTML + JS sin frameworks; escuela.js: avatares, sonidos y animaciones)
    ├─ contratos/                openapi.yaml y asyncapi.yaml
    ├─ datos/                    CSV con errores para demostrar E-02
-   ├─ test/e2e.test.js          15 pruebas de extremo a extremo
+   ├─ test/e2e.test.js          20 pruebas de extremo a extremo
    ├─ vps/instalar_demo_vps.sh  Instala y enciende la demo en un VPS, también por túnel (decisión 50)
    └─ compartir_tunel.ps1       Script del túnel (npm run tunel)
 ```
@@ -100,7 +101,7 @@ SOA_Grupo6_contexto_y_prototipo_v0.1/          (repositorio GitHub: soa-grupo6-s
 | **Alcance** | Proceso P-01 completo y los servicios que lo soportan; 5 perfiles; datos ficticios de 2 secciones (3.° B y 3.° C). |
 | **Fuera de alcance** | Integración real con Cubicol o SIAGIE (requiere autorización), acceso de estudiantes y familias, la atención psicológica en sí, procesos distintos de P-01. |
 | **Supuestos** | Datos ficticios; umbrales de RN-03 a RN-10 preliminares (validar con tutoría y orientación); fechas de bimestre referenciales. |
-| **Restricciones** | Costo cero (plan gratuito de Render: 512 MB, sin red privada, se duerme a los 15 min, disco efímero); sin dependencias de terceros; datos de menores (Ley 29733 y D. S. 016-2024-JUS). |
+| **Restricciones** | Costo cero (se comparte por túnel gratuito desde una PC del grupo o el VPS del equipo; diseñado también para caber en un plan gratuito de 512 MB); sin dependencias de terceros; datos de menores (Ley 29733 y D. S. 016-2024-JUS). |
 | **Indicadores del proceso** | Tiempo de la alerta a la primera atención; % de casos atendidos en plazo; % cerrados con mejora; casos derivados por periodo. |
 
 Evolución del trabajo: APF1 (problema y propuesta, 7 servicios) → APF2 (diseño detallado, 8 servicios, ORQ + BUS) → APF3 (integración BPM-SOA, contratos, confiabilidad, seguridad; el prototipo quedó como recomendación) → **Final (prototipo verificable)**. Detalle en `contexto/01_proyecto.md`.
@@ -120,7 +121,7 @@ Fuente original: `contexto/fuentes/originales/Indicaciones_Proyecto_Final_SOA_Se
 | 3 | Diseño y arquitectura SOA | 4 | Sección 7, manual B1, inventario completo |
 | 4 | Contratos e integración | 3 | `prototipo/contratos/openapi.yaml` y `asyncapi.yaml`; secuencia real en Trazabilidad |
 | 5 | Implementación y demostración | 3 | Prototipo + 15 pruebas + guion de exposición |
-| 6 | Confiabilidad y errores | 2 | E-01 a E-07 demostrables desde el Centro de control |
+| 6 | Confiabilidad y errores | 2 | E-01, E-03, E-04, E-06 y E-07 desde Pruebas de contingencia; E-02 con el CSV con errores; E-05 con `npm test` |
 | 7 | Seguridad, auditoría, monitoreo | 2 | JWT, rol por ruta y por objeto, cifrado, bitácora inmutable, Correlation ID |
 | 8 | Sustentación y defensa | 2 | `10_guion_exposicion_web.md`, preguntas probables en `05` |
 
@@ -148,11 +149,15 @@ Fuente original: `contexto/fuentes/originales/Indicaciones_Proyecto_Final_SOA_Se
 | RF-12 | Revisar cada 15 días y cerrar tras 2 revisiones sin riesgo con al menos 1 atención, o derivar si no mejora | Sistema | ORQ (RN-09) | RN-09 |
 | RF-13 | Atender y cerrar los casos derivados | Orientación | Portal → Casos derivados; SRV-04 ESCALADO → CERRADO | Orientación cierra |
 | RF-14 | Ver un panel institucional: embudo del proceso, casos por sección y situación, vencidos, últimos avisos | Dirección | SRV-07 `GET /reportes/indicadores` | Prueba de sesión |
-| RF-15 | Asignar tutor a un estudiante que no lo tiene | Dirección | Portal → Estudiantes; SRV-01 `PATCH /estudiantes/{codigo}/tutor` | RN-01 |
+| RF-15 | Asignar tutor a un estudiante que no lo tiene, o cambiarlo (p. ej. pasar a otro tutor los estudiantes de un tutor desactivado) | Dirección | Portal → Estudiantes; SRV-01 `PATCH /estudiantes/{codigo}/tutor` | RN-01, Cuentas |
 | RF-16 | Descargar listas para Excel e imprimir la ficha del caso | Dirección, tutor | Portal | — |
-| RF-17 | Supervisar el funcionamiento técnico, simular fallas, adelantar el reloj y reenviar mensajes fallidos | Administración | Centro de control; gateway, ORQ, BUS | Pruebas 3a-3e |
+| RF-17 | Supervisar el funcionamiento técnico, provocar fallas de prueba y reenviar mensajes fallidos | Administración | Centro de control; gateway, ORQ, BUS | Pruebas 3a-3e |
 | RF-18 | Reconstruir cualquier operación por Correlation ID y consultar la bitácora | Administración, dirección | OBS, SRV-08 | Prueba 4 |
 | RF-19 | Una persona con varios roles cambia de rol sin volver a ingresar | Tutor-docente | SRV-08 `POST /auth/rol` | Varios roles |
+| RF-20 | Crear cuentas para docentes, tutores, orientación y dirección; desactivarlas (con motivo) y reincorporarlas | Administración | Portal → Cuentas; SRV-08 `/usuarios` | Cuentas: tutor nuevo |
+| RF-21 | Pedir una cuenta desde la pantalla de ingreso; el administrador la aprueba o la rechaza con motivo | Personal nuevo, administración | Ingreso → Solicitar una cuenta; SRV-08 `/auth/solicitudes`, `/usuarios/solicitudes` | Cuentas: solicitud |
+| RF-22 | Activar una cuenta nueva y recuperar la contraseña con un código de un solo uso enviado por correo | Todo el personal | Ingreso → Activar mi cuenta / ¿Olvidó su contraseña?; SRV-08 + SRV-06 | Recuperar contraseña |
+| RF-23 | Soporte y ayuda: preguntas frecuentes, ticket en la mesa de ayuda y consulta de su estado; tablero de tickets para el administrador | Todos, administración | Ingreso y botón ❓ Ayuda; Portal → Mesa de ayuda; SRV-08 `/soporte/tickets` (Jira simulado) | Soporte |
 
 ### 4.2 No funcionales
 
@@ -198,9 +203,11 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
 | TUTOR | `tutor014` (3.° B, TUT-014) · `tutor020` (3.° C, TUT-020) | Mi sección, Avisos | Ver y atender casos **de su sección**; derivar | Ver otra sección (403); cerrar casos |
 | ORIENTACION | `orienta01` | Casos derivados, Avisos | Atender y **cerrar** casos derivados; ver el detalle de sus sesiones | Ver casos no derivados |
 | DIRECTIVO | `director01` | Panel, Casos, Estudiantes, Avisos | Ver todo; derivar; asignar tutor; bitácora | Pasar casos a En atención o Cerrado (lo hace el ORQ) |
-| ADMIN | `admin01` | Centro de control, Trazabilidad, Auditoría | Provocar fallas (Pruebas de contingencia), adelantar el reloj, reenviar DLQ, ver logs | Ver nombres o datos de estudiantes |
+| ADMIN | `admin01` | Centro de control, Cuentas, Mesa de ayuda, Trazabilidad, Auditoría | Provocar fallas (Pruebas de contingencia), reenviar DLQ, ver logs y el recorrido de cada operación; crear, desactivar y reincorporar cuentas; aprobar solicitudes; atender tickets | Ver nombres o datos de estudiantes; ver contraseñas; desactivar su propia cuenta |
 
-**Contraseña:** en una PC sin configurar, `demo2026` (la pantalla de ingreso la muestra como ayuda). Con `DEMO_PASSWORD` definida (túnel, Render) es la que elija el equipo y no se muestra.
+**Contraseña:** en una PC sin configurar, `demo2026` (el ingreso rápido la completa sola). Con `DEMO_PASSWORD` definida (túnel o VPS) es la que elija el equipo y no se muestra: se escribe una vez y el ingreso rápido la recuerda mientras la pestaña esté abierta.
+
+**Cuentas nuevas (decisión 59, 09/12):** además de los 6 perfiles de prueba, el administrador puede crear cuentas (el usuario se genera solo: `docente02`, `tutor021` con `TUT-021`, `orienta02`, `director02`) o aprobar las que se piden desde el ingreso. La cuenta nace **por activar**: la persona recibe un correo con un código de 6 dígitos y elige su contraseña en *Activar mi cuenta nueva*. Una cuenta **desactivada** no ingresa (403) pero conserva su usuario e historial; *Reincorporar* le devuelve el acceso. El tutor nuevo entra al catálogo de SRV-01 por el evento `cuenta.creada` y la dirección le asigna estudiantes en *Estudiantes → Cambiar*.
 
 **Dos niveles de autorización:** 1) el gateway aplica el **rol por ruta** (tabla `RUTAS` de `services/gateway/index.js`); 2) cada servicio aplica la **regla por objeto** (por ejemplo, SRV-04 compara `responsableId` con el `tutorId` del token; orientación solo ve casos `ESCALADO` y, desde el 08/12, también puede **leer** —no modificar— el caso que cerró tras atenderlo como derivado). Entre servicios se usan **tokens de servicio** con alcances mínimos: ORQ (`estudiantes:leer`, `academico:leer`, `riesgo:evaluar`, `casos:crear`, `casos:estado`, `casos:leer`), SRV-02 (`estudiantes:leer`), gateway (`auditoria:escribir`).
 
@@ -225,7 +232,7 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
                                 ▼               ▼               ▼
                       SRV-06 Notificaciones  SRV-07 Reportes  SRV-08 Bitácora
    Todos ──► OBS :4111 (logs JSON con Correlation ID, métricas)
-   Externos simulados: Cubicol → archivo CSV (adaptador en SRV-02) · Correo → adaptador SMTP simulado (SRV-06)
+   Externos simulados: Cubicol → archivo CSV (adaptador en SRV-02) · Correo → adaptador SMTP simulado (SRV-06) · Jira → adaptador simulado (SRV-08)
 ```
 
 ### Inventario de componentes
@@ -233,14 +240,14 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
 | Id | Nombre | Puerto | Responsabilidad | Datos que gestiona (SQLite propia) | Llama a | Publica | Consume |
 |---|---|---|---|---|---|---|---|
 | Gateway | API Gateway | 3000 (público) | Entrada única; JWT; rol por ruta; límite de tasa; Correlation ID; sirve el portal; ayudas de demo | — | Todos | — | — |
-| SRV-01 | Estudiantes | 4101 | Matrícula, sección y tutor | `estudiantes`, `historial_tutor` | — | `estudiante.tutor_asignado` | — |
+| SRV-01 | Estudiantes | 4101 | Matrícula, sección y tutor; catálogo de tutores | `estudiantes`, `historial_tutor`, `tutores` | — | `estudiante.tutor_asignado` | `cuenta.creada`, `cuenta.desactivada`, `cuenta.reactivada` |
 | SRV-02 | Académico | 4102 | Valida e importa lotes; indicadores; calendario y fecha de corte | `lotes`, `indicadores` | SRV-01 (C-01) | `lote.procesado` | — |
 | SRV-03 | Riesgo y Alertas | 4103 | Aplica RN-03 a RN-06; genera alertas | `evaluaciones` | — | `alerta.generada` | — |
 | SRV-04 | Casos | 4104 | Crea, asigna, deriva y cierra casos; estados, plazos, historial | `casos`, `historial`, `idempotencia` | — | `caso.asignado`, `caso.escalado`, `caso.cerrado` | — |
 | SRV-05 | Intervenciones | 4105 | Atenciones y acuerdos, cifrados con AES-256-GCM | `intervenciones`, `idempotencia` | SRV-04 (C-07) | `intervencion.registrada` | — |
-| SRV-06 | Notificaciones | 4106 | Bandeja interna y correo a partir de eventos | `bandeja`, `correos` | SMTP simulado | `notificacion.fallida` | `caso.asignado`, `recordatorio.plazo`, `caso.escalado`, `caso.cerrado`, `asignacion.pendiente` |
+| SRV-06 | Notificaciones | 4106 | Bandeja interna y correo a partir de eventos (incluye los códigos de cuenta) | `bandeja`, `correos` | SMTP simulado | `notificacion.fallida` | `caso.asignado`, `recordatorio.plazo`, `caso.escalado`, `caso.cerrado`, `asignacion.pendiente`, `cuenta.codigo_emitido` |
 | SRV-07 | Reportes | 4107 | Indicadores del proceso (proyección de lectura, consistencia eventual) | `alertas`, `casos`, `lotes`, `contadores` | — | — | 8 eventos de negocio |
-| SRV-08 | Identidad y Auditoría | 4108 | Login, tokens de usuario y de servicio, roles, bloqueo, bitácora inmutable | `usuarios`, `clientes`, `intentos`, `bitacora` | — | — | Todos los eventos (bitácora) |
+| SRV-08 | Identidad y Auditoría | 4108 | Login, tokens de usuario y de servicio, roles, bloqueo, bitácora inmutable; cuentas, solicitudes, códigos de activación y recuperación; mesa de ayuda (adaptador de Jira simulado) | `usuarios`, `clientes`, `intentos`, `bitacora`, `solicitudes`, `codigos`, `tickets`, `outbox` | Jira simulado | `cuenta.creada`, `cuenta.desactivada`, `cuenta.reactivada`, `cuenta.codigo_emitido` | Todos los eventos (bitácora) |
 | ORQ | Orquestador | 4109 | Ejecuta el BPMN P-01: una instancia por estudiante, C-01..C-04, temporizadores RN-08/09/10, compensación | `instancias`, `historial` | SRV-01, 02, 03, 04 | `recordatorio.plazo`, `asignacion.pendiente` | `lote.procesado`, `intervencion.registrada`, `caso.escalado`, `caso.cerrado` |
 | BUS | Mensajería | 4110 | Recibe eventos, cola durable por consumidor, FIFO, reintentos 1-5-15-30-60, DLQ | `cola` | Consumidores (`POST /eventos`) | — | — |
 | OBS | Observabilidad | 4111 | Recibe logs de todos; búsqueda por Correlation ID; métricas 4xx/5xx/p95 | En memoria | — | — | — |
@@ -288,7 +295,7 @@ Los umbrales son **preliminares** y se cambian en un solo archivo sin tocar el p
 14. **Sin atención a tiempo (RN-10):** recordatorio y aviso a dirección; 24 h después, derivación automática.
 15. **Orientación:** atiende el caso derivado y lo cierra con el resultado.
 
-Para verlo en vivo: *Administración → Centro de control* en una pestaña; en otra, *Docente → Llenar con datos de ejemplo → Enviar*. Luego *Trazabilidad* con el Correlation ID.
+Para verlo en vivo: *Administración → Centro de control* en una pestaña; en otra, *Docente → Llenar con datos de ejemplo → Enviar*. Luego *Trazabilidad*: elegir la operación de la lista (filtrable por código del estudiante, número de caso o lo que pasó) y pulsar *Ver recorrido*.
 
 ---
 
@@ -298,7 +305,7 @@ Para verlo en vivo: *Administración → Centro de control* en una pestaña; en 
 
 | Estado | En el portal | Pasa a | Quién lo cambia |
 |---|---|---|---|
-| PENDIENTE_ASIGNACION | Pendiente de asignación | ASIGNADO | ORQ al recuperarse SRV-04, o dirección |
+| PENDIENTE_ASIGNACION | Pendiente de asignación (estado de la instancia del ORQ, no del caso en SRV-04; diferencia 7) | ASIGNADO | ORQ al recuperarse SRV-04 |
 | ASIGNADO | Sin atender | EN_ATENCION, ESCALADO | ORQ (atención registrada o RN-10); tutor o dirección (derivar) |
 | EN_ATENCION | En atención | EN_SEGUIMIENTO, ESCALADO | ORQ (primera revisión); tutor o dirección |
 | EN_SEGUIMIENTO | En seguimiento | CERRADO, ESCALADO | ORQ (RN-09) |
@@ -311,7 +318,7 @@ Para verlo en vivo: *Administración → Centro de control* en una pestaña; en 
 
 ## 10. Contratos y eventos
 
-Archivos completos: `prototipo/contratos/openapi.yaml` (43 rutas) y `prototipo/contratos/asyncapi.yaml` (11 eventos).
+Archivos completos: `prototipo/contratos/openapi.yaml` (59 operaciones) y `prototipo/contratos/asyncapi.yaml` (15 eventos). Las rutas de cuentas, recuperación de contraseña y mesa de ayuda (decisión 59) son de soporte del sistema: no cambian C-01..C-08.
 
 | Id | Quién → a quién | Operación | Timeout | Reintentos | Idempotencia |
 |---|---|---|---|---|---|
@@ -322,7 +329,7 @@ Archivos completos: `prototipo/contratos/openapi.yaml` (43 rutas) y `prototipo/c
 | C-05 | SRV-04 → BUS | evento `caso.asignado` | — | BUS 1-5-15-30-60 | `eventoId` |
 | C-06 | Tutor → Gateway → SRV-05 | `POST /casos/{id}/intervenciones` | 5 s | ninguno automático | Idempotency-Key del formulario |
 | C-07* | SRV-05 → SRV-04 | `GET /casos/{id}` | — | ninguno | GET |
-| C-08* | ORQ → SRV-04 | `PATCH /casos/{id}/estado` | 3 s | 2 | `If-Match` + transiciones válidas |
+| C-08* | ORQ → SRV-04 | `PATCH /casos/{id}/estado` | 3 s | 2 (hacia EN_ATENCION reintenta el BUS) | Transiciones válidas (409); el ORQ no envía If-Match |
 
 \* Propuestos por el prototipo (no estaban numerados en el APF3).
 
@@ -338,6 +345,9 @@ Archivos completos: `prototipo/contratos/openapi.yaml` (43 rutas) y `prototipo/c
 | `asignacion.pendiente` | ORQ | SRV-06, SRV-07, SRV-08 |
 | `notificacion.fallida` | SRV-06 | SRV-08 |
 | `estudiante.tutor_asignado` | SRV-01 | SRV-08 |
+| `cuenta.creada` | SRV-08 | SRV-01 (catálogo de tutores), SRV-08 |
+| `cuenta.desactivada` / `cuenta.reactivada` | SRV-08 | SRV-01 (tutor activo o no), SRV-08 |
+| `cuenta.codigo_emitido` | SRV-08 | SRV-06 (correo con el código), SRV-08 |
 | `intervencion.anulada` | (reservado: falta la operación en SRV-05) | ORQ, SRV-07, SRV-08 |
 
 Sobre común de todos los eventos: `eventoId`, `tipo`, `version`, `ocurridoEn`, `correlationId`, `publicador`, `datos`. Errores HTTP en formato RFC 9457 (`application/problem+json`) con `correlationId`.
@@ -371,7 +381,7 @@ Sobre común de todos los eventos: `eventoId`, `tipo`, `version`, `ocurridoEn`, 
 | E-02 | Lote con errores | Validación de SRV-02 | Más del 5 % → rechazo con detalle por fila; si no, acepta las válidas | Subir `datos/lote_con_errores_E-02.csv` | 2 |
 | E-03 | SRV-04 caído al crear el caso | Fallo transitorio en C-04 | Compensación: pendiente de asignación + aviso a dirección; crea el caso al recuperarse | *Registro de casos no disponible* + cargar datos | 3c |
 | E-04 | No se entrega una notificación | Error del consumidor o del SMTP | Reintentos del BUS, DLQ, reenvío manual; el aviso queda en la bandeja; `notificacion.fallida` | *Avisos no disponibles* o *Correo no disponible* | 3e |
-| E-05 | El tutor no atiende a tiempo | Temporizador del ORQ | Recordatorio + aviso a dirección; 24 h después, derivación | Reloj +4 días, luego +1 | E-05 |
+| E-05 | El tutor no atiende a tiempo | Temporizador del ORQ | Recordatorio + aviso a dirección; 24 h después, derivación | Prueba automática `E-05 / RN-10` (adelanta el reloj por la API; desde el 09/12 ya no hay botones en pantalla, decisión 51) | E-05 |
 | E-06 | Se pierde la respuesta de C-04 | Timeout | Reintento con la misma clave; no duplica | *Respuesta lenta al abrir un caso* + cargar datos; ver WARN en Trazabilidad | 3b |
 | E-07 | BUS caído | Error al publicar | Los eventos esperan en la outbox de cada servicio | *Mensajería interna caída* + cargar datos; desactivar | 3d |
 | E-08 | Reinicio del ORQ | — | Diseño: retomar desde el último paso | **No demostrable aún** (las bases se recrean al arrancar) | — |
@@ -382,13 +392,15 @@ Al marcar una falla en el Centro de control (panel **“Pruebas de contingencia�
 
 ## 12. Seguridad, auditoría y monitoreo
 
-- **Autenticación:** SRV-08 emite JWT HS256. Usuario: 15 minutos, renovación automática cuando faltan 4 (`POST /auth/renovar`). Servicio: 5 minutos, `client_credentials`. Contraseñas con **scrypt**; bloqueo de 5 minutos tras 5 fallos por usuario e IP.
+- **Autenticación:** SRV-08 emite JWT HS256. Usuario: 15 minutos, renovación automática cuando faltan 4 (`POST /auth/renovar`). Servicio: 5 minutos, `client_credentials`. Contraseñas con **scrypt**; bloqueo de 1 minuto tras 10 fallos por usuario e IP.
 - **Autorización:** rol por ruta en el gateway + regla por objeto en cada servicio. El rol activo es el único que autoriza; `POST /auth/rol` lo cambia validando contra los roles guardados.
 - **Protección de datos:** descripción y acuerdos de las atenciones cifrados con **AES-256-GCM** en SRV-05. El detalle de orientación solo lo ve orientación. Administración no ve nombres. Token solo en memoria del navegador. Secretos por variables de entorno.
-- **Bitácora inmutable:** SRV-08 registra login, cambios de rol, renovaciones, fallas simuladas, reinicios y todos los eventos de negocio. Triggers de la base impiden modificar o borrar.
+- **Bitácora inmutable:** SRV-08 registra login, cambios de rol, renovaciones, pruebas de contingencia y todos los eventos de negocio (el reinicio de datos de demostración recrea la bitácora y queda como aviso en los logs del gateway). Triggers de la base impiden modificar o borrar.
 - **Correlation ID:** lo genera el gateway (o el ORQ en los temporizadores), viaja en HTTP y en eventos, se guarda en la bitácora y se devuelve en cada respuesta y error.
 - **Monitoreo:** logs JSON de los 11 componentes en OBS; métricas de solicitudes, 4xx, 5xx y p95; Centro de control con diagrama en vivo del último minuto; estado de colas, DLQ y circuitos.
-- **Límite de tasa:** 300 solicitudes por minuto por usuario e IP (configurable); cuerpo máximo de 2 MB.
+- **Límite de tasa:** 300 solicitudes por minuto por usuario e IP (configurable con `RATE_LIMIT_POR_MIN`; 1200 al compartir por túnel); cuerpo máximo de 2 MB. Detrás del túnel la IP del cliente se toma de `CF-Connecting-IP` (no de `X-Forwarded-For`, que el cliente puede falsificar).
+- **Cuentas y contraseñas (decisión 59):** las cuentas nuevas no tienen contraseña hasta activarse; el código de activación o recuperación es de 6 dígitos, de un solo uso, vence en 24 h o 15 min, se anula tras 5 intentos y SRV-08 guarda solo su hash; máximo 3 códigos por cuenta cada 15 min. Recuperar responde lo mismo exista o no el usuario, y una cuenta desactivada solo se informa si la contraseña era correcta (no se revela qué cuentas existen). Contraseñas de 8 a 72 caracteres con letras y números. Las rutas públicas (solicitar cuenta, recuperar, ticket) tienen su propio límite por IP (20 por minuto). El código solo se muestra en pantalla si la solicitud viene de la misma PC del servidor; por el túnel llega solo al correo de prueba, que el administrador ve en *Cuentas*.
+- **Demostración protegida:** solo el administrador puede reiniciar los datos (`POST /demo/reiniciar` → 403 para otros roles; el botón solo se le muestra a él). La ayuda de ingreso nunca muestra la contraseña por el túnel. Con `HOST=127.0.0.1` el portal solo se alcanza por el túnel, no por la red local.
 
 ---
 
@@ -400,11 +412,12 @@ Al marcar una falla en el Centro de control (panel **“Pruebas de contingencia�
 | Tutor | **Mi sección**: cifras, *Atender primero* ordenado por plazo, fichas de colores de todos los estudiantes. **Avisos** con contador. **Ficha del caso**: motivo del riesgo, **ruta del caso**, plazo, historial, atenciones, registrar atención o derivar, imprimir |
 | Orientación | **Casos derivados** con filtros; ficha con atención especializada y **cerrar caso** |
 | Equipo directivo | **Panel**: cifras, embudo “del dato a la atención”, casos por sección y situación, requieren atención, últimos avisos. **Casos** con filtros y descarga. **Estudiantes**: directorio, **asignar tutor**, descarga. **Avisos** |
-| Administración | **Centro de control**: indicadores técnicos, diagrama en vivo, últimos intercambios, fallas simuladas, *Reintentar ahora*, *Reenviar DLQ*, reloj del proceso. **Trazabilidad** por Correlation ID. **Auditoría** |
+| Todos (ingreso) | **Pantalla de ingreso típica** con el escudo del colegio (dibujo propio, no el oficial): usuario y contraseña que el navegador puede guardar y autocompletar, mostrar u ocultar la contraseña, recordar el usuario, **ingreso rápido** con los 6 perfiles de prueba, *¿Olvidó su contraseña?*, *Activar mi cuenta nueva*, *Solicitar una cuenta* y *Soporte y ayuda* (preguntas frecuentes, crear y consultar tickets). Tras ingresar, botón **❓ Ayuda** en la cabecera |
+| Administración | **Cuentas**: cifras, solicitudes por revisar (aprobar o rechazar con motivo), crear cuenta, tabla del personal con *Enviar código*, *Desactivar* (con motivo) y *Reincorporar*, y correos de cuenta enviados (servidor de prueba). **Mesa de ayuda**: tablero tipo Jira (Por hacer → En curso → Resuelto). **Centro de control**: indicadores técnicos, diagrama en vivo, últimos intercambios, fallas simuladas, *Reintentar ahora*, *Reenviar DLQ*. **Trazabilidad**: lista legible de operaciones (estudiante, caso o carga, con lo que pasó en orden), filtro por código, caso o etapa, y el recorrido completo de cada una por Correlation ID sin tener que escribirlo. **Auditoría** |
 
-Ayudas de demostración (declararlas como tales): **Ver como** (cambiar de perfil sin cerrar sesión), **↺ Reiniciar datos** (en la cabecera), **Trabajar como** (cambio de rol activo, es función real). La **Vista técnica** se retiró el 09/12: ningún perfil ve identificadores técnicos en pantalla; el administrador sigue viendo los Correlation ID en Trazabilidad.
+Ayudas de demostración (declararlas como tales): **Ingreso rápido** en la pantalla de ingreso, **Ver como** (cambiar de perfil sin cerrar sesión, arriba a la derecha), **↺ Reiniciar datos** (en la cabecera), **Trabajar como** (cambio de rol activo, es función real). La **Vista técnica** se retiró el 09/12: ningún perfil ve identificadores técnicos en pantalla; el administrador sigue viendo los Correlation ID en Trazabilidad.
 
-Diseño: identidad institucional (azul FAP `#14325C`, dorado `#B38B3A`, cielo `#E3ECF6`; tipografía Barlow), lenguaje simple, foco visible por teclado, versión móvil revisada (390 px).
+Diseño: identidad institucional (azul FAP `#14325C`, dorado `#B38B3A`, cielo `#E3ECF6`; tipografía Barlow), lenguaje simple, foco visible por teclado, versión móvil revisada (390 px). **Toque escolar (09/12, decisión 53):** franja de colores bajo la cabecera y fondo de cuaderno cuadriculado; botones con color según la acción (verde guardar/enviar/asignar, naranja derivar/reintentar, morado trazabilidad, turquesa descargar/imprimir, rojo reiniciar); iconos de colegio en el menú y en el ingreso; **avatares animados de cada estudiante** generados a partir de su código (sin fotos ni datos personales; siempre alegres, no dependen del riesgo); animaciones al cambiar de pantalla, en avisos y botones; **sonidos cortos** sintetizados en el navegador (aviso guardado, error, incidente, aviso nuevo, bienvenida) con botón 🔊/🔇 en la cabecera; celebración con papelitos al registrar los datos del periodo y al cerrar un caso; banderines de aula bajo la cabecera, títulos con resaltador, iconos en títulos y avisos, cintas adhesivas en las tarjetas, **pizarra del día** en el menú (saludo, fecha, frase escolar y un búho), ilustración del colegio en el ingreso, “¡Todo al día!” para el tutor sin pendientes, números que suben al aparecer, lápiz que escribe mientras carga y pie de página con lápices de colores. Sin dependencias (`public/escuela.js`); se desactiva el movimiento si el equipo pide menos animación.
 
 ---
 
@@ -419,7 +432,7 @@ Diseño: identidad institucional (azul FAP `#14325C`, dorado `#B38B3A`, cielo `#
 
 ## 15. Pruebas automáticas
 
-`cd prototipo && npm test` → **15 pruebas en ~25 s**, todas en verde.
+`cd prototipo && npm test` → **20 pruebas en ~22 s**, todas en verde.
 
 | Prueba | Qué comprueba | Prueba mínima de la pauta |
 |---|---|---|
@@ -438,6 +451,11 @@ Diseño: identidad institucional (azul FAP `#14325C`, dorado `#B38B3A`, cielo `#
 | RN-01 | Dirección asigna tutor y el siguiente lote lo evalúa | — |
 | Sesión | Renovación del token y coherencia SRV-07 / SRV-04 | — |
 | Varios roles | Tutor también docente; un docente que no es tutor no puede actuar como tutor | — |
+| Seguridad de la demo | Solo el administrador reinicia; la ayuda de ingreso no revela la contraseña por el túnel | Seguridad |
+| Cuentas: tutor nuevo | Crear tutor → activar con el código → ingresar → entra al catálogo de SRV-01 por el BUS → la dirección le asigna un estudiante; desactivar (403 y no asignable) y reincorporar | — |
+| Cuentas: solicitud | Solicitud desde el ingreso; aprobar (crea la cuenta) y rechazar con motivo; nunca se exponen hash ni salt | — |
+| Recuperar contraseña | Misma respuesta exista o no el usuario; sin código por el túnel; código de un solo uso; la contraseña anterior deja de servir | Seguridad |
+| Soporte | Ticket SOP-xxxx (Jira simulado), consulta pública sin datos de contacto, solicitante tomado del token, tablero del administrador | — |
 
 ---
 
@@ -450,7 +468,7 @@ git clone https://github.com/Oscar20024/soa-grupo6-seguimiento-riesgo-escolar.gi
 cd soa-grupo6-seguimiento-riesgo-escolar/prototipo
 npm start                 # http://localhost:3000 (todo en un proceso)
 npm run start:separado    # cada componente en su propio proceso
-npm test                  # 15 pruebas de extremo a extremo
+npm test                  # 20 pruebas de extremo a extremo
 npm run tunel             # Windows: encender y compartir por Internet (Cloudflare)
 ```
 
@@ -465,6 +483,7 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 | `SEMILLA=0` | Arrancar sin datos iniciales |
 | `ESCALA_TIEMPO` | Acelera timeouts y reintentos (pruebas: 0.05) |
 | `RATE_LIMIT_POR_MIN` | Límite de solicitudes (300) |
+| `RATE_LIMIT_PUBLICO_POR_MIN` | Límite por IP de las rutas públicas: solicitar cuenta, recuperar contraseña y tickets (20) |
 
 **Encender para la demo (forma oficial, decisión 45): túnel.** El prototipo se expone **solo por túnel** desde la PC de Oscar; no se publica en internet porque es una web de demostración. Hacen falta dos ventanas abiertas a la vez: terminal 1 `$env:DEMO_PASSWORD="..."; npm start` (la web) y terminal 2 `cloudflared tunnel --url http://127.0.0.1:3000` (el túnel). También `npm run tunel`, que abre la web en otra ventana y muestra el enlace. El enlace `*.trycloudflare.com` cambia cada vez que se abre el túnel. Si da **“Bad gateway” (502)**, la web se apagó: volver a encenderla y recargar el mismo enlace. Procedimiento, lista de control y problemas vistos: `contexto/08_ejecucion_por_tunel.md`.
 
@@ -487,9 +506,11 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 | OBS | **Implementado simplificado** (colector en memoria) | Loki, Prometheus, Grafana, Jaeger |
 | Base de datos | SQLite por servicio | PostgreSQL con un esquema por servicio |
 | Cubicol | **Simulado** con archivos CSV (adaptador aislado) | API de Cubicol |
-| Correo | **Simulado** (adaptador SMTP mock con fallas inyectables) | SMTP institucional |
+| Correo | **Simulado** (adaptador SMTP mock con fallas inyectables). Los códigos de activación y recuperación se leen en *Cuentas → Correos de cuenta enviados* | SMTP institucional (en Keycloak, su propio envío de correos) |
+| Mesa de ayuda (Jira) | **Simulada** (`adaptadorJira.js` en SRV-08: claves SOP-1001…, estados Por hacer → En curso → Resuelto, guardado en la base de SRV-08) | API REST de Jira Service Management |
+| Cuentas y solicitudes | **Implementado** en SRV-08 con datos ficticios (el escudo del ingreso es un dibujo propio, no el oficial) | Keycloak (registro, verificación de correo y recuperación propios) |
 | Estudiantes, tutores, calendario | **Datos ficticios y referenciales** | Cubicol / SIAGIE |
-| Reloj del proceso | **Simulado** (se adelanta para demostrar plazos) | Tiempo real |
+| Reloj del proceso | **Simulado** (fecha del proceso en la cabecera; solo las pruebas automáticas lo adelantan, por la API `POST /orq/reloj/avanzar`) | Tiempo real |
 | Fallas del Centro de control (“Pruebas de contingencia”, E-01, E-03, E-04, E-06, E-07) | **Provocadas a propósito** para la demostración; en pantalla se muestran como “Incidente en curso / resuelto”. La reacción del sistema (reintentos, espera, outbox, DLQ, reanudación) es real | Fallas reales de red o de servicios |
 | TLS interno, MFA, SIAGIE | **Futuro** | — |
 
@@ -503,10 +524,11 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 - **Acceso solo por túnel**, desde una PC del grupo o desde el VPS de Oscar: el enlace cambia cada vez que se abre el túnel; desde una PC depende de que siga encendida (decisión 45); en el VPS se apaga sola a las 48 h (decisión 50). Los túneles rápidos de Cloudflare no garantizan disponibilidad.
 - **Canal del BUS sin credencial** (solo escucha en 127.0.0.1); en el diseño objetivo, usuario por servicio y TLS.
 - **Escala de tiempo de demo:** reintentos del BUS en “minutos” de 400 ms; reanudación de instancias en espera a los 30 s (APF3: 1 h).
-- **Reinicio de datos** disponible para cualquier perfil con sesión: aceptable en demo; por túnel, usar una contraseña que solo conozca el equipo.
+- **Reinicio de datos** solo para el administrador (desde el 09/12); por túnel, usar una contraseña que solo conozca el equipo. El reinicio también deja las cuentas, solicitudes y tickets como al inicio.
 - **Umbrales preliminares:** RN-03 a RN-10 deben validarse con tutoría y orientación. Recomendación pendiente: mínimo de días dictados antes de aplicar RN-03 (1 falta en 3 días = 33 %).
 - **RN-09 trata BAJO como sin riesgo** (el bajo no abre caso); justificar en el informe.
-- **Sin anular atenciones, sin reasignar responsable de un caso** y sin aviso cuando un estudiante en seguimiento se retira.
+- **Sin anular atenciones, sin reasignar responsable de un caso** y sin aviso cuando un estudiante en seguimiento se retira. Al desactivar a un tutor, sus casos **abiertos** conservan su responsable (la dirección pasa sus estudiantes a otro tutor y los casos nuevos le llegan al nuevo).
+- **El código de cuenta viaja en el evento** `cuenta.codigo_emitido` para que SRV-06 lo envíe por el correo de prueba; en producción lo enviaría el proveedor de identidad y no pasaría por el BUS.
 - **Permisos simplificados** respecto a la Tabla 24 (orientación no puede derivar ni ver reportes agregados; el docente no está limitado a “sus cursos”).
 - **Logs sin `traceId`** (sin OpenTelemetry); el Correlation ID cumple ese rol.
 - **Privacidad:** el repositorio es privado porque `contexto/` y los originales llevan nombres y códigos del equipo.
@@ -516,7 +538,7 @@ Esperar `[semilla] Datos de demostración cargados…` antes de abrir el navegad
 
 ## 19. Decisiones de diseño
 
-Resumen (detalle completo y las 42 diferencias con el APF3 en `contexto/04_decisiones_prototipo.md`):
+Resumen (detalle completo de las decisiones 1-59 en `contexto/04_decisiones_prototipo.md`):
 
 | ADR | Decisión | Por qué |
 |---|---|---|
@@ -527,12 +549,15 @@ Resumen (detalle completo y las 42 diferencias con el APF3 en `contexto/04_decis
 | ADR-05 | Tiempos del APF3, con escala de demo declarada | La demo coincide con el informe |
 | ADR-06 | Correlation ID `<lote>.<código>` | Ver un estudiante o todo el lote |
 | 34-42 | SRV-07 tolerante al desorden, renovación de sesión, cierre por orientación, asignar tutor, varios roles por persona | Auditoría del 02/12 (`09`) |
+| 43-55 | Contratos OpenAPI/AsyncAPI, PDF por sección, demo solo por túnel (PC o VPS), sin “simulación” ni Vista técnica en pantalla, sin reloj del proceso en pantalla, Trazabilidad por lista, toque escolar, demo de la exposición confiable, avisos leídos al abrir el caso | Revisiones del 04 al 09/12 |
+| 56-58 | Auditoría con agentes: seguridad de la demo, robustez de vistas y orquestador | Auditoría del 09/12 |
+| 59 | Gestión de cuentas, recuperación de contraseña, solicitudes, mesa de ayuda con Jira simulado e ingreso típico con escudo | Pedido del equipo el 09/12: no había cómo dar de alta a un docente o tutor nuevo |
 
 ---
 
 ## 20. Estado actual, pendientes y plan
 
-**Hecho:** prototipo completo (portal v0.4, 15/15 pruebas, verificadas otra vez el 07/12), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, documentación completa, repositorio en GitHub. **Acceso para la demo: solo por túnel** (decisión 45, 07/12), desde una PC del grupo o desde el VPS (decisión 50, 09/12).
+**Hecho:** prototipo completo (portal v0.5, 20/20 pruebas el 09/12, con gestión de cuentas, recuperación de contraseña y mesa de ayuda), contratos OpenAPI y AsyncAPI, manual, guía no técnica, guion de exposición, documentación completa, repositorio en GitHub. **Acceso para la demo: solo por túnel** (decisión 45, 07/12), desde una PC del grupo o desde el VPS (decisión 50, 09/12).
 
 **Pendiente para la nota (P1):**
 1. Ensayar el guion completo **por el enlace del túnel** desde otro equipo (lista de control en `contexto/08_ejecucion_por_tunel.md`).
@@ -565,6 +590,13 @@ Plan día por día y preguntas probables del docente: `contexto/05_estado_y_plan
 | Portal | 08/12 | Centro de control: las fallas simuladas se ven explícitamente (tarjeta “Falla simulada activa” con qué simula, respuesta prevista, recuperación y reacciones en vivo; avisos animados por reintento, circuito, outbox, DLQ y recuperación; componente marcado en el diagrama). Ayuda en el reloj del proceso y en “Últimos intercambios” (registro resumido de logs). Decisión 47 |
 | Portal | 09/12 | Textos del Centro de control en lenguaje simple (fallas, avisos, indicadores, ayudas) para un administrador que no es de sistemas; nombres de las fallas más claros (p. ej. “No llegan las notas y asistencia” = E-01). Sin la palabra “simulación” en pantalla: panel “Pruebas de contingencia”, tarjeta “Incidente en curso / resuelto”, etiqueta “CON FALLA” en el diagrama |
 | Portal | 09/12 | Se retira el interruptor **Vista técnica** de la cabecera; la Auditoría del administrador muestra acciones en lenguaje simple. Manual (41 págs.) y guion regenerados |
+| Portal | 09/12 | Se quita del Centro de control el panel **Reloj del proceso** (+1, +4 y +15 días) y su texto (decisión 51). E-05 queda demostrado por la prueba automática; sigue la API |
+| Portal | 09/12 | **Trazabilidad** sin escribir el Correlation ID: lista de operaciones legible y filtrable (código del estudiante, número de caso, etapa) con *Ver recorrido*; el recorrido muestra un resumen arriba y el ID visible (decisión 52) |
+| Portal | 09/12 | Toque escolar (decisión 53): más colores por tipo de acción, avatares animados de estudiantes, iconos de colegio, animaciones, sonidos con botón para silenciar y celebración; segunda pasada con banderines, pizarra del día con búho, resaltador en títulos, cintas adhesivas, ilustración del colegio, “¡Todo al día!” y pie con lápices. `public/escuela.js`, sin dependencias |
+| Demo | 09/12 | **Guion rápido de la exposición** (`06_Apoyo_del_equipo/Guion_rapido_exposicion_P01.pdf`, 13 págs.): docente → tutor atiende → tutor deriva a psicología → orientación cierra → dirección → administración, probado de punta a punta con `capturar.js` (≈ 77 s de clics). “Llenar con datos de ejemplo” elige para el riesgo alto y medio a estudiantes sin caso abierto, así cada envío abre casos nuevos (decisión 54). Al reiniciar como administrador ya no se pide la lista de estudiantes (dejaba un “Denegado” en la Auditoría) |
+| Fix | 09/12 | Abrir un caso marca como leídos sus avisos y baja la campana, se llegue desde la lista, las tiras o la bandeja (decisión 55) |
+| Audit | 09/12 | Auditoría con 5 agentes (funcional, visual, código y seguridad, coherencia, rúbrica) y correcciones: solo el administrador reinicia; IP real por `CF-Connecting-IP`; bloqueo de 1 min tras 10 fallos; reintentos cancelados al reiniciar (sin casos fantasma); una atención no se traba por otra instancia en espera; vistas que no se pisan entre sí, un refresco a la vez y vuelta arriba al navegar; errores en lenguaje simple y sin ceros falsos en el Panel; tabla del docente sin saltos de foco; colores coherentes (Derivado morado, Derivar naranja); menos movimiento permanente; ficha impresa formal; `HOST=127.0.0.1` con túnel (decisión 57). Además (decisión 58): una sola carga con doble clic, solo el periodo en curso, campana = bandeja, orientación ve sus casos cerrados, Atrás del navegador dentro del portal, búsqueda sin tildes, filtro “Plazo vencido”, cargos en el historial. 16/16 pruebas |
+| v0.5 | 09/12 | **Cuentas y soporte (decisión 59):** ingreso típico con escudo del colegio, ingreso rápido con autocompletado y *Ver como* arriba a la derecha; solicitar cuenta, activar cuenta nueva y recuperar contraseña con código por correo; pantalla *Cuentas* del administrador (crear, aprobar o rechazar, desactivar, reincorporar, reenviar código, correos de cuenta); *Soporte y ayuda* con preguntas frecuentes y tickets, y *Mesa de ayuda* tipo Jira (simulada); el tutor nuevo entra al catálogo de SRV-01 por eventos y la dirección puede **cambiar** el tutor de un estudiante. 4 eventos y 13 operaciones nuevas; 20/20 pruebas. Manual regenerado (46 págs.) y guion rápido con escena opcional de cuentas (15 págs.) |
 | Op | 09/12 | Demo también en el VPS de Oscar, siempre por túnel (decisión 50): `prototipo/vps/instalar_demo_vps.sh`, servicios `soa-p01-web` y `soa-p01-tunel`, apagado automático a las 48 h, comando `soa-demo` |
 
 Historia detallada: `contexto/06_bitacora.md`.

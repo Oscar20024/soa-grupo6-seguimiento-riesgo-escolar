@@ -31,7 +31,7 @@ info:
     name: Grupo 6 · Arquitectura Orientada al Servicio
 servers:
   - url: http://localhost:3000/api/v1
-    description: API Gateway local (público). En Render, https://<servicio>.onrender.com/api/v1
+    description: API Gateway local (público). Por túnel, https://<enlace>.trycloudflare.com/api/v1
   - url: http://127.0.0.1:{puerto}
     description: Servicio interno (solo accesible dentro del contenedor). Las rutas son las mismas sin el prefijo /api/v1.
     variables:
@@ -64,7 +64,9 @@ paths:
       summary: Inicia sesión (el gateway llama a SRV-08 con grant_type=password)
       security: []
       x-servicio: gateway → srv08-identidad
-      description: Límite de intentos por IP y por usuario+IP (`X-Forwarded-For`). Tras 5 fallos, bloqueo de 5 minutos.
+      description: |
+        Límite de intentos por IP y por usuario+IP (detrás del túnel se usa `CF-Connecting-IP`; `X-Forwarded-For` no se usa).
+        Tras 10 fallos, bloqueo de 1 minuto. Una cuenta por activar responde 401; una cuenta desactivada, 403 (solo si la contraseña es correcta).
       requestBody:
         required: true
         content:
@@ -78,6 +80,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/TokenUsuario' }
         '401': { $ref: '#/components/responses/Problema' }
+        '403': { $ref: '#/components/responses/Problema' }
         '429': { $ref: '#/components/responses/Problema' }
   /auth/ayuda:
     get:
@@ -239,6 +242,255 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/TokenUsuario' }
         '403': { $ref: '#/components/responses/Problema' }
+  # ------------------------------------------------------------------ Cuentas y mesa de ayuda (decisión 59, 09/12)
+  /auth/solicitudes:
+    post:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: solicitarCuenta
+      summary: Solicitar una cuenta desde la pantalla de ingreso (la aprueba o rechaza el administrador)
+      security: []
+      x-servicio: gateway → srv08-identidad
+      description: Pública. Límite propio por IP (`RATE_LIMIT_PUBLICO_POR_MIN`, 20/min entre las rutas públicas). Máximo 50 solicitudes pendientes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, correo, rol]
+              properties:
+                nombre: { type: string, minLength: 5, maxLength: 80 }
+                correo: { type: string, format: email }
+                rol: { $ref: '#/components/schemas/RolCuenta' }
+                seccion: { type: string, pattern: '^[1-5][A-F]$', description: Obligatoria si rol = TUTOR }
+                mensaje: { type: string, maxLength: 300 }
+      responses:
+        '201':
+          description: Solicitud registrada
+          content:
+            application/json:
+              schema: { type: object, properties: { id: { type: integer }, numero: { type: string, example: SOL-3 }, estado: { type: string, example: PENDIENTE } } }
+        '422': { $ref: '#/components/responses/Problema' }
+        '429': { $ref: '#/components/responses/Problema' }
+  /auth/recuperar:
+    post:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: pedirCodigo
+      summary: Pide un código de 6 dígitos para recuperar la contraseña o activar una cuenta nueva
+      security: []
+      x-servicio: gateway → srv08-identidad
+      description: |
+        Responde lo mismo exista o no el usuario. El código (un solo uso; 15 min, o 24 h si la cuenta es nueva) viaja en el evento
+        `cuenta.codigo_emitido` a SRV-06, que lo envía por el correo de prueba. `codigoDemo` solo trae el código si la solicitud
+        viene de la misma PC del servidor (nunca por el túnel). Máximo 3 códigos por cuenta cada 15 minutos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [username], properties: { username: { type: string, example: tutor014 } } }
+      responses:
+        '202':
+          description: Código enviado si el usuario existe y está activo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje: { type: string }
+                  correo: { type: string, example: 't•••@seguimiento.local' }
+                  codigoDemo: { type: [string, 'null'] }
+        '429': { $ref: '#/components/responses/Problema' }
+  /auth/restablecer:
+    post:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: restablecerContrasena
+      summary: Activa la cuenta o cambia la contraseña con el código recibido
+      security: []
+      x-servicio: gateway → srv08-identidad
+      description: Contraseña de 8 a 72 caracteres, con letras y números y sin contener el usuario. 5 intentos fallidos anulan el código.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, codigo, nueva]
+              properties:
+                username: { type: string }
+                codigo: { type: string, pattern: '^\d{6}$' }
+                nueva: { type: string, format: password }
+      responses:
+        '200':
+          description: Contraseña guardada
+          content:
+            application/json:
+              schema: { type: object, properties: { username: { type: string }, resultado: { type: string, enum: [CUENTA_ACTIVADA, CLAVE_RESTABLECIDA] }, mensaje: { type: string } } }
+        '400': { $ref: '#/components/responses/Problema' }
+        '422': { $ref: '#/components/responses/Problema' }
+  /usuarios:
+    get:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: listarCuentas
+      summary: Cuentas del personal (nunca devuelve hash ni salt)
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      responses:
+        '200':
+          description: Cuentas
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Cuenta' } }
+    post:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: crearCuenta
+      summary: Crea una cuenta (por activar) y envía el código de activación; publica cuenta.creada y cuenta.codigo_emitido
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      description: El usuario se genera solo (`docente02`, `tutor021` + `TUT-021`, `orienta02`, `director02`). Un tutor recibe los roles TUTOR y DOCENTE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, rol]
+              properties:
+                nombre: { type: string, minLength: 5 }
+                correo: { type: string, format: email, description: 'Opcional; por defecto <usuario>@seguimiento.local' }
+                rol: { $ref: '#/components/schemas/RolCuenta' }
+                seccion: { type: string, pattern: '^[1-5][A-F]$' }
+      responses:
+        '201':
+          description: Cuenta creada
+          content:
+            application/json:
+              schema: { type: object, properties: { usuario: { $ref: '#/components/schemas/Cuenta' }, codigo: { type: string }, venceEn: { type: string, format: date-time } } }
+        '403': { $ref: '#/components/responses/Problema' }
+        '422': { $ref: '#/components/responses/Problema' }
+  /usuarios/{username}/estado:
+    patch:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: cambiarEstadoCuenta
+      summary: Desactiva (con motivo) o reincorpora una cuenta; publica cuenta.desactivada o cuenta.reactivada
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      parameters: [{ name: username, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [activo], properties: { activo: { type: boolean }, motivo: { type: string, description: 'Obligatorio al desactivar (5 caracteres o más)' } } }
+      responses:
+        '200': { description: Cuenta actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Cuenta' } } } }
+        '404': { $ref: '#/components/responses/Problema' }
+        '409': { $ref: '#/components/responses/Problema' }
+        '422': { $ref: '#/components/responses/Problema' }
+  /usuarios/{username}/codigo:
+    post:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: reenviarCodigo
+      summary: El administrador envía un código de activación o de recuperación
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      parameters: [{ name: username, in: path, required: true, schema: { type: string } }]
+      responses:
+        '201':
+          description: Código enviado
+          content:
+            application/json:
+              schema: { type: object, properties: { username: { type: string }, correo: { type: string }, codigo: { type: string }, venceEn: { type: string, format: date-time } } }
+        '409': { $ref: '#/components/responses/Problema' }
+  /usuarios/solicitudes:
+    get:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: listarSolicitudesCuenta
+      summary: Solicitudes de cuenta (pendientes primero)
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      responses:
+        '200': { description: Solicitudes, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+  /usuarios/solicitudes/{id}:
+    patch:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: resolverSolicitudCuenta
+      summary: Aprueba (crea la cuenta) o rechaza (con motivo) una solicitud
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [APROBAR, RECHAZAR] }
+                motivo: { type: string }
+                rol: { $ref: '#/components/schemas/RolCuenta' }
+                seccion: { type: string }
+      responses:
+        '200': { description: Solicitud resuelta (si se aprueba, incluye usuario y código como en crearCuenta) }
+        '409': { $ref: '#/components/responses/Problema' }
+        '422': { $ref: '#/components/responses/Problema' }
+  /soporte/tickets:
+    post:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: crearTicketSoporte
+      summary: Crea un ticket en la mesa de ayuda (adaptador de Jira SIMULADO; clave SOP-1001, SOP-1002…)
+      security: []
+      x-servicio: gateway → srv08-identidad (adaptadorJira.js)
+      description: Pública (con o sin sesión). Si llega un token de usuario válido, el gateway pone ese usuario como solicitante.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoria, asunto, descripcion]
+              properties:
+                solicitante: { type: string }
+                contacto: { type: string, format: email }
+                categoria: { type: string, enum: [ACCESO, CUENTA, DATOS, ERROR, MEJORA, OTRO] }
+                prioridad: { type: string, enum: [BAJA, MEDIA, ALTA] }
+                asunto: { type: string, minLength: 5, maxLength: 120 }
+                descripcion: { type: string, minLength: 10, maxLength: 2000 }
+      responses:
+        '201': { description: Ticket creado, content: { application/json: { schema: { $ref: '#/components/schemas/Ticket' } } } }
+        '422': { $ref: '#/components/responses/Problema' }
+    get:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: listarTickets
+      summary: Tablero de la mesa de ayuda (con datos de contacto)
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      responses:
+        '200': { description: Tickets, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ticket' } } } } }
+  /soporte/tickets/{clave}:
+    get:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: consultarTicket
+      summary: Consulta pública de un ticket por su clave (sin datos de contacto)
+      security: []
+      parameters: [{ name: clave, in: path, required: true, schema: { type: string, example: SOP-1001 } }]
+      responses:
+        '200': { description: Ticket, content: { application/json: { schema: { $ref: '#/components/schemas/Ticket' } } } }
+        '404': { $ref: '#/components/responses/Problema' }
+    patch:
+      tags: [SRV-08 Identidad y Auditoría]
+      operationId: moverTicket
+      summary: Cambia el estado del ticket (POR_HACER → EN_CURSO → RESUELTO; resolver pide respuesta)
+      x-servicio: srv08-identidad
+      x-roles: [ADMIN]
+      parameters: [{ name: clave, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [estado], properties: { estado: { type: string, enum: [POR_HACER, EN_CURSO, RESUELTO] }, comentario: { type: string } } }
+      responses:
+        '200': { description: Ticket actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Ticket' } } } }
+        '422': { $ref: '#/components/responses/Problema' }
   /auditoria:
     get:
       tags: [SRV-08 Identidad y Auditoría]
@@ -346,8 +598,8 @@ paths:
     get:
       tags: [SRV-01 Estudiantes]
       operationId: listarTutores
-      summary: Catálogo de tutores por sección
-      x-roles: [DOCENTE, DIRECTIVO]
+      summary: Catálogo de tutores por sección (tabla; se actualiza con los eventos cuenta.creada, cuenta.desactivada y cuenta.reactivada)
+      x-roles: [DOCENTE, DIRECTIVO, ADMIN]
       responses:
         '200':
           description: Tutores
@@ -361,6 +613,7 @@ paths:
                     tutorId: { type: string, example: TUT-014 }
                     nombre: { type: string }
                     seccion: { type: string, example: 3B }
+                    activo: { type: boolean, description: 'false si la cuenta del tutor está desactivada: no se le asignan estudiantes (422)' }
 
   # ------------------------------------------------------------------ SRV-02
   /academico/lotes:
@@ -707,7 +960,7 @@ paths:
     post:
       tags: [ORQ Orquestador]
       operationId: avanzarReloj
-      summary: Adelanta el reloj simulado (demostrar RN-08, RN-09, RN-10 en minutos)
+      summary: Adelanta el reloj simulado (lo usan solo las pruebas automáticas para RN-08, RN-09, RN-10; sin botón en el portal desde el 09/12, decisión 51)
       x-roles: [ADMIN]
       requestBody:
         content:
@@ -838,6 +1091,39 @@ components:
     Rol:
       type: string
       enum: [DOCENTE, TUTOR, ORIENTACION, DIRECTIVO, ADMIN]
+    RolCuenta:
+      type: string
+      enum: [DOCENTE, TUTOR, ORIENTACION, DIRECTIVO]
+      description: Roles que se pueden dar a una cuenta nueva (ADMIN no)
+    Cuenta:
+      type: object
+      properties:
+        username: { type: string, example: tutor021 }
+        nombre: { type: string }
+        rol: { $ref: '#/components/schemas/Rol' }
+        roles: { type: array, items: { $ref: '#/components/schemas/Rol' } }
+        tutorId: { type: [string, 'null'], example: TUT-021 }
+        seccion: { type: [string, 'null'], example: 3B }
+        correo: { type: string }
+        activo: { type: boolean }
+        demo: { type: boolean, description: Perfil de demostración }
+        estadoCuenta: { type: string, enum: [ACTIVA, PENDIENTE_ACTIVACION, DESACTIVADA] }
+        creadoEn: { type: string, format: date-time }
+        creadoPor: { type: string }
+        motivoEstado: { type: [string, 'null'] }
+    Ticket:
+      type: object
+      properties:
+        clave: { type: string, example: SOP-1001 }
+        asunto: { type: string }
+        categoria: { type: string }
+        categoriaTexto: { type: string }
+        prioridad: { type: string, enum: [BAJA, MEDIA, ALTA] }
+        estado: { type: string, enum: [POR_HACER, EN_CURSO, RESUELTO] }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+        comentario: { type: [string, 'null'] }
+        integracion: { type: string, example: Jira (MOCK) }
     Nivel:
       type: string
       enum: [SIN_RIESGO, BAJO, MEDIO, ALTO]

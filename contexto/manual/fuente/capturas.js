@@ -132,18 +132,76 @@ async function main() {
   await api(adm, 'POST', '/demo/reiniciar');
   await sleep(1500);
 
-  // ===== Ingreso =====
+  // ===== Ingreso (pantalla típica con escudo, decisión 59) =====
   await page.goto(BASE);
   await esperar('.usuarios button');
+  await sleep(500);
+  // Recuperar contraseña: en la PC del servidor el código se muestra para probar (por el túnel solo llega al correo)
+  await page.click('button.enlace[data-panel="recuperar"]');
+  await page.fill('#ru', 'tutor014');
+  await page.click('#f-codigo button[type=submit]');
+  await esperar('#rec-msg .resultado');
+  await sleep(400);
+  if (await page.$('[data-usar]')) await page.click('[data-usar]');
+  await page.fill('#np', 'Clave2026nueva');
+  await page.dispatchEvent('#np', 'input');
+  await foto('29_ingreso_recuperar', [
+    { sel: '#rec-msg .resultado', n: 1, lado: 'r', d: 40 },
+    { sel: '.correo-prueba', n: 2, lado: 'r', d: 40 },
+    { sel: '#nc', n: 3, lado: 'r', d: 40 },
+    { sel: '#np', n: 4, lado: 'r', d: 40 },
+    { sel: '#f-nueva button[type=submit]', n: 5, lado: 'r', d: 40 },
+  ], { clip: ['.ing-panel'] });
+  // Solicitar una cuenta (queda pendiente para la pantalla Cuentas)
+  await page.click('.volver-ing');
+  await page.click('button.enlace[data-panel="solicitar"]');
+  await page.fill('#sn', 'Lucía Paredes Tutor de prueba');
+  await page.fill('#sc', 'lucia.prueba@seguimiento.local');
+  await page.selectOption('#sr', 'TUTOR');
+  await page.fill('#ss', '3C');
+  await page.fill('#sm', 'Me incorporo como tutora de 3.° C en reemplazo por licencia.');
+  await foto('30_ingreso_solicitar', [
+    { sel: '#sn', n: 1, lado: 'r', d: 40 },
+    { sel: '#sc', n: 2, lado: 'r', d: 40 },
+    { sel: '#sr', n: 3, lado: 'l', d: 40 },
+    { sel: '#ss', n: 4, lado: 'r', d: 40 },
+    { sel: '#f-solicitud button[type=submit]', n: 5, lado: 'r', d: 40 },
+  ], { clip: ['.ing-panel'] });
+  await page.click('#f-solicitud button[type=submit]');
+  await esperar('.ing-exito');
+  await page.click('.ing-exito button');
+  // Soporte y ayuda (ticket a la mesa de ayuda con Jira simulado)
+  await page.click('button.enlace[data-panel="soporte"]');
+  await page.click('details.faq summary');
+  await page.fill('#tn', 'Lucía Paredes');
+  await page.fill('#tc', 'lucia.prueba@seguimiento.local');
+  await page.selectOption('#tk', 'CUENTA');
+  await page.fill('#ta', 'Necesito acceso como tutora de 3.° C');
+  await page.fill('#td', 'Envié la solicitud de cuenta y quiero saber cuándo podré ingresar.');
+  await page.click('#f-ticket button[type=submit]');
+  await esperar('#t-res .resultado');
+  await esperar('#mis-tickets .ticket-card');
+  await sleep(400);
+  await foto('31_ingreso_soporte', [
+    { sel: 'details.faq', n: 1, lado: 'r', d: 40 },
+    { sel: '#tk', n: 2, lado: 'l', d: 40 },
+    { sel: '#t-res .resultado', n: 3, lado: 'r', d: 40 },
+    { sel: '#f-consulta', n: 4, lado: 'r', d: 40 },
+    { sel: '#mis-tickets .ticket-card', n: 5, lado: 'r', d: 40 },
+  ], { clip: ['.ing-panel'] });
+  await page.click('.volver-ing');
+  await esperar('#f-ingreso');
   await page.fill('#lu', 'docente01');
   await page.fill('#lp', PWD);
   await foto('01_ingreso', [
-    { sel: '.acceso ol', n: 1, lado: 'b', d: 24, pad: 8 },
-    { sel: '.usuarios', n: 2, lado: 'l', d: 46, pad: 6 },
-    { sel: '#lu', n: 3, lado: 'b', d: 44 },
-    { sel: '#lp', n: 4, lado: 'b', d: 44 },
-    { sel: '#lb', n: 5, lado: 'r', d: 46 },
-  ], { clip: ['.acceso'] });
+    { sel: '.ing-marca .escudo', n: 1, lado: 'r', d: 50 },
+    { sel: '#lu', n: 2, lado: 'r', d: 40 },
+    { sel: '#lp', n: 3, lado: 'r', d: 40 },
+    { sel: '.ing-opciones', n: 4, lado: 'r', d: 40 },
+    { sel: '#lb', n: 5, lado: 'r', d: 40 },
+    { sel: '.rapido', n: 6, lado: 'r', d: 40 },
+    { sel: '.ing-enlaces', n: 7, lado: 'b', d: 30 },
+  ], { clip: ['.ingreso'] });
 
   // ===== Docente =====
   await page.click('#lb');
@@ -154,7 +212,7 @@ async function main() {
     { sel: '#cambiar', n: 2, lado: 'b', d: 50 },
     { sel: '#salir', n: 3, lado: 'b', d: 50, dx: -20 },
     { sel: '#menu', n: 4, lado: 'r', d: 40, pad: 2 },
-    { sel: '#reiniciar', n: 5, lado: 'b', d: 50 },
+    { sel: '#sonido', n: 5, lado: 'b', d: 50 },
   ]);
   await foto('03_docente_paso1', [
     { sel: 'label:has(#sec)', n: 1, lado: 't', d: 30 },
@@ -309,6 +367,9 @@ async function main() {
   }
 
   // ===== Equipo directivo =====
+  // Cuenta de tutor nuevo para 3.° C (llega al catálogo de SRV-01 por el evento cuenta.creada): habilita "Cambiar" en Estudiantes
+  await api(adm, 'POST', '/usuarios', { nombre: 'Rosa Medina Tutor de prueba', rol: 'TUTOR', seccion: '3C' });
+  await sleep(1500);
   await verComo('director01', '.embudo');
   await foto('18_directivo_panel', [
     { sel: '.kpis', n: 1, lado: 'l', d: 36, pad: 4 },
@@ -336,9 +397,10 @@ async function main() {
     { sel: 'label:has(#q)', n: 1, lado: 't', d: 30 },
     { sel: 'label:has(#fs)', n: 2, lado: 't', d: 30 },
     { sel: '#exportar', n: 3, lado: 't', d: 30 },
-    { sel: '.asignar', n: 4, lado: 'l', d: 40, pad: 4 },
+    { sel: '.asignar:not([hidden])', n: 4, lado: 'l', d: 40, pad: 4 },
     { sel: '#filas tr', n: 5, lado: 'l', d: 40, pad: 1 },
-  ], { clip: ['#vista h2', '#filas tr:nth-child(12)'], css: '.filtros{margin-top:44px}' });
+    { sel: '[data-cambiar]', n: 6, lado: 'r', d: 40, pad: 3 },
+  ], { clip: ['#vista h2', '#filas tr:nth-child(16)'], css: '.filtros{margin-top:44px}' });
   await page.click('#menu button[data-v="casos"]');
   await esperar('.tiras .tira');
   await sleep(300);
@@ -368,7 +430,6 @@ async function main() {
     { sel: '#fallas', n: 4, lado: 'r', d: 30 },
     { sel: '#reintentar', n: 5, lado: 'esq' },
     { sel: '#dlq', n: 6, lado: 'esq' },
-    { sel: '[data-d="4"]', n: 7, lado: 'esq' },
   ], { full: true });
   // E-01: fuente académica caída
   await page.check('#fallas input[data-k="consultaIndicadoresCaida"]');
@@ -386,12 +447,12 @@ async function main() {
   await page.click('#reintentar');
   await sleep(3000);
 
-  // Reloj: +4 días → plazos vencidos
-  await page.click('[data-d="4"]');
+  // Plazos vencidos: el reloj del proceso se adelanta por la API (sin botón en el portal desde el 09/12, decisión 51)
+  await api(adm, 'POST', '/orq/reloj/avanzar', { dias: 4 });
   await sleep(2500);
-  await page.click('[data-d="1"]');
+  await api(adm, 'POST', '/orq/reloj/avanzar', { dias: 1 });
   await sleep(2000);
-  await page.click('[data-d="1"]');
+  await api(adm, 'POST', '/orq/reloj/avanzar', { dias: 1 });
   await sleep(4000);
   await verComo('director01', '.embudo');
   await sleep(1500);
@@ -407,14 +468,14 @@ async function main() {
   await sleep(500);
   await foto('25_admin_traza_lista', [
     { sel: '#qc', n: 1, lado: 'b', d: 36 },
-    { sel: '#soloNeg', n: 2, lado: 'b', d: 36 },
-    { sel: '#res .cid', n: 3, lado: 'r', d: 40 },
+    { sel: '#res tr[data-cid] td:nth-child(3)', n: 2, lado: 'b', d: 36 },
+    { sel: '#res tr[data-cid] button', n: 3, lado: 'l', d: 40 },
   ], { clip: ['#vista h2', '#res table tr:nth-child(6)'] });
-  await page.click('#res .cid');
+  await page.click('#res tr[data-cid]');
   await esperar('#res .linea');
   await sleep(500);
   await foto('26_admin_traza', [
-    { sel: '#res .panel h3', n: 1, lado: 'esq' },
+    { sel: '#resumen .panel', n: 1, lado: 'esq' },
     { sel: '#res .linea', n: 2, lado: 'l', d: 30, pad: 2 },
     { sel: '#res .linea', n: 3, lado: 'l', d: 30, pad: 2, i: 3 },
   ], { clip: ['#vista h2', '#res .linea:nth-of-type(10)'] });
@@ -424,6 +485,48 @@ async function main() {
     { sel: '#vista > p.sub', n: 1, lado: 'r', d: 40 },
     { sel: '#vista table tr:first-child', n: 2, lado: 'l', d: 30 },
   ], { clip: ['#vista h2', '#vista table tr:nth-child(10)'] });
+
+  // Cuentas del personal (decisión 59)
+  await page.click('#menu button[data-v="cuentas"]');
+  await esperar('#f-cuenta');
+  await sleep(600);
+  await page.fill('#cn', 'Carlos Ramos Docente de prueba');
+  await page.selectOption('#cr', 'DOCENTE');
+  await page.click('#f-cuenta button[type=submit]');
+  await esperar('.cuenta-creada');
+  await sleep(1500);
+  await page.click('#menu button[data-v="cuentas"]');
+  await esperar('.cuenta-creada');
+  await sleep(800);
+  await foto('32_admin_cuentas', [
+    { sel: '.kpis-cuentas', n: 1, lado: 'esq', pad: 4 },
+    { sel: '.solicitud', n: 2, lado: 'l', d: 30, pad: 3 },
+    { sel: '[data-aprobar]', n: 3, lado: 'b', d: 30 },
+    { sel: '#f-cuenta', n: 4, lado: 'esq', pad: 4 },
+    { sel: '.cuenta-creada', n: 5, lado: 'l', d: 30, pad: 3 },
+  ], { clip: ['#vista h2', '.cuentas-arriba'] });
+  await foto('33_admin_cuentas_tabla', [
+    { sel: '.tabla-cuentas', n: 1, lado: 'esq', pad: 2 },
+    { sel: '.cuenta-estado.ce-pend', n: 2, lado: 'r', d: 36 },
+    { sel: '[data-desactivar]', n: 3, lado: 'b', d: 30 },
+    { sel: '.correo', n: 4, lado: 'l', d: 30, pad: 3 },
+  ], { clip: ['.tabla-cuentas', '.correos'] });
+  // Mesa de ayuda (tablero tipo Jira, integración simulada)
+  await page.click('#menu button[data-v="mesa"]');
+  await esperar('.jira-tablero');
+  const tok = await token('tutor014');
+  await fetch(`${BASE}/api/v1/soporte/tickets`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` }, body: JSON.stringify({ categoria: 'DATOS', prioridad: 'ALTA', asunto: 'Falta un estudiante en mi sección', descripcion: 'En Mi sección no aparece un estudiante que se matriculó esta semana.' }) });
+  await page.click('#menu button[data-v="mesa"]');
+  await esperar('.jira-card');
+  await sleep(400);
+  await page.click('[data-mover][data-a="EN_CURSO"]');
+  await sleep(900);
+  await foto('34_admin_mesa', [
+    { sel: '.jira-barra', n: 1, lado: 'esq', pad: 3 },
+    { sel: '.jira-col', n: 2, lado: 'esq', pad: 2 },
+    { sel: '.jira-card', n: 3, lado: 'l', d: 26, pad: 2 },
+    { sel: '[data-resolver]', n: 4, lado: 'b', d: 30 },
+  ], { clip: ['#vista h2', '.jira-tablero'] });
 
   // Reiniciar datos
   await page.click('#reiniciar');

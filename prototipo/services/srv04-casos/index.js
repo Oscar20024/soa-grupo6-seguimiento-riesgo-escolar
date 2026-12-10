@@ -98,7 +98,7 @@ async function iniciar(puerto) {
     const p = [];
     if (esServicio(ctx)) requerirScope(ctx, 'casos:leer');
     else if (u.rol === 'TUTOR') { sql += ' AND responsableId = ?'; p.push(u.tutorId); }
-    else if (u.rol === 'ORIENTACION') { sql += " AND estado = 'ESCALADO'"; }
+    else if (u.rol === 'ORIENTACION') { sql += " AND (estado = 'ESCALADO' OR (estado = 'CERRADO' AND EXISTS (SELECT 1 FROM historial h WHERE h.casoId = casos.casoId AND h.de = 'ESCALADO' AND h.a = 'CERRADO')))"; }
     else requerirRol(ctx, 'DIRECTIVO');
     if (ctx.query.estado) { sql += ' AND estado = ?'; p.push(ctx.query.estado); }
     return { body: db.prepare(sql + ' ORDER BY creadoEn DESC').all(...p).map(conDetalle) };

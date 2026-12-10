@@ -8,6 +8,7 @@ process.env.INTERNAL_PORT_BASE = '5100';
 process.env.LOG_STDOUT = '0';
 process.env.SEMILLA = '0'; // las pruebas parten de cero
 process.env.RATE_LIMIT_POR_MIN = '100000'; // las pruebas consultan el estado cada 100 ms
+process.env.RATE_LIMIT_PUBLICO_POR_MIN = '1000';
 process.env.DATA_DIR = require('node:path').join(require('node:os').tmpdir(), `soa-g6-test-${process.pid}`);
 
 const test = require('node:test');
@@ -262,6 +263,10 @@ test('Orientación cierra un caso derivado (ESCALADO → CERRADO) con motivo; ot
   const visto = await api('GET', `/casos/${caso.casoId}`, { como: 'orienta01' });
   assert.equal(visto.status, 200, 'orientación ve el caso que cerró');
   assert.equal(visto.body.estado, 'CERRADO');
+  // Auditoría 09/12: el caso cerrado también aparece en la lista de orientación (filtro “Cerrados”)
+  const lista = (await api('GET', '/casos', { como: 'orienta01' })).body;
+  assert.ok(lista.some((c) => c.casoId === caso.casoId && c.estado === 'CERRADO'), 'orientación lista el caso que cerró');
+  assert.ok(lista.every((c) => ['ESCALADO', 'CERRADO'].includes(c.estado)), 'orientación solo lista derivados y los que cerró');
   assert.equal((await api('GET', `/casos/${caso.casoId}/intervenciones`, { como: 'orienta01' })).status, 200);
   assert.equal((await api('PATCH', `/casos/${caso.casoId}/estado`, { como: 'orienta01', body: { estado: 'CERRADO', motivo: 'Segundo intento de cierre del caso' } })).status, 403);
   await esperar(async () => (await api('GET', '/notificaciones', { como: 'tutor020' })).body.some((n) => n.casoId === caso.casoId && /orientación/.test(n.tipo)), 'aviso al tutor del cierre');
@@ -312,4 +317,135 @@ test('Varios roles por persona: el tutor también es docente; un docente que no 
   const aud = (await api('GET', '/auditoria?limit=50', { como: 'admin01' })).body;
   assert.ok(aud.some((a) => a.accion === 'CAMBIO_ROL' && a.actor === 'tutor020' && a.resultado === 'OK'));
   assert.ok(aud.some((a) => a.accion === 'CAMBIO_ROL' && a.actor === 'docente01' && a.resultado === 'DENEGADO_ROL'));
+});
+
+test('Seguridad de la demo (auditoría 09/12): solo el administrador reinicia los datos y la ayuda de ingreso no revela la contraseña por el túnel', async () => {
+  for (const u of ['docente01', 'tutor014', 'orienta01', 'director01']) {
+    const r = await api('POST', '/demo/reiniciar', { como: u });
+    assert.equal(r.status, 403, `${u} no debe poder reiniciar`);
+  }
+  // Una solicitud que llega por el túnel (CF-Connecting-IP) nunca recibe la contraseña de ayuda
+  const tunel = await fetch(`${BASE}/auth/ayuda`, { headers: { 'cf-connecting-ip': '200.1.1.1' } });
+  assert.equal((await tunel.json()).contrasenaDemo, null);
+});
+
+// ---------------- Gestión de cuentas, recuperación de contraseña y mesa de ayuda (decisión 59, 09/12) ----------------
+const comoLista = (b) => (Array.isArray(b) ? b : []);
+const login = (username, password) => api('POST', '/auth/login', { body: { username, password } });
+
+test('Cuentas: el administrador crea un tutor nuevo, este activa su cuenta y entra al catálogo de SRV-01; desactivar y reincorporar', async () => {
+  // Solo el administrador gestiona cuentas
+  assert.equal((await api('POST', '/usuarios', { como: 'director01', body: { nombre: 'Tutor nuevo', rol: 'TUTOR', seccion: '3B' } })).status, 403);
+  assert.equal((await api('POST', '/usuarios', { como: 'admin01', body: { nombre: 'Tu', rol: 'ADMIN' } })).status, 422, 'datos inválidos');
+  const c = await api('POST', '/usuarios', { como: 'admin01', body: { nombre: 'Rosa Medina Tutor de prueba', rol: 'TUTOR', seccion: '3B', correo: 'rosa.prueba@seguimiento.local' } });
+  assert.equal(c.status, 201);
+  const { username, tutorId } = c.body.usuario;
+  assert.match(username, /^tutor\d{3}$/);
+  assert.match(tutorId, /^TUT-\d{3}$/);
+  assert.equal(c.body.usuario.estadoCuenta, 'PENDIENTE_ACTIVACION');
+  assert.match(c.body.codigo, /^\d{6}$/);
+  // Sin activar no puede ingresar
+  assert.equal((await login(username, 'ClaveNueva2026')).status, 401);
+  // Activa su cuenta con el código y una contraseña propia (la débil se rechaza)
+  assert.equal((await api('POST', '/auth/restablecer', { body: { username, codigo: c.body.codigo, nueva: 'corta' } })).status, 422);
+  const act = await api('POST', '/auth/restablecer', { body: { username, codigo: c.body.codigo, nueva: 'ClaveNueva2026' } });
+  assert.equal(act.status, 200);
+  assert.equal(act.body.resultado, 'CUENTA_ACTIVADA');
+  const l = await login(username, 'ClaveNueva2026');
+  assert.equal(l.status, 200);
+  assert.equal(l.body.usuario.rol, 'TUTOR');
+  assert.equal(l.body.usuario.seccion, '3B');
+  // El correo de activación pasó por SRV-06 (servidor de correo de prueba)
+  await esperar(async () => comoLista((await api('GET', '/notificaciones/correos?tipo=cuenta', { como: 'admin01' })).body)
+    .some((m) => m.destinatario === 'rosa.prueba@seguimiento.local' && m.cuerpo.includes(c.body.codigo)), 'correo de activación');
+  // SRV-01 recibe cuenta.creada por el BUS y la dirección ya puede asignarle estudiantes de 3B
+  await esperar(async () => comoLista((await api('GET', '/tutores', { como: 'director01' })).body).some((t) => t.tutorId === tutorId && t.activo), 'tutor en el catálogo');
+  const asig = await api('PATCH', '/estudiantes/E2026-0451/tutor', { como: 'director01', body: { tutorId, motivo: 'Reemplazo de tutor' } });
+  assert.equal(asig.status, 200);
+  // Desactivar: pide motivo, no deja entrar y SRV-01 lo marca inactivo
+  assert.equal((await api('PATCH', `/usuarios/${username}/estado`, { como: 'admin01', body: { activo: false } })).status, 422);
+  assert.equal((await api('PATCH', '/usuarios/admin01/estado', { como: 'admin01', body: { activo: false, motivo: 'prueba propia' } })).status, 409);
+  const des = await api('PATCH', `/usuarios/${username}/estado`, { como: 'admin01', body: { activo: false, motivo: 'Licencia por un bimestre' } });
+  assert.equal(des.body.estadoCuenta, 'DESACTIVADA');
+  assert.equal((await login(username, 'ClaveNueva2026')).status, 403);
+  await esperar(async () => comoLista((await api('GET', '/tutores', { como: 'director01' })).body).some((t) => t.tutorId === tutorId && !t.activo), 'tutor inactivo en SRV-01');
+  assert.equal((await api('PATCH', '/estudiantes/E2026-0452/tutor', { como: 'director01', body: { tutorId } })).status, 422, 'no se asigna a un tutor desactivado');
+  // Reincorporar
+  await api('PATCH', `/usuarios/${username}/estado`, { como: 'admin01', body: { activo: true } });
+  assert.equal((await login(username, 'ClaveNueva2026')).status, 200);
+  await esperar(async () => comoLista((await api('GET', '/tutores', { como: 'director01' })).body).some((t) => t.tutorId === tutorId && t.activo), 'tutor reincorporado');
+  // Volver a dejar 3B como estaba para las demás pruebas
+  await api('PATCH', '/estudiantes/E2026-0451/tutor', { como: 'director01', body: { tutorId: 'TUT-014' } });
+  const aud = (await api('GET', '/auditoria?limit=200', { como: 'admin01' })).body;
+  for (const accion of ['CUENTA_CREADA', 'CUENTA_ACTIVADA', 'CUENTA_DESACTIVADA', 'CUENTA_REACTIVADA']) assert.ok(aud.some((a) => a.accion === accion && a.objeto === username), accion);
+  // El selector de perfiles de demostración no incluye cuentas nuevas
+  assert.ok(!(await api('GET', '/auth/usuarios-demo')).body.some((u) => u.username === username));
+});
+
+test('Cuentas: solicitud desde la pantalla de ingreso que el administrador aprueba o rechaza', async () => {
+  assert.equal((await api('POST', '/auth/solicitudes', { body: { nombre: 'X', correo: 'no-es-correo', rol: 'DOCENTE' } })).status, 422);
+  const s1 = await api('POST', '/auth/solicitudes', { body: { nombre: 'Carlos Docente Nuevo', correo: 'carlos.prueba@seguimiento.local', rol: 'DOCENTE', mensaje: 'Ingresé este bimestre' } });
+  assert.equal(s1.status, 201);
+  const s2 = await api('POST', '/auth/solicitudes', { body: { nombre: 'Persona Desconocida', correo: 'quien@seguimiento.local', rol: 'DIRECTIVO' } });
+  assert.equal((await api('GET', '/usuarios/solicitudes', { como: 'tutor014' })).status, 403);
+  const lista = (await api('GET', '/usuarios/solicitudes', { como: 'admin01' })).body;
+  assert.ok(lista.some((x) => x.id === s1.body.id && x.estado === 'PENDIENTE'));
+  const ap = await api('PATCH', `/usuarios/solicitudes/${s1.body.id}`, { como: 'admin01', body: { decision: 'APROBAR' } });
+  assert.equal(ap.status, 200);
+  assert.equal(ap.body.estado, 'APROBADA');
+  assert.match(ap.body.usuario.username, /^docente\d{2}$/);
+  assert.equal((await api('PATCH', `/usuarios/solicitudes/${s1.body.id}`, { como: 'admin01', body: { decision: 'APROBAR' } })).status, 409, 'no se aprueba dos veces');
+  assert.equal((await api('PATCH', `/usuarios/solicitudes/${s2.body.id}`, { como: 'admin01', body: { decision: 'RECHAZAR' } })).status, 422, 'rechazar pide motivo');
+  const re = await api('PATCH', `/usuarios/solicitudes/${s2.body.id}`, { como: 'admin01', body: { decision: 'RECHAZAR', motivo: 'No trabaja en el colegio' } });
+  assert.equal(re.body.estado, 'RECHAZADA');
+  const cuentas = (await api('GET', '/usuarios', { como: 'admin01' })).body;
+  assert.ok(cuentas.some((u) => u.username === ap.body.usuario.username && u.correo === 'carlos.prueba@seguimiento.local'));
+  assert.ok(cuentas.every((u) => u.hash === undefined && u.salt === undefined), 'nunca se exponen hash ni salt');
+});
+
+test('Recuperar contraseña: código de un solo uso por correo; no revela si el usuario existe; por el túnel no se muestra el código', async () => {
+  const no = await api('POST', '/auth/recuperar', { body: { username: 'nadie99' } });
+  assert.equal(no.status, 202);
+  assert.equal(no.body.codigoDemo, undefined);
+  // Por el túnel (CF-Connecting-IP) el código solo llega al correo
+  const tunel = await api('POST', '/auth/recuperar', { body: { username: 'orienta01' }, headers: { 'cf-connecting-ip': '200.1.1.2' } });
+  assert.equal(tunel.status, 202);
+  assert.equal(tunel.body.codigoDemo, null);
+  assert.equal(tunel.body.mensaje, no.body.mensaje, 'misma respuesta exista o no el usuario');
+  // En la misma PC se muestra para poder probar
+  const r = await api('POST', '/auth/recuperar', { body: { username: 'orienta01' } });
+  assert.match(r.body.codigoDemo, /^\d{6}$/);
+  assert.equal((await api('POST', '/auth/restablecer', { body: { username: 'orienta01', codigo: '000000', nueva: 'Orienta2026x' } })).status, 400);
+  const ok = await api('POST', '/auth/restablecer', { body: { username: 'orienta01', codigo: r.body.codigoDemo, nueva: 'Orienta2026x' } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.resultado, 'CLAVE_RESTABLECIDA');
+  assert.equal((await api('POST', '/auth/restablecer', { body: { username: 'orienta01', codigo: r.body.codigoDemo, nueva: 'Otra2026xyz' } })).status, 400, 'el código es de un solo uso');
+  assert.equal((await login('orienta01', process.env.DEMO_PASSWORD)).status, 401, 'la contraseña anterior ya no sirve');
+  assert.equal((await login('orienta01', 'Orienta2026x')).status, 200);
+  // El administrador puede reenviar un código; se restablece la contraseña de demostración para el resto de pruebas
+  const cod = await api('POST', '/usuarios/orienta01/codigo', { como: 'admin01' });
+  assert.equal(cod.status, 201);
+  assert.equal((await api('POST', '/auth/restablecer', { body: { username: 'orienta01', codigo: cod.body.codigo, nueva: process.env.DEMO_PASSWORD } })).status, 200);
+});
+
+test('Soporte y ayuda: ticket en la mesa de ayuda (Jira simulado), consulta pública por clave y atención del administrador', async () => {
+  assert.equal((await api('POST', '/soporte/tickets', { body: { categoria: 'ACCESO', asunto: 'x', descripcion: 'corta' } })).status, 422);
+  const t = await api('POST', '/soporte/tickets', { body: { solicitante: 'Docente nuevo', contacto: 'carlos.prueba@seguimiento.local', categoria: 'ACCESO', prioridad: 'ALTA', asunto: 'No me llega el código', descripcion: 'Pedí recuperar mi contraseña y no veo el correo.' } });
+  assert.equal(t.status, 201);
+  assert.match(t.body.clave, /^SOP-\d{4,}$/);
+  assert.equal(t.body.estado, 'POR_HACER');
+  assert.match(t.body.integracion, /Jira \(MOCK\)/);
+  // Con sesión iniciada, el ticket queda a nombre del usuario (lo decide el gateway, no el cliente)
+  const t2 = await api('POST', '/soporte/tickets', { como: 'tutor014', body: { solicitante: 'otro', categoria: 'ERROR', asunto: 'Pantalla en blanco', descripcion: 'Al abrir un caso la pantalla queda en blanco.' } });
+  const consulta = await api('GET', `/soporte/tickets/${t.body.clave.toLowerCase()}`);
+  assert.equal(consulta.status, 200);
+  assert.equal(consulta.body.contacto, undefined, 'la consulta pública no muestra datos de contacto');
+  assert.equal((await api('GET', '/soporte/tickets', { como: 'director01' })).status, 403);
+  const todos = (await api('GET', '/soporte/tickets', { como: 'admin01' })).body;
+  assert.equal(todos.find((x) => x.clave === t2.body.clave).solicitante, 'tutor014');
+  assert.equal((await api('PATCH', `/soporte/tickets/${t.body.clave}`, { como: 'admin01', body: { estado: 'RESUELTO' } })).status, 422, 'resolver pide respuesta');
+  assert.equal((await api('PATCH', `/soporte/tickets/${t.body.clave}`, { como: 'admin01', body: { estado: 'EN_CURSO' } })).body.estado, 'EN_CURSO');
+  const fin = await api('PATCH', `/soporte/tickets/${t.body.clave}`, { como: 'admin01', body: { estado: 'RESUELTO', comentario: 'Se reenvió el código desde Cuentas.' } });
+  assert.equal(fin.body.estado, 'RESUELTO');
+  assert.equal((await api('GET', `/soporte/tickets/${t.body.clave}`)).body.comentario, 'Se reenvió el código desde Cuentas.');
 });
